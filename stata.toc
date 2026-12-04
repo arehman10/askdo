@@ -1,0 +1,3 @@
+v 3
+d askdo for Stata
+p askdo Work live with OpenAI or Claude and publish dashboards, figures, tables and full reports

@@ -1,0 +1,997 @@
+{smcl}
+{vieweralsosee "suso" "help suso"}{...}
+{vieweralsosee "survEye" "help survEye"}{...}
+{viewerjumpto "Quick start" "askdo##quick"}{...}
+{viewerjumpto "Choose a command" "askdo##syntax"}{...}
+{viewerjumpto "Ask a question" "askdo##live"}{...}
+{viewerjumpto "Speak a question" "askdo##listen"}{...}
+{viewerjumpto "Set up OpenAI or Claude" "askdo##setup"}{...}
+{viewerjumpto "Write a do-file" "askdo##draft"}{...}
+{viewerjumpto "Code or translate text" "askdo##enrich"}{...}
+{viewerjumpto "Make a dashboard" "askdo##dashboard"}{...}
+{viewerjumpto "Draw a graph" "askdo##graphs"}{...}
+{viewerjumpto "Write a short Word report" "askdo##brief"}{...}
+{viewerjumpto "Export a model table" "askdo##tables"}{...}
+{viewerjumpto "Build a full report" "askdo##book"}{...}
+{viewerjumpto "Why did my coefficient change?" "askdo##compare"}{...}
+{viewerjumpto "Compare wave definitions" "askdo##harmonize"}{...}
+{viewerjumpto "Share and replay an analysis" "askdo##bundle"}{...}
+{viewerjumpto "What the AI can see" "askdo##privacy"}{...}
+{viewerjumpto "Undo changes and fix errors" "askdo##undo"}{...}
+{viewerjumpto "Prepare a Statalist example" "askdo##example"}{...}
+{viewerjumpto "Requirements and troubleshooting" "askdo##access"}{...}
+{viewerjumpto "Stored results" "askdo##results"}{...}
+{viewerjumpto "Author" "askdo##author"}{...}
+{viewerjumpto "Also see" "askdo##alsosee"}{...}
+
+{title:askdo - Ask questions and make research outputs in Stata}
+
+{pstd}Ask OpenAI or Claude a question about your data, then review the Stata
+commands it suggests. You can also build a dashboard, graph, table, or report
+directly from the data in memory. Those commands work without an API key.{p_end}
+
+{pstd}{help askdo##quick:Quick start} | {help askdo##syntax:Choose a command} |
+{help askdo##privacy:What the AI can see} | {help askdo##results:Stored results}.
+Use the Viewer's {bf:Jump to} menu to reach any section on this page.{p_end}
+
+{marker quick}{...}
+{title:Quick start}
+
+{p 4 8 2}{bf:1. Open example data.} Start in an empty Stata session.
+The example dataset lists cars. The variable {cmd:mpg} measures miles
+per gallon and {cmd:foreign} identifies domestic and foreign cars.{p_end}
+
+{p 8 8 2}{cmd:sysuse auto}{p_end}
+
+{p 4 8 2}{bf:2. Ask a question.} If this is your first AI request and you
+need a key, Stata opens setup. Choose OpenAI or Claude, enter your API key,
+and click {bf:Apply}. Your original question continues automatically.{p_end}
+
+{p 8 8 2}{cmd:askdo "What is the average mileage?", vars(mpg)}{p_end}
+
+{p 4 8 2}{bf:3. Ask for a graph.} Add {cmd:followup} to keep talking about
+the same data. Read the proposed command. When Stata shows a command waiting
+to run, type {cmd:askdo, run} to draw the graph.{p_end}
+
+{p 8 8 2}{cmd:askdo "Draw a histogram of mileage.", followup}{p_end}
+{p 8 8 2}{cmd:askdo, run}{p_end}
+
+{pstd}{bf:Try a dashboard without a key.} With the same data loaded, run the
+line below. Open {cmd:cars.html} from Stata's current folder in your browser.
+Switch between mileage and price to compare domestic and foreign cars.{p_end}
+
+{p 8 8 2}{cmd:askdo dashboard mpg price, by(foreign) saving("cars.html")}{p_end}
+
+{marker syntax}{...}
+{title:Choose a command}
+
+{pstd}Each link below takes you to the syntax, options, and an example on
+this page. In a do-file, {cmd:///} continues a command on the next line. In
+the Command window, enter the whole command on one line and omit {cmd:///}.{p_end}
+
+{phang}{help askdo##live:Ask a question} to get an answer or review commands before running them.{p_end}
+{phang}{help askdo##listen:Speak a question} and check the transcript before sending it.{p_end}
+{phang}{help askdo##example:Prepare a Statalist example} with invented observations.{p_end}
+{phang}{help askdo##draft:Write a do-file} to save, revise, and share the code.{p_end}
+{phang}{help askdo##enrich:Code or translate text} to put the results in a new variable.{p_end}
+{phang}{help askdo##dashboard:Make a dashboard} from a written request,
+or use the built-in dashboard to explore group means and download a CSV.{p_end}
+{phang}{help askdo##graphs:Draw a graph} to compare means or plot two variables.{p_end}
+{phang}{help askdo##brief:Write a short Word report} for a summary table and a graph in one command.{p_end}
+{phang}{help askdo##tables:Export a model table} to put regression results in Word, Excel, HTML, or LaTeX.{p_end}
+{phang}{help askdo##book:Build a full report} to combine text, graphs, and tables in HTML, Word, or PDF.{p_end}
+{phang}{help askdo##compare:Explain a coefficient change} when a regression gains controls or loses observations.{p_end}
+{phang}{help askdo##harmonize:Compare wave definitions} before pooling survey indicators.{p_end}
+{phang}{help askdo##bundle:Share and replay an analysis} to check a coauthor can reproduce the results.{p_end}
+
+{marker live}{...}
+{title:Ask a question}
+
+{pstd}Put the question in quotation marks. Use {opt vars(varlist)} to tell
+the AI which variables to look at. For example, with the auto data loaded:{p_end}
+
+{p 8 8 2}{cmd:askdo "How does mileage vary with weight?", vars(mpg weight)}{p_end}
+
+{p 8 12 2}{cmd:askdo} {cmd:"}{it:question}{cmd:"} [{cmd:,} {opt vars(varlist)} {opt followup} {opt run}
+{opt provider(name)} {opt model(name)} {opt privacy(level)} {opt repair(#)}]{p_end}
+{p 8 12 2}{cmd:askdo, run} [{opt repair(#)}]{p_end}
+{p 8 12 2}{cmd:askdo, history}{p_end}
+{p 8 12 2}{cmd:askdo, reset}{p_end}
+
+{phang}{opt vars(varlist)} limits which variables the AI can look up or
+summarize. By default it can look up variables in the current dataset. It
+starts with up to 100 variable descriptions and can search for more.
+Commands you approve still run with Stata's usual access to the data.{p_end}
+
+{phang}{opt followup} continues the conversation. A question without this
+option starts a new one. Type {cmd:askdo} on its own to see the latest
+answer or proposed commands. Use {cmd:askdo, history} to see recent questions,
+answers, and commands that ran. Use {cmd:askdo, reset} to clear that conversation.{p_end}
+
+{phang}{opt run} lets Stata run the first set of proposed commands immediately.
+If you omit it, the AI can look up variables and calculate simple unweighted
+summaries, then show any other commands for review. Type {cmd:askdo, run} to
+run the waiting commands once. Review any further proposal separately.{p_end}
+
+{pstd}Stata checks the dataset name, frame, number of observations, variable
+names, and storage types before running a waiting proposal. If you edit values
+in place, ask the question again when those edits matter. Graphs and model
+results produced by approved commands are available in Stata. Use
+{help askdo##draft:askdo draft} for a script with loops or several lines per command.{p_end}
+
+{pstd}For {opt provider()} and {opt model()}, see {help askdo##setup:Set up OpenAI or Claude}.
+For {opt privacy()} and {opt repair()}, see {help askdo##privacy:What the AI can see}
+and {help askdo##undo:Undo changes and fix errors}.{p_end}
+
+{marker listen}{...}
+{title:Speak a question}
+
+{pstd}In desktop Stata, type {cmd:askdo listen}. Hold the microphone button
+while speaking and release it when finished. You can also hold Space while the
+button has keyboard focus. Each recording can last up to one minute.{p_end}
+
+{p 8 12 2}{cmd:askdo listen} [{cmd:,} {opt vars(varlist)} {opt provider(name)}
+{opt model(name)} {opt privacy(level)} {opt followup} {opt run}]{p_end}
+{p 8 8 2}{cmd:sysuse auto}{p_end}
+{p 8 8 2}{cmd:askdo listen, vars(mpg price)}{p_end}
+{pstd}Try saying {it:What is the average mileage?} Read and edit the transcript,
+then click {bf:Use this question}. Stata handles it just like a typed question.
+Read proposed code and type {cmd:askdo, run} to execute it. With {opt run},
+sending the reviewed question also permits its proposed code to run.{p_end}
+
+{pstd}On Windows, {bf:Use Windows speech} uses an installed Windows speech
+recognizer on the recording. {bf:Transcribe with OpenAI} sends the recording
+to the OpenAI audio API and needs an OpenAI key with audio access.\nSet {cmd:ASKDO_TRANSCRIBE_MODEL} to choose a transcription model available to your project. You can
+send the reviewed question to Claude with {cmd:provider(claude)}. If you
+use only Claude, you can dictate into the text box using Windows+H or your
+Mac's Dictation shortcut, or type there directly.{p_end}
+
+{pstd}A built-in, USB or headset microphone can work. Allow microphone access
+in the operating system. For Mac Dictation, open System Settings, choose Keyboard,
+and check the Dictation shortcut. Askdo keeps its recording in memory. Your
+chosen transcription service handles the audio under its own settings.{p_end}
+
+{marker setup}{...}
+{title:Set up OpenAI or Claude}
+
+{pstd}An API key connects Stata to your account with the AI provider. If
+the key is missing, your first desktop question, do-file request, or text
+coding request opens the setup window. Paste your key into the API key box.
+The characters are hidden as you type.
+{bf:Apply} continues what you typed. {bf:Cancel} stops before sending the
+request. You can also open setup yourself.{p_end}
+
+{p 8 8 2}{cmd:askdo setup}{p_end}
+{p 8 8 2}{cmd:askdo setup, status}{p_end}
+{p 8 8 2}{cmd:askdo setup claude, test}{p_end}
+
+{pstd}Choose {cmd:openai} or {cmd:claude}. To get a key, use the link in the
+setup window for {browse "https://platform.openai.com/api-keys":OpenAI} or
+{browse "https://platform.claude.com/settings/keys":Claude}. If a key is
+already available, leave the field blank. Setup remembers the provider for
+this Stata session. On Windows you can also save an entered key for future sessions.
+The provider bills API use to the account that owns the key.{p_end}
+
+{phang}{cmd:askdo setup} [{it:provider}]{cmd:, status} shows where each key
+comes from and which provider Stata will use. This check works offline.{p_end}
+
+{phang}{cmd:askdo setup} [{it:provider}]{cmd:, test} asks for the provider's
+model list to check that the key works. The request contains no question
+or observations.{p_end}
+
+{phang}{cmd:askdo setup} {it:provider}{cmd:, forget} removes the key that
+askdo holds for that provider in memory or in its saved key store. To revoke
+the key itself, use the provider's key page. Manage any environment key in
+your operating system.{p_end}
+
+{phang}{opt provider(openai)} or {opt provider(claude)} selects the provider
+for a new AI request. You can use {opt model(name)} to select a model with
+structured output support. Follow-ups, pending commands, and draft revisions
+keep the original provider. See {help askdo##access:Requirements and troubleshooting}
+for batch jobs and default model settings.{p_end}
+
+{marker draft}{...}
+{title:Write and save a do-file}
+
+{pstd}
+Use {cmd:askdo draft} when you want code you can read, edit, and share.
+In a fresh Stata session, try these lines in a do-file.{p_end}
+
+{p 8 8 2}{cmd:sysuse auto}{p_end}
+{p 8 8 2}{cmd:askdo draft "Compare mean mileage by car origin", ///}{p_end}
+{p 12 12 2}{cmd:vars(mpg foreign)}{p_end}
+{p 8 8 2}{cmd:askdo draft "Show the number of cars in each group", ///}{p_end}
+{p 12 12 2}{cmd:revise vars(mpg foreign)}{p_end}
+{p 8 8 2}{cmd:askdo draft, saving("mileage.do")}{p_end}
+{p 8 8 2}{cmd:do "mileage.do"}{p_end}
+
+{pstd}
+The first request shows the code. The second asks the same provider to rewrite
+it with the group counts. The last two lines save that version in the current
+folder and run the saved file. You can also name a graph style in your request,
+for example, {it:Plot mileage densities by origin in Asjad Naqvi's style}.{p_end}
+
+{p 8 12 2}{cmd:askdo draft} {cmd:"}{it:request}{cmd:"}
+[{cmd:,} {opt vars(varlist)} {opt revise} {opt saving(filename)} {opt replace}
+{opt run} {opt provider(name)} {opt model(name)} {opt privacy(level)} {opt repair(#)}]{p_end}
+{p 8 12 2}{cmd:askdo draft} [{cmd:,} {opt saving(filename)} {opt replace} {opt run} {opt repair(#)}]{p_end}
+
+{phang}{bf:Give the AI the variable names.} {opt vars(varlist)} shares the
+selected names, storage types, and variable labels allowed by your privacy
+settings. {cmd:vars(_all)} selects all variables. Without {cmd:vars()}, the
+draft uses your request and Stata version. Stata keeps the observation values
+on your computer. For a revision, specify {cmd:vars()} again if needed.{p_end}
+
+{phang}{bf:Check the code.} The heading explains its purpose, lists any
+user-written commands or graph schemes, and shows how to check for them. Look
+for the package name there if a command is missing. The comments explain
+choices such as which observations enter a calculation.{p_end}
+
+{phang}{bf:Keep or run a draft.} Type {cmd:askdo draft} to see the most
+recent draft again, or {cmd:askdo draft, run} to run it in the active dataset.
+Repeating {cmd:run} repeats the commands. Add {opt saving(filename)} to keep
+a copy after closing Stata. Use {opt replace} to overwrite an existing file.
+After editing a saved file, run it with {cmd:do} and its filename.{p_end}
+
+{phang}{bf:What the draft can check.} Askdo asks the provider to use
+Stata to check facts such
+as whether a firm appears twice in a year. If the answer depends on a
+choice, such as which weight to use, the provider may ask you.{p_end}
+
+{pstd}Before running a draft, askdo checks for common Stata errors.
+With repairs on, it can try simple data commands on a temporary copy of
+your data. It also asks your provider to compare the code with your
+question. For example, the review can catch code that runs but counts
+the wrong observations. The provider sees the question and the proposed
+code. The temporary data stay in Stata.{p_end}
+
+{pstd}When a check finds a problem, askdo can request a correction and
+continue with the question you already typed. If a local check still finds
+an error, Stata stops before running the draft. A preview by itself uses
+the local code checks. The additional provider review happens when you
+choose {cmd:run}, with repairs on and standard or open privacy. Each review
+uses an API request. A revised draft can receive another review while a
+correction attempt is still available. The default models use higher
+reasoning settings for reviews and corrections. These requests can take
+longer and use more billed tokens.{p_end}
+
+{pstd}Sometimes the provider returns the same calculation after a review
+flags an error. If a correction attempt remains, askdo can ask the same
+provider to check the disputed lines again. A confirmed error still needs
+a working correction before the draft can run.{p_end}
+
+{pstd}If the provider asks about something Stata can check, such as whether
+group membership changes over time, askdo can use one available correction
+attempt to check it locally and continue. If the analysis needs a choice
+only you can make, Stata shows you the question.{p_end}
+
+{phang}{bf:Choose a provider or limit repairs.} On a new request,
+{cmd:provider(openai)} or {cmd:provider(claude)} selects the service and
+{opt model(name)} selects its model. Revisions keep the original provider.
+With {cmd:run}, askdo can request a correction if a supported command fails.
+The default allows two attempts. Use {cmd:repair(0)} to turn this off or
+{cmd:repair(1)} to allow one. Saving and running together writes the code
+first and updates the file if a repair succeeds. See
+{help askdo##undo:Undo and repair} and {help askdo##privacy:Privacy settings}.{p_end}
+
+{pstd}
+If a key is needed, {help askdo##setup:setup} opens on your first desktop
+request. Choose {bf:Apply} to continue the same request, or {bf:Cancel} to
+keep the earlier draft. A provider request that fails or asks for more
+information clears the draft held in memory. Saving an earlier version lets you
+come back to it.{p_end}
+
+{marker enrich}{...}
+{title:Turn text answers into new variables}
+
+{pstd}When you know the text pattern, you can extract matches locally.
+For example, a note might contain ticket codes such as T82 and T104. The
+following command puts their numbers in two new columns, in the order they
+appear. A missing match leaves that column empty.{p_end}
+
+{p 8 8 2}{cmd:askdo enrich note, pattern("T([0-9]+)") group(1) ///}{p_end}
+{p 12 12 2}{cmd:generate(ticket1 ticket2) numeric}{p_end}
+
+{pstd}Write {cmd:pattern()} as a Java regular expression. The default
+{cmd:group(0)} saves the entire match. Use {cmd:group(1)} for the first
+set of capturing parentheses. Each name in {cmd:generate()} takes the next
+match. In a Stata pattern, {cmd:[0-9]} matches a digit and {cmd:[.]}
+matches a literal period. The output is text unless you specify
+{cmd:numeric}, which converts
+each match using Stata's {cmd:real()} function. The search respects
+{cmd:if} and {cmd:in}, keeps all rows, and uses zero API requests.
+{cmd:r(N)} counts selected rows with a match and {cmd:askdo undo} restores
+the data.{p_end}
+
+{pstd}
+Use {cmd:instruction()} when you want AI to classify, translate, or
+interpret text. This sends selected nonblank text to your provider.
+Try this do-file in an empty Stata session. It creates two made-up survey
+answers, asks the AI to classify each business, and lists the results.{p_end}
+
+{p 8 8 2}{cmd:input str40 activity}{p_end}
+{p 8 8 2}{cmd:"We bake bread to sell to local shops."}{p_end}
+{p 8 8 2}{cmd:"We sell shoes in our store."}{p_end}
+{p 8 8 2}{cmd:end}{p_end}
+{p 8 8 2}{cmd:askdo enrich activity, generate(sector) reason(why) ///}{p_end}
+{p 12 12 2}{cmd:instruction("Classify the main business activity") ///}{p_end}
+{p 12 12 2}{cmd:choices("Manufacturing|Retail|Services|Review")}{p_end}
+{p 8 8 2}{cmd:list activity sector why, noobs}{p_end}
+
+{p 8 12 2}{cmd:askdo enrich} {it:stringvar} {ifin}{cmd:,}
+{opt generate(newvar)} {opt instruction(string)}
+[{opt choices(string)} {opt reason(newvar)} {opt batch(#)} {opt allowtext}
+{opt provider(name)} {opt model(name)} {opt privacy(level)}]{p_end}
+
+{phang}{bf:Choose the answers and the output.} Use {cmd:if} or {cmd:in} to
+work on part of the data. {opt instruction(string)} tells the AI what to do.
+{opt generate(newvar)} names the new text variable. {opt reason(newvar)}
+adds a second variable with the AI's explanation. Give each output a new
+name. You can compare both with the original answer.{p_end}
+
+{phang}{bf:Choose the labels.} List distinct labels separated by a vertical
+bar in {opt choices(string)}. Including a label such as {cmd:Review} gives
+the AI a choice for unclear answers. Omit this option for free text, such
+as a translation.{p_end}
+
+{phang}{bf:Preview what you are sharing.} Inspect the selected source text
+before running the command. Under {cmd:privacy(strict)}, or when askdo flags
+the variable or finds a possible identifier in the text, add {opt allowtext}
+only if you want to send those answers. For a particular service or model use
+{opt provider(name)} or {opt model(name)}. If a desktop key is missing,
+click {bf:Apply} in setup to send the original request. {bf:Cancel} creates no new
+variables. See {help askdo##privacy:Privacy settings}.{p_end}
+
+{phang}{bf:Repeated and blank answers.} Askdo sends identical answers once
+per command and copies the result to each matching selected row. {opt batch(#)}
+sets the maximum number of different answers per request, from 1 to 50
+(default 12). Long answers can make a batch smaller. Askdo adds the named
+variables after all batches pass its checks. Blank and unselected rows stay
+empty in the outputs. If every selected answer is blank, askdo creates the
+empty outputs locally with zero requests and skips key setup.{p_end}
+
+{marker dashboard}{...}
+{title:Make a dashboard}
+
+{marker customdashboard}{...}
+{pstd}{bf:Ask for a custom dashboard.} With the example car data from
+{help askdo##quick:Quick start} in memory, type the command below. The AI
+chooses the charts and controls. Describe any layout, units, weights or
+comparisons you want. Add {cmd:run} to build and check the page in the
+same command.{p_end}
+
+{p 8 12 2}{cmd:askdo "Build a dashboard of mpg by origin.",} {cmd:///}{break}
+{cmd:vars(mpg foreign) run}{p_end}
+
+{pstd}Open {cmd:dashboard.html} from Stata's current folder. To choose
+another name, include it in your request, for example {it:save as cars.html}.
+To see the actual path immediately after the command, type:{p_end}
+
+{p 8 8 2}{cmd:display "`r(dashboard)'"}{p_end}
+
+{pstd}You can also use {cmd:askdo draft} and save the do-file. For
+example, enter the following command with the car data loaded in a fresh
+output folder. Here {opt saving()} names the code file. Add {opt replace}
+if you want to overwrite existing output.{p_end}
+
+{p 8 12 2}{cmd:askdo draft} {cmd:///}{break}
+{cmd:"Make a full dashboard of price and mpg.",} {cmd:///}{break}
+{cmd:vars(price mpg foreign) saving("cars.do") run}{p_end}
+
+{pstd}In a live question, use an English instruction such as
+{it:build a dashboard} or {it:make a dashboard}. Choose a provider with
+{cmd:provider(openai)} or {cmd:provider(claude)}. The first desktop request
+opens {help askdo##setup:setup} if you need a key. If the provider reports
+that it ran out of room, askdo retries the same request once with a larger
+output allowance.{p_end}
+
+{pstd}Custom dashboards use Python 3 configured in Stata and a local
+installation of Chrome or Microsoft Edge. Type {cmd:python query} to check
+which Python Stata uses. Askdo calculates the summaries locally, opens the
+temporary page in a browser offline and tries its controls. If a chart or
+control fails a check, askdo can ask the same provider to fix the display.
+The calculated values stay on your computer. By default askdo can request
+two display fixes. Use {cmd:repair(1)} for one or {cmd:repair(0)} to
+check the page without requesting a fix. With {cmd:privacy(strict)}, the
+browser still checks the page and skips requests for display fixes.
+If the checks still fail, Stata
+reports the problem and leaves the final HTML file unwritten.{p_end}
+
+{pstd}{bf:Use the built-in dashboard.}{p_end}
+{pstd}Write one HTML file that readers can open in a browser. With Stata's
+example car data loaded, this command compares price and fuel economy for
+domestic and foreign cars. It works without an API key.{p_end}
+
+{p 8 8 2}{cmd:askdo dashboard price mpg, by(foreign) saving("car-prices.html")}{p_end}
+
+{pstd}Open {cmd:car-prices.html} and choose mileage under {bf:Measure}.
+Open {bf:Groups} and select the groups you want to see. Under {bf:Compare with},
+choose domestic cars. Set {bf:View} to {bf:Difference from reference} to see
+how many miles per gallon each group averages above or below them.
+The gap is the group mean minus the reference mean. It is shown only when
+both means are available. The overall figures at the top always describe
+the full eligible sample.{p_end}
+
+{pstd}Use {bf:Order} to sort the groups. Open {bf:Exact summary values} to
+see the means and counts for the groups you selected. The CSV uses the
+same group filter and order. With all groups selected, it includes a separate
+overall row. Click {bf:Reset view} to restore the opening display.
+If the chart shows only the first 12 rows,
+the table and CSV still include every selected group.{p_end}
+
+{pstd}Without {opt by()}, you can switch between the share of eligible
+records with a value and the share with a missing value for each measure.
+For example, compare coverage for repair record and mileage with the
+same car data.{p_end}
+
+{p 8 8 2}{cmd:askdo dashboard rep78 mpg, saving("car-coverage.html")}{p_end}
+
+{p 8 12 2}{cmd:askdo dashboard} {it:numeric_varlist} {ifin} [{it:weight}]{cmd:,}
+{opt saving(filename)} [{opt by(varname)} {opt title(string)}
+{opt source(string)} {opt mincell(#)} {opt ci} {opt level(#)} {opt replace}]{p_end}
+
+{phang}{opt saving()} names the {cmd:.html} or {cmd:.htm} file.
+Use {opt title()} for the heading and {opt source()} to say where the data
+came from. The dashboard uses your variable labels for the measures.
+Add {opt replace} to overwrite an existing file.{p_end}
+
+{phang}{opt by()} adds a row for each group. Missing group values form
+their own group. Each mean uses the records with a value for that measure.
+For a weighted mean, supply {cmd:aweight} or {cmd:pweight}. Zero or missing
+weights are excluded. Negative weights cause an error. The counts are
+numbers of records, even when the means are weighted.{p_end}
+
+{phang}{opt mincell(#)} sets the minimum number of records, normally 2.
+For example, {cmd:mincell(5)} hides groups with fewer than five eligible
+records. Within a displayed group it hides a measure's mean if fewer than five
+records have a value for it. The same rule applies to the overall mean,
+which can include records from hidden groups.{p_end}
+
+{pstd}Click an underlined mean to see the variable, sample restrictions,
+excluded records, contributing rows and weights. The panel gives the Stata
+command to recreate the dashboard. Switch measures or click a different
+group to inspect its own calculation.{p_end}
+
+{phang}{opt ci} adds a confidence interval to the calculation panel using
+Stata's {help mean} command. {opt level(#)} changes the confidence level.
+For a stratified or clustered survey, use a {help askdo##blocks:report indicator}
+with {opt svy} to account for the declared survey design.{p_end}
+
+{pstd}To include a definition or a source for a particular variable,
+attach it before building the dashboard or report. For example:{p_end}
+{p 8 8 2}{cmd:char mpg[askdo_definition] "Miles traveled per US gallon"}{p_end}
+{p 8 8 2}{cmd:char mpg[askdo_source] "Stata's 1978 auto example"}{p_end}
+
+{marker graphs}{...}
+{title:Draw a graph}
+
+{pstd}With the example car data loaded, compare average mileage by origin.
+The dots mark the means. The lines show their confidence intervals.{p_end}
+
+{p 8 8 2}{cmd:askdo graph mpg, by(foreign) saving("mileage.png")}{p_end}
+
+{pstd}To see how price varies with weight across individual cars, draw a
+scatterplot. Give the vertical variable first and the horizontal variable
+second.{p_end}
+
+{p 8 8 2}{cmd:askdo graph price weight, type(scatter)}{p_end}
+
+{p 8 12 2}{cmd:askdo graph} {it:y} {ifin} [{it:weight}]
+[{cmd:,} {opt by(varname)} {opt type(dot|bar)} {opt svy} {opt level(#)}
+{opt noci} {opt title(string)} {opt notitle} {opt xtitle(string)}
+{opt note(string)} {opt name(graphname)} {opt saving(filename)} {opt replace}]{p_end}
+
+{p 8 12 2}{cmd:askdo graph} {it:y x} {ifin}{cmd:,} {opt type(scatter)}
+[{opt title(string)} {opt notitle} {opt xtitle(string)} {opt note(string)}
+{opt name(graphname)} {opt saving(filename)} {opt replace}]{p_end}
+
+{phang}{opt type(bar)} draws horizontal bars for the means. Each group has
+its own labeled row. Add {opt noci} to hide the intervals on a mean graph.
+{opt level(#)} changes the confidence level from Stata's current setting.
+The scatterplot uses unweighted records with values for both variables.{p_end}
+
+{phang}{opt xtitle()} labels the horizontal axis, for example
+{cmd:xtitle("Miles per gallon")}. Use {opt title()} to set a heading, or
+{opt notitle} to leave room for a heading in your report. {opt note()} adds
+a line below the plot. {opt name()} keeps the graph under a name in Stata.
+{opt saving()} writes a file. Use {cmd:.gph} to edit the graph later,
+{cmd:.png} for an image, or {cmd:.pdf} for a figure that stays sharp when
+enlarged. {opt replace} allows an existing graph name or file to be reused.{p_end}
+
+{pstd}For other graph types, describe what you want in a live question or
+a draft. You can ask for a histogram, a time series, or a specific style
+such as Asjad Naqvi's. Askdo can use Stata's own graphics and installed
+community commands.{p_end}
+
+{marker brief}{...}
+{title:Write a short Word report}
+
+{pstd}With the example car data loaded, make an editable Word document.
+The first variable supplies the opening sentence and graph when it has
+usable data. The table lists the mean, confidence interval and number
+of records for every variable.{p_end}
+
+{p 8 8 2}{cmd:askdo report mpg price using "cars.docx", by(foreign)}{p_end}
+
+{p 8 12 2}{cmd:askdo report} {it:numeric_varlist} {ifin} {cmd:using} {it:filename.docx}
+[{it:weight}] [{cmd:,} {opt by(varname)} {opt svy} {opt level(#)}
+{opt title(string)} {opt note(string)} {opt format(%fmt)} {opt replace}]{p_end}
+
+{phang}{opt by()} adds estimates for each group alongside the overall
+estimate. {opt title()} sets the heading. {opt note()} adds a source or
+interpretation. {opt format()} controls the display of numbers. The
+default {cmd:%12.2fc} uses two decimal places and thousands separators.
+Save any open {helpb putdocx} document before starting. Add {opt replace}
+to overwrite an existing brief.{p_end}
+
+{pstd}{bf:Weights and confidence intervals for mean graphs and Word briefs.}
+Both commands accept {cmd:aweight}, {cmd:fweight}, or {cmd:pweight}.
+For survey data, declare the design and weights with {helpb svyset}, then
+add {opt svy} to the graph or brief command. Askdo uses
+{cmd:svy, subpop(): mean} for the selected records and each group so the
+intervals account for the survey design. With {opt by()}, even the overall
+mean excludes records whose group is missing. Each measure uses its own
+available observations. An interval can be missing even when a mean is
+available.{p_end}
+
+{marker tables}{...}
+{title:Export a model table}
+
+{pstd}Fit a model, then export its coefficients, confidence intervals and
+sample size. With the example car data loaded, these commands write an
+Excel table with the coefficients for mileage and weight.{p_end}
+
+{p 8 8 2}{cmd:regress price mpg weight}{p_end}
+{p 8 8 2}{cmd:askdo table using "price-model.xlsx", keep(mpg weight)}{p_end}
+
+{p 8 12 2}{cmd:askdo table} [{it:stored_estimates}] {cmd:using} {it:filename}
+[{cmd:,} {opt keep(coeflist)} {opt title(string)} {opt note(string)}
+{opt replace}]{p_end}
+
+{pstd}To compare models side by side, store each one after fitting it.
+List their names in the order you want the columns to appear.{p_end}
+
+{p 8 8 2}{cmd:regress price mpg}{p_end}
+{p 8 8 2}{cmd:estimates store Base}{p_end}
+{p 8 8 2}{cmd:regress price mpg weight, vce(robust)}{p_end}
+{p 8 8 2}{cmd:estimates store Adjusted}{p_end}
+{p 8 8 2}{cmd:askdo table Base Adjusted using "models.docx"}{p_end}
+
+{pstd}{opt keep()} selects coefficients by their {helpb etable} names.
+{opt title()} sets the heading and {opt note()} adds a note under the table.
+The filename selects Word ({cmd:.docx}), Excel ({cmd:.xlsx}), LaTeX
+({cmd:.tex}), or HTML ({cmd:.html}). Use {opt replace} to overwrite a file.
+Your current estimates and Stata's active table collection remain available.{p_end}
+
+{marker book}{...}
+{title:Build a report with several parts}
+
+{pstd}Use {cmd:askdo report} to put text, numbers, graphs and tables in one
+document. Add them in reading order. Stata keeps a copy of each result when
+you add it, so you can run another analysis before saving the report.
+For a Word document with a graph and a table of means in one command,
+see {help askdo##brief:Make a Word brief}.{p_end}
+
+{pstd}{help askdo##blocks:Add headings, text, numbers, and graphs} |
+{help askdo##booktables:Add a table} | {help askdo##export:Save or close the report}.{p_end}
+
+{p 4 8 2}{bf:1. Start a report.} In a fresh Stata session, load the example
+car data and give the report a title.{p_end}
+{p 8 8 2}{cmd:sysuse auto}{p_end}
+{p 8 8 2}{cmd:askdo report begin, title("Car mileage")}{p_end}
+
+{p 4 8 2}{bf:2. Add the results.} The section below shows the average
+mileage and a graph comparing domestic and foreign cars. In HTML, click
+the mileage figure to see how it was calculated.{p_end}
+{p 8 8 2}{cmd:askdo report section, title("Fuel economy")}{p_end}
+{p 8 8 2}{cmd:askdo report kpi mpg, label("Mean miles per gallon") format(%5.1f)}{p_end}
+{p 8 8 2}{cmd:graph box mpg, over(foreign) name(mileage)}{p_end}
+{p 8 8 2}{cmd:askdo report graph, name(mileage) ///}{p_end}
+{p 12 12 2}{cmd:alt("Mileage of domestic and foreign cars")}{p_end}
+
+{p 4 8 2}{bf:3. Save the report.} Open {cmd:car-mileage.html} in your browser.
+To make a Word or PDF copy, run {cmd:askdo report save} with a new filename
+ending in {cmd:.docx} or {cmd:.pdf} before you run {cmd:cancel}.{p_end}
+{p 8 8 2}{cmd:askdo report save using "car-mileage.html"}{p_end}
+{p 8 8 2}{cmd:askdo report cancel}{p_end}
+
+{marker blocks}{...}
+{title:Add headings, text, numbers and graphs}
+
+{p 8 12 2}{cmd:askdo report begin,} {opt title(string)}
+[{opt subtitle(string)} {opt author(string)} {opt replace}]{p_end}
+{pstd}One report can be open at a time. Save the current report before using
+{opt replace} to start a new one.{p_end}
+
+{p 8 12 2}{cmd:askdo report section,} {opt title(string)} [{opt text(string)}]{p_end}
+{p 8 12 2}{cmd:askdo report text,} {opt body(string)}{p_end}
+{pstd}Use {cmd:section} for a heading and an optional opening sentence.
+Use {cmd:text} for a paragraph anywhere in the report.{p_end}
+
+{p 8 12 2}{cmd:askdo report kpi} {it:numeric_variable} {ifin} [{it:weight}]
+[{cmd:,} {opt label(string)} {opt format(%fmt)} {opt note(string)}
+{opt svy} {opt level(#)}]{p_end}
+{pstd}Give a variable to calculate its mean from the data in memory.
+The HTML report lets readers click the result to see its source,
+sample counts, weight and confidence interval. Supply an {cmd:aweight},
+{cmd:fweight} or {cmd:pweight} directly, or set up the design with
+{help svyset} and add {opt svy}. With {opt svy}, {cmd:if} and {cmd:in}
+select a survey subpopulation. Use {opt level(#)} to change the confidence
+level. The optional {cmd:askdo_definition} and {cmd:askdo_source} variable
+characteristics are shown in {help askdo##dashboard:Make a dashboard}.{p_end}
+
+{p 8 12 2}{cmd:askdo report kpi,} {opt label(string)} {opt value(string)}
+[{opt format(%fmt)} {opt note(string)}]{p_end}
+{pstd}Use {opt value()} to enter a number or text yourself. Give it a
+label with units. Set the decimal places with {opt format()} for a numeric
+value, or supply text such as {cmd:value("14.2 hours")}. A {opt note()}
+appears below the value.{p_end}
+
+{p 8 12 2}{cmd:askdo report graph} [{cmd:,} {opt name(graphname)}
+{opt title(string)} {opt note(string)} {opt alt(string)}]{p_end}
+{pstd}Add the current Stata graph or select a named graph with {opt name()}.
+Use {opt note()} for a source or explanation and {opt alt()} for a short
+description that screen readers can read in HTML and Word. In HTML readers
+can enlarge the figure. Recent {cmd:askdo graph} mean plots with up to
+120 rows can also rearrange their labels on a narrow screen.{p_end}
+
+{marker booktables}{...}
+{title:Add a table to the report}
+
+{p 4 8 2}{bf:Selected observations.} Give the variables in the order you
+want the columns. The table shows the first 20 selected observations in
+their current order. Use {opt rows(#)} for a different positive number.
+These are individual records, so choose fields you can share. Variable
+labels supply the headings. By default the table shows value labels where
+available. Use {opt format()} to show numeric codes in a chosen format.{p_end}
+{p 8 12 2}{cmd:askdo report table} {varlist} {ifin} [{cmd:,} {opt rows(#)}
+{opt format(%fmt)} {opt title(string)} {opt note(string)}]{p_end}
+
+{p 4 8 2}{bf:A Stata matrix.} Supply the name of a matrix. The table keeps
+its row and column names. The default numeric format is {cmd:%10.3g}.{p_end}
+{p 8 12 2}{cmd:askdo report table,} {opt matrix(matname)} [{opt format(%fmt)}
+{opt title(string)} {opt note(string)}]{p_end}
+
+{p 4 8 2}{bf:Model results.} Run a model, then use {cmd:estimates(.)} to add
+its coefficients, confidence intervals and sample size. To compare saved
+models, list their names inside {opt estimates()}. Use {opt keep()} to
+choose coefficients. Your current estimates stay available in Stata.{p_end}
+{p 8 12 2}{cmd:askdo report table,} {opt estimates(names)} [{opt keep(coeflist)}
+{opt title(string)} {opt note(string)}]{p_end}
+{pstd}For example, with the car data loaded and a report open:{p_end}
+{p 8 8 2}{cmd:regress price mpg weight}{p_end}
+{p 8 8 2}{cmd:askdo report table, estimates(.) keep(mpg weight)}{p_end}
+
+{marker export}{...}
+{title:Save or close the report}
+
+{p 8 12 2}{cmd:askdo report save using} {it:filename} [{cmd:,} {opt replace}]{p_end}
+{p 8 12 2}{cmd:askdo report cancel}{p_end}
+
+{pstd}The filename sets the format. HTML ({cmd:.html} or {cmd:.htm}) opens
+offline in a browser. Readers can sort and filter tables of observations
+and matrices, and download the displayed rows of any table as CSV. Choose
+{cmd:.docx} for an editable Word file or {cmd:.pdf} for a fixed page layout.
+Before exporting to Word or PDF, finish any document of the same type that
+you already have open in Stata with {cmd:putdocx} or {cmd:putpdf}.{p_end}
+
+{pstd}Use {opt replace} to overwrite the named file. After saving, you can
+add more results or save another copy. If saving fails, the report is still
+open. {cmd:cancel} discards the copy in memory. Files you have saved stay
+on disk. Keep the commands in a do-file to rebuild the report later.{p_end}
+
+{marker compare}{...}
+{title:Why did my coefficient change?}
+
+{pstd}Use {cmd:askdo compare} when adding controls to an ordinary linear
+regression changes the coefficient you care about. Askdo fits the base model
+first on its own sample and then on the rows the expanded model uses. The
+first change shows what happened when the sample changed. The second shows
+what happened when you added the controls on those same rows.{p_end}
+
+{p 8 12 2}{cmd:askdo compare} {it:outcome exposure} {ifin} [{it:weight}]
+{cmd:,} {opt add(varlist)} [{opt base(varlist)} {opt vce(type)}
+{opt id(varlist)} {opt saving(filename)} {opt replace}]{p_end}
+
+{p 8 8 2}{cmd:sysuse auto, clear}{p_end}
+{p 8 8 2}{cmd:askdo compare price mpg, base(weight) add(rep78) id(make)}{p_end}
+
+{pstd}Here {cmd:price} is the outcome and {cmd:mpg} is the coefficient to
+compare. {opt base()} lists controls in both models. {opt add()} lists the
+extra controls. Both accept Stata factor variables. You can use analytic,
+frequency, importance or probability weights with Stata's usual weight
+syntax. Add {cmd:vce(robust)} or {cmd:vce(cluster clustervar)} when needed.
+The displayed row counts count observations, including when a frequency
+weight represents several units.{p_end}
+
+{pstd}{opt id()} displays the IDs of up to 20 excluded rows. Add
+{cmd:saving("excluded.csv")} to save all excluded rows with their original row
+numbers and any IDs you selected. {opt replace} lets you overwrite an existing
+list. The output includes the commands for the three fits. Your data and
+previously active estimates remain available.{p_end}
+
+{pstd}Type {cmd:return list} for the results. {cmd:r(sample_change)} and
+{cmd:r(controls_change)} add up to {cmd:r(total_change)}. {cmd:r(b_original)},
+{cmd:r(b_common)} and {cmd:r(b_expanded)} are the three coefficients.
+{cmd:r(N_original)}, {cmd:r(N_common)} and {cmd:r(N_dropped)} are row counts.{p_end}
+
+{marker harmonize}{...}
+{title:Compare indicator definitions across waves}
+
+{pstd}Start with one codebook table per wave in CSV, Stata, Excel or Word format.
+For Excel, put it on the first sheet. For Word, put the column names in the
+first row of each questionnaire table. A Word row without a source gets a
+reference to its original table and row.
+Each row describes one indicator. Use the same text ID for a candidate match
+in both waves, even when the survey question numbers differ.{p_end}
+
+{p 8 12 2}{cmd:askdo harmonize using} {it:"first codebook"}{cmd:,}
+{opt against(filename)} {opt saving(filename)} [{opt replace}]{p_end}
+
+{pstd}Give both tables these lower-case column names. Store each as text.{p_end}
+{phang}{cmd:indicator} is the unique common ID. For example, use
+{cmd:outage_hours} for the same candidate indicator in both tables.{p_end}
+{phang}{cmd:question} is the wording that respondents saw.{p_end}
+{phang}{cmd:universe} identifies who answered and any skip rule.{p_end}
+{phang}{cmd:codes} describes response options and their numeric codes.{p_end}
+{phang}{cmd:unit} gives the unit or scale. For a yes/no item,
+you might write {cmd:binary}.{p_end}
+{phang}{cmd:source} is optional. Put the questionnaire item or page here
+so a reviewer can find the original.{p_end}
+
+{p 8 8 2}{cmd:askdo harmonize using "wave1.csv", against("wave2.dta") saving("review.csv")}{p_end}
+
+{pstd}The CSV keeps both waves' text side by side. It flags changed fields,
+missing definitions, and indicators that appear in one wave. It ignores
+differences in spacing. Use the {cmd:decision} and {cmd:notes} columns to
+record whether pooling makes sense and why. {opt replace} overwrites an
+earlier review sheet, including decisions entered in it. The input tables
+and data in memory stay intact.{p_end}
+
+{pstd}{cmd:return list} shows the counts in {cmd:r(N)}, {cmd:r(N_same)},
+{cmd:r(N_changed)}, {cmd:r(N_incomplete)}, {cmd:r(N_only1)} and
+{cmd:r(N_only2)}. {cmd:r(file)} gives the review sheet's path.{p_end}
+
+{marker bundle}{...}
+{title:Share and replay an analysis}
+
+{pstd}Start with a do-file you have reviewed and run. Keep its inputs and
+reference outputs in the do-file's folder or a folder beneath it. Use
+relative paths inside the do-file so a coauthor can run it elsewhere.
+Askdo can collect these files in a new folder and replay the analysis in
+a fresh Stata session on Windows. No provider key is needed.{p_end}
+
+{p 8 12 2}{cmd:askdo bundle using} {it:"analysis.do"}{cmd:,}
+{opt saving(folder)} {opt outputs(files)} [{opt inputs(files)}
+{opt external(files)} {opt instructions(text)} {opt requires(commands)}
+{opt replay} {opt timeout(seconds)}]{p_end}
+{p 8 12 2}{cmd:askdo bundle replay using} {it:"bundle folder"}
+[{cmd:,} {opt datafrom(folder)} {opt timeout(seconds)}]{p_end}
+
+{pstd}For example, suppose {cmd:analysis.do} reads {cmd:firms.dta} and
+writes {cmd:results.csv} in the same folder. Once all three files exist,
+run this from that folder.{p_end}
+
+{p 8 8 2}{cmd:askdo bundle using "analysis.do", saving("team") inputs("firms.dta") outputs("results.csv") replay}{p_end}
+
+{phang}{opt saving()} names a new folder. {opt outputs()} lists existing
+results to compare on replay. {opt inputs()} lists data or additional
+do-files to include. Separate paths with spaces and quote names containing
+spaces.{p_end}
+{phang}{opt external()} lists inputs you cannot redistribute. Askdo records
+their names and file fingerprints. Use {opt instructions()} to tell your
+coauthor how to obtain them. On replay, {opt datafrom()} points to the folder
+holding those files with the same relative paths.{p_end}
+{phang}{opt requires()} lists additional user-written commands the analysis
+needs. Include indirect dependencies too, for example {cmd:requires(csdid drdid)}.
+Your coauthor needs to install the recorded dependencies.{p_end}
+{phang}{opt replay} immediately runs the packaged code. To replay later,
+type {cmd:askdo bundle replay using "team"}. {opt timeout()} allows 1 to
+86,400 seconds per Stata process. The default is 600.{p_end}
+
+{pstd}The bundle includes a README and a manifest describing the files,
+Stata environment and detected dependencies. Each replay saves its report
+and Stata log under {cmd:replays/}. A match means the file contents agree
+byte for byte. For reproducible comparisons, include a CSV of estimates
+when a document or graph format embeds changing dates. Set the seed in your
+do-file if it uses random draws.{p_end}
+
+{pstd}{cmd:r(bundle)} gives the bundle folder. After a successful replay,
+{cmd:r(report)} points to the replay report. {cmd:r(status)} is
+{cmd:created} or {cmd:matched}.{p_end}
+
+{marker privacy}{...}
+{title:What the AI can see}
+
+{pstd}Type {cmd:askdo privacy} to see the current setting. Use one of the
+commands below to set it for this Stata session. To change it for a single
+request, add {opt privacy(level)} to the question, draft, or text command.{p_end}
+
+{phang}{cmd:askdo privacy standard} is the default. For a live question the
+AI can see eligible variable names, storage types, and labels. Its summary
+tool can send counts, means, and standard deviations rounded to three
+significant digits for variables with at least five nonmissing observations.{p_end}
+
+{phang}{cmd:askdo privacy strict} limits the variable information to names
+and storage types. Stata keeps numerical summaries and command results local.
+Use this when you want help writing code and will read the results yourself.{p_end}
+
+{phang}{cmd:askdo privacy open} allows exact summaries. The AI may also
+receive numerical results it requests from a Stata command, such as model
+coefficients, if the dataset has no protected fields.{p_end}
+
+{phang}{bf:Protect identifiers.} Type {cmd:askdo pii} to see which fields
+askdo treats as personal identifiers. For example, if your dataset contains
+{cmd:firm_id} and {cmd:phone}, type {cmd:askdo pii firm_id phone} to mark
+both. Use {cmd:askdo pii phone, off} to remove a manual mark or
+{cmd:askdo pii, clear} to remove all manual marks. Automatic checks still
+apply. Changing these settings invalidates earlier AI conversations or drafts
+for requests that rely on the old privacy settings.{p_end}
+
+{phang}{bf:Check what was sent.} {cmd:askdo privacy, last} displays the
+latest request sent under the current settings. For {cmd:askdo enrich}, this
+can include survey text you agreed to share. A Stata log can record it. Askdo
+removes recognized credentials and local paths. With {opt allowtext}, identifiers
+inside selected answers can reach the provider. Read the text before sharing it.
+OpenAI requests use
+{cmd:store=false}.{p_end}
+
+{marker undo}{...}
+{title:Undo changes and fix errors}
+
+{pstd}If an askdo command changed your dataset, type {cmd:askdo undo} to
+restore the data in that frame to the state before the most recent change
+made by a live command, a draft, or text coding. There is one undo step.
+A read-only analysis leaves that step available. Undo also clears the
+live conversation. Files, graphs, results from models, and other frames
+are outside this undo step.{p_end}
+
+{pstd}If you edited the data afterwards, Stata stops and tells you. Type
+{cmd:askdo undo, force} only if you also want to discard those later edits.{p_end}
+
+{pstd}Use {opt repair(#)} to allow 0, 1, or 2 correction attempts when
+running a question or draft. The default is 2. For example,
+{cmd:askdo, run repair(0)} runs the waiting commands with repairs off.
+For supported numeric commands such as a simple {cmd:generate},
+{cmd:replace}, {cmd:summarize}, or {cmd:regress}, askdo can restore the
+starting data, send the failed statement and Stata error number to the same
+provider, and try a correction. Strict privacy skips these requests.{p_end}
+
+{pstd}In a longer draft, a simple numeric {cmd:generate} or {cmd:replace}
+can sometimes be fixed where it failed. For example, if the code misspelled
+a variable name, askdo tests the suggested name on a copy of the data. If
+the correction works and keeps the calculation and sample the same, the
+do-file continues from that line. Earlier commands run once. With
+{cmd:saving()}, the saved code includes the accepted correction even if a
+later command stops. Stata reports the error when it cannot continue.{p_end}
+
+{marker example}{...}
+{title:Prepare a Statalist example}
+
+{pstd}If an analysis command gives an error, askdo can build a small example
+for a forum post. Give it the variables needed by your command and a new
+folder. It tests the command on a copy of your data, then tries invented
+observations. A matching diagnostic produces {cmd:example.do} and
+{cmd:post.txt}. Open the post and review it before sharing it.{p_end}
+
+{p 8 12 2}{cmd:askdo example} [{it:varlist}]{cmd:,}
+{opt command(text)} {opt saving(newfolder)}{p_end}
+{p 8 8 2}{cmd:sysuse auto, clear}{p_end}
+{p 8 8 2}{cmd:askdo example foreign, command("isid foreign") saving("id-example")}{p_end}
+
+{pstd}Here several cars share the same origin. The saved do-file creates
+invented values that reproduce the same ID error. Askdo checks both the
+Stata return code and the diagnostic. If it cannot reproduce them, it
+explains why and leaves the destination empty or absent.{p_end}
+{pstd}Supported commands include {cmd:isid}, {cmd:xtset}, {cmd:regress},
+{cmd:xtreg}, {cmd:logit}, {cmd:probit}, {cmd:poisson}, {cmd:summarize},
+{cmd:tabulate}, {cmd:correlate}, {cmd:ttest}, {cmd:anova}, {cmd:csdid},
+{cmd:drdid} and {cmd:reghdfe}. Use a single literal analysis command with
+simple read-only options. The draft includes variable names, the command
+as entered (including numeric literals), the matching diagnostic, and
+available package details. Check them for sensitive information.{p_end}
+{pstd}A successful example returns {cmd:r(directory)}, {cmd:r(status)}
+and the numeric return code of the reproduced error in {cmd:r(error)}.{p_end}
+
+{marker access}{...}
+{title:Requirements and troubleshooting}
+
+{phang}{bf:Stata and Java.} Askdo requires Stata 19 or later and Java 17
+or later. If Stata already loaded askdo's Java code before you updated the
+package, reopen Stata to use the new code.{p_end}
+
+{phang}{bf:A batch job needs a key.} Set {cmd:OPENAI_API_KEY} or
+{cmd:ANTHROPIC_API_KEY} in the environment used to start Stata, or use a
+previously saved Windows key. Askdo looks first for a key entered in the
+current session, then an environment key, then a saved key. A batch job
+cannot open the desktop setup window. Use {cmd:askdo setup, status} to
+check the key source.{p_end}
+
+{phang}{bf:Which service or model ran?} A new request uses the provider you
+name, then your choice in setup, then {cmd:ASKDO_PROVIDER}. If none is set,
+askdo chooses Claude when only Claude has a key and OpenAI otherwise.
+The default model comes from {cmd:ASKDO_MODEL} for OpenAI or
+{cmd:ASKDO_CLAUDE_MODEL} for Claude. Without these settings, the package
+defaults are {cmd:gpt-6-luna} and {cmd:claude-sonnet-5-5}, respectively.
+Use {opt model(name)} to select a model your account can access.{p_end}
+
+{phang}{bf:Stata says a file already exists.} Choose a different name to
+keep both copies. Add {opt replace} if you intend to overwrite the old file.
+Relative paths start in Stata's current folder. Type {cmd:pwd} to see it.
+Put file paths that contain spaces in quotation marks.{p_end}
+
+{marker results}{...}
+{title:Stored results}
+
+{pstd}Type {cmd:return list} immediately after a command to see its
+results. To keep a filename for later, copy it before the next command
+replaces {cmd:r()}.{p_end}
+
+{p 8 8 2}{cmd:local dashboard "`r(file)'"}{p_end}
+
+{phang}{bf:Questions.} {cmd:r(answer)} holds the latest reply.
+{cmd:r(status)} can be {cmd:idle}, {cmd:pending}, {cmd:answered},
+{cmd:history}, {cmd:cleared}, or {cmd:cancelled}. When available,
+{cmd:r(provider)} and {cmd:r(model)} identify the service and model.
+{cmd:askdo, history} returns the commands that ran successfully in
+{cmd:r(commands)}. Failed commands are shown separately. After execution,
+{cmd:r(repairs)} counts correction requests. A model fitted in Stata can
+leave its estimates in {cmd:e()}.{p_end}
+
+{phang}{bf:Do-files.} {cmd:r(provider)} and {cmd:r(model)} identify who
+generated the draft. Running it sets {cmd:r(status)} to {cmd:executed} or
+{cmd:repaired} and reports {cmd:r(repairs)}. A cancelled setup gives
+{cmd:cancelled}. The last command in the draft can also leave results in
+{cmd:r()} or {cmd:e()}.{p_end}
+
+{phang}{bf:Custom AI dashboards.} After a successful build,
+{cmd:r(dashboard)} contains the path to the checked HTML page.
+{cmd:r(repairs)} counts requests to correct the dashboard display.{p_end}
+
+{phang}{bf:Text coding.} {cmd:r(N)} counts selected nonblank observations.
+{cmd:r(distinct)} counts different texts and {cmd:r(requests)} counts API
+requests. {cmd:r(generated)} names the new variable. When a provider was
+used, {cmd:r(provider)} and {cmd:r(model)} identify it. Cancelling setup
+returns {cmd:r(status)} as {cmd:cancelled} and {cmd:r(requests)} as zero.{p_end}
+
+{phang}{bf:Built-in dashboards, graphs, briefs, and model tables.} {cmd:r(file)}
+gives the output filename when one was specified. A dashboard also gives
+the eligible record count in {cmd:r(N)}, the number of measures in
+{cmd:r(measures)}, and the number of groups hidden by the minimum group
+size in {cmd:r(omitted_groups)}. Graphs give the number of contributing
+records in {cmd:r(N)}.{p_end}
+
+{phang}{bf:Mean graphs and Word briefs.} {cmd:r(groups)} is the number of
+groups. {cmd:r(table)} is a matrix with the measure number, group number,
+contributing record count, mean, standard error, and lower and upper
+confidence limits, in that order. Group zero is the overall result.
+Use {cmd:matrix list r(table)} to inspect it.{p_end}
+
+{phang}{bf:Full reports.} {cmd:r(blocks)} counts the parts added to the
+report. {cmd:askdo report save} also returns the output path in {cmd:r(file)}.{p_end}
+
+{phang}{bf:Setup.} {cmd:r(status)} can be {cmd:configured}, {cmd:cancelled},
+{cmd:status}, {cmd:tested}, or {cmd:forgotten}. {cmd:r(provider)} names the
+selected provider and {cmd:r(default_provider)} the current default when
+available. {cmd:r(openai)} and {cmd:r(claude)} give each key source as
+{cmd:session}, {cmd:environment}, {cmd:saved}, or {cmd:missing}.{p_end}
+
+{phang}{bf:Privacy and undo.} {cmd:r(privacy)} is the selected privacy level.
+After {cmd:askdo pii}, {cmd:r(marked)} lists manual marks and {cmd:r(detected)}
+lists automatically detected identifiers. A successful undo returns
+{cmd:r(status)} as {cmd:undone}.{p_end}
+
+{marker author}{...}
+{title:Author}
+
+{pstd}
+{bf:Attique Ur Rehman}, Economist{break}
+The World Bank {hline 1} Development Economics (DEC), Enterprise Surveys{break}
+Email: {browse "mailto:attique@worldbank.org":attique@worldbank.org}{break}
+Web: {browse "https://sites.google.com/view/attique-ur-rehman":https://sites.google.com/view/attique-ur-rehman}{p_end}
+
+{marker alsosee}{...}
+{title:Also see}
+
+{pstd}Related Stata commands include {helpb do}, {helpb graph}, {helpb etable}, and {helpb svyset}.{p_end}
+{pstd}Author's SSC commands include {helpb suso} and {helpb survEye}.{p_end}
