@@ -308,6 +308,14 @@ Stata to check facts such
 as whether a firm appears twice in a year. If the answer depends on a
 choice, such as which weight to use, the provider may ask you.{p_end}
 
+{phang}{bf:Stop when a check fails.} Suppose a draft counts the observations
+available for an analysis, then checks {cmd:if r(N) == 0 exit 2000}.
+With {opt run}, askdo can run this check automatically. If the count is
+positive, Stata continues. If the count is zero, Stata stops the do-file
+with return code 2000 (no observations). Askdo pauses for review before
+running a new draft that contains a standalone {cmd:exit} or an instruction
+to close Stata.{p_end}
+
 {pstd}Before running a draft, askdo checks for common Stata errors.
 With repairs on, it can try simple data commands on a temporary copy of
 your data. It also asks your provider to compare the code with your

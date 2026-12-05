@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.3** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.4** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -111,7 +111,9 @@ The first request shows the proposed code. The second asks the same provider to 
 askdo draft, run repair(2) saving("compare-mileage-checked.do")
 ```
 
-With repairs enabled under standard or open privacy, askdo checks the code locally, can try eligible commands on a temporary copy of the data, and asks the same provider to review the code against your request. For supported problems it can request up to two corrections. Use `repair(0)` to skip the additional provider review and corrections. A draft that would overwrite a dataset or could end the session can be held for you to inspect. For a group mean, check both the mean and the number of contributing observations in the result.
+With repairs enabled under standard or open privacy, askdo checks the code locally, can try eligible commands on a temporary copy of the data, and asks the same provider to review the code against your request. For supported problems it can request up to two corrections. Use `repair(0)` to skip the additional provider review and corrections. For a group mean, check both the mean and the number of contributing observations in the result.
+
+An automatically run draft can check whether it has enough data. After counting the eligible observations, for example, `if r(N) == 0 exit 2000` stops the do-file with Stata’s “no observations” code when the count is zero. A positive count lets the analysis continue. Askdo pauses for review before running a new draft that contains a standalone `exit`, closes Stata or saves over a dataset.
 
 **Ask a follow-up or use your voice.** For a quick question in the same data, try `askdo "What is the average mileage?", vars(mpg)`, then `askdo "Draw a histogram of mileage.", followup`. Type `askdo, run` to execute proposed commands waiting for approval. In desktop Stata, `askdo listen, vars(mpg)` lets you dictate and edit a question before sending it. Windows can transcribe with an installed speech recognizer. Choosing OpenAI transcription sends the audio to OpenAI and requires an audio-enabled key.
 
