@@ -1,4 +1,4 @@
-*! askdo 0.6.4 04dec2026
+*! askdo 0.6.8 04dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -8,13 +8,24 @@ program define askdo, rclass
         exit
     }
     if `"`macval(subcommand)'"' == "report" {
-        _askdo_report_dispatch `macval(rest)'
+        capture noisily _askdo_report_dispatch `macval(rest)'
+        local rc = _rc
+        if `rc' {
+            capture noisily _askdo_quote_hint `rc' `macval(0)'
+            exit `rc'
+        }
         return add
         exit
     }
     foreach command in dashboard graph table undo privacy pii compare harmonize example bundle listen {
         if `"`macval(subcommand)'"' == "`command'" {
-            _askdo_`command' `macval(rest)'
+            capture noisily _askdo_`command' `macval(rest)'
+            local rc = _rc
+            if `rc' {
+                // A question typed without quotation marks lands here when its first word is a subcommand.
+                if !inlist("`command'", "undo", "privacy", "pii", "listen") capture noisily _askdo_quote_hint `rc' `macval(0)'
+                exit `rc'
+            }
             return add
             exit
         }
@@ -29,7 +40,16 @@ program define askdo, rclass
         return add
         exit
     }
-    syntax [anything(name=request id="question")] [, VARS(varlist) MODEL(string) PROVider(name) PRIVacy(name) REPair(string) RUN FOLLOWUP RESET HISTORY REPLACE]
+    capture noisily syntax [anything(name=request id="question")] [, VARS(varlist) MODEL(string) PROVider(name) PRIVacy(name) REPair(string) RUN FOLLOWUP RESET HISTORY REPLACE]
+    if _rc {
+        // syntax reads if, in, using, = and a comma as Stata grammar. A question needs quotation marks.
+        local rc = _rc
+        local typed = strtrim(`"`macval(0)'"')
+        if !inlist(substr(`"`macval(typed)'"', 1, 1), char(34), char(96), ",") {
+            display as error "Put the question in quotation marks: " as text "askdo " char(34) "your question" char(34)
+        }
+        exit `rc'
+    }
     if "`reset'`history'" != "" & (`: length local request' > 0 | "`run'`followup'`vars'`model'`provider'`privacy'`repair'" != "" | ("`reset'" != "" & "`history'" != "")) {
         display as error "use reset or history on its own"
         exit 198
@@ -38,7 +58,10 @@ program define askdo, rclass
         display as error "followup, vars(), model(), provider(), and privacy() require a question"
         exit 198
     }
-    if "`repair'" != "" & (`: length local request' == 0 & "`run'" == "") error 198
+    if "`repair'" != "" & (`: length local request' == 0 & "`run'" == "") {
+        display as error "repair() applies when something runs: add it to a question, or to askdo, run"
+        exit 198
+    }
     if !inlist("`repair'", "", "0", "1", "2") {
         di as error "repair() accepts 0, 1, or 2"
         exit 198
@@ -62,6 +85,19 @@ program define askdo, rclass
     if "`history'" != "" return local commands `"`macval(live_commands)'"'
 end
 
+// After an error from a subcommand: if the line reads like a question, say how to ask it.
+program define _askdo_quote_hint
+    version 19.0
+    gettoken rc 0 : 0
+    if !inlist(`rc', 100, 101, 102, 111, 198) exit
+    local typed = strtrim(`"`macval(0)'"')
+    if strpos(`"`macval(typed)'"', char(34)) | strpos(`"`macval(typed)'"', ",") exit
+    capture local words : word count `macval(typed)'
+    if _rc exit
+    if `words' < 5 exit
+    display as text "If that was a question for the AI, put it in quotation marks: " as result "askdo " char(34) `"`macval(typed)'"' char(34)
+end
+
 program define _askdo_privacy, rclass
     version 19.0
     syntax [name(name=level)] [, LAST]
@@ -76,6 +112,7 @@ program define _askdo_pii, rclass
     javacall askdo.StataBridge pii, jars(askdo.jar askdo-gson-2.13.2.jar)
     return local marked "`pii_names'"
     return local detected "`pii_detected'"
+    return local allowed "`pii_allowed'"
 end
 
 program define _askdo_undo, rclass
@@ -159,11 +196,15 @@ program define _askdo_enrich, rclass
             }
             javacall askdo.TextMatches extract, jars(askdo.jar askdo-gson-2.13.2.jar)
             local results `match_columns'
+            local unconverted 0
             if "`numeric'" != "" {
                 local results
                 foreach match of local match_columns {
                     tempvar value
                     quietly generate double `value' = real(`match')
+                    // real() returns missing for text it cannot read, such as 1,234 or 7.5%. Count those.
+                    quietly count if `match' != "" & missing(`value')
+                    local unconverted = `unconverted' + r(N)
                     local results `results' `value'
                 }
                 drop `match_columns'
@@ -177,7 +218,11 @@ program define _askdo_enrich, rclass
             javacall askdo.StataBridge discardCheckpoint, jars(askdo.jar askdo-gson-2.13.2.jar)
             exit `rc'
         }
+        if `unconverted' {
+            display as text "Note: " as result `unconverted' as text " matched value(s) could not be read as numbers and are missing. Check for commas, signs or symbols in the matched text."
+        }
         return scalar N = `matched'
+        return scalar unconverted = `unconverted'
         return scalar requests = 0
         return local generated "`generate'"
         exit
@@ -213,6 +258,18 @@ program define _askdo_enrich, rclass
         if "`setup_cancelled'" != "1" {
             rename (`temp_output' `temp_reason') (`generate' `reason')
             drop `touse'
+            // Record how the variable was made, so the dataset can answer that question later.
+            char `generate'[askdo_enrich_source] "`source'"
+            char `generate'[askdo_enrich_provider] "`used_provider'"
+            char `generate'[askdo_enrich_model] `"`macval(used_model)'"'
+            char `generate'[askdo_enrich_instruction] `"`macval(instruction)'"'
+            char `generate'[askdo_enrich_choices] `"`macval(choices)'"'
+            char `generate'[askdo_enrich_date] "`c(current_date)' `c(current_time)'"
+            label variable `generate' "AI-coded from `source'"
+            if "`reason'" != "" {
+                char `reason'[askdo_enrich_reason_for] "`generate'"
+                label variable `reason' "AI reason for `generate'"
+            }
             javacall askdo.StataBridge commitCheckpoint, jars(askdo.jar askdo-gson-2.13.2.jar)
         }
     }
@@ -230,6 +287,8 @@ program define _askdo_enrich, rclass
     return scalar N = `nonblank'
     return scalar distinct = `distinct'
     return scalar requests = `calls'
+    return scalar withheld = `withheld'
+    return scalar N_withheld = `withheld_obs'
     return local generated "`generate'"
     return local provider "`used_provider'"
     return local model `"`macval(used_model)'"'
@@ -246,7 +305,10 @@ program define _askdo_draft, rclass
         display as error "vars(), model(), provider(), privacy(), and revise require a new request"
         exit 198
     }
-    if "`repair'" != "" & "`action'" == "recall" & "`run'" == "" error 198
+    if "`repair'" != "" & "`action'" == "recall" & "`run'" == "" {
+        display as error "repair() applies when something runs: add it to a new request, or to askdo draft, run"
+        exit 198
+    }
     if !inlist("`repair'", "", "0", "1", "2") {
         di as error "repair() accepts 0, 1, or 2"
         exit 198
@@ -269,15 +331,30 @@ program define _askdo_draft, rclass
     capture noisily javacall askdo.StataBridge prepare, jars(askdo.jar askdo-gson-2.13.2.jar)
     local rc = _rc
     _return restore `prior_results', hold
-    if `rc' exit `rc'
+    if `rc' {
+        // A draft that was generated before the stop is kept. Honour saving() for it as well.
+        if "`draft_kept'" == "1" & `: length local saving' > 0 {
+            capture quietly copy "`draft_file'" `"`macval(saving)'"', `replace'
+            if !_rc display as text "The draft was saved to " as result `"`macval(saving)'"'
+        }
+        exit `rc'
+    }
     if "`setup_cancelled'" == "1" {
         _return restore `prior_results'
         return local status "cancelled"
         exit
     }
+    // run on a new request executes code nobody has read. When the code reaches outside Stata,
+    // show it instead; askdo draft, run then executes exactly what was shown.
+    local reviewing 0
+    if `"`macval(review_required)'"' != "" {
+        display as text "Not run automatically: this draft " as result `"`macval(review_required)'"' as text ". Read it first."
+        local run
+        local reviewing 1
+    }
 
     if `: length local saving' > 0 & ("`is_dashboard'" == "" | "`run'" == "") {
-        copy "`draft_file'" `"`macval(saving)'"', `replace'
+        quietly copy "`draft_file'" `"`macval(saving)'"', `replace'
     }
     if "`run'" == "" {
         display as text "Generated do-file"
@@ -289,10 +366,10 @@ program define _askdo_draft, rclass
         capture noisily javacall askdo.StataBridge runDraft, jars(askdo.jar askdo-gson-2.13.2.jar)
         local run_rc = _rc
         if "`is_dashboard'" == "1" & `run_rc' == 0 & `: length local saving' > 0 {
-            copy "`draft_file'" `"`macval(saving)'"', `replace'
+            quietly copy "`draft_file'" `"`macval(saving)'"', `replace'
         }
         else if "`source_changed'" == "1" & `: length local saving' > 0 {
-            capture noisily copy "`draft_file'" `"`macval(saving)'"', replace
+            capture noisily quietly copy "`draft_file'" `"`macval(saving)'"', replace
             if _rc & !`run_rc' local run_rc = _rc
         }
         if `run_rc' exit `run_rc'
@@ -301,6 +378,7 @@ program define _askdo_draft, rclass
     if `: length local dashboard_path' > 0 return local dashboard `"`macval(dashboard_path)'"'
     if "`repair_count'" != "" return scalar repairs = `repair_count'
     if "`execution_status'" != "" return local status "`execution_status'"
+    if `reviewing' return local status "review"
     return local provider "`used_provider'"
     return local model `"`macval(used_model)'"'
 end

@@ -1,8 +1,12 @@
 *! Native model tables for askdo
 program define _askdo_table, rclass
     version 19.0
-    syntax [namelist(name=models)] using/ [, KEEP(string) TITLE(string) NOTE(string) REPLACE]
+    syntax [namelist(name=models)] using/ [, KEEP(string) TITLE(string) NOTE(string) FORmat(string) REPLACE]
 
+    // format() is the number format for coefficients and intervals. The local called format
+    // below is the file type, so keep the option under another name.
+    local nformat "`format'"
+    if "`nformat'" != "" confirm numeric format `nformat'
     local format = lower(substr(`"`macval(using)'"', strrpos(`"`macval(using)'"', ".") + 1, .))
     if !inlist("`format'", "docx", "xlsx", "tex", "html") {
         display as error "use a .docx, .xlsx, .tex, or .html filename"
@@ -20,16 +24,46 @@ program define _askdo_table, rclass
     if `: length local title' == 0 local title "Model estimates"
     if `: length local note' local usernote note(`"`macval(note)'"')
 
+    // Three decimals suit most models. A coefficient smaller than 0.0005 would print as 0.000 and
+    // read as "no effect", so when one is present use three significant digits instead.
+    if "`nformat'" == "" {
+        local nformat "%9.3f"
+        local small 0
+        if "`models'" == "" {
+            mata: st_local("small", strofreal(_askdo_small_coefficient(st_matrix("e(b)"))))
+        }
+        else {
+            tempname active
+            _estimates hold `active', restore nullok
+            foreach model of local models {
+                capture quietly estimates restore `model'
+                if !_rc {
+                    mata: st_local("one", strofreal(_askdo_small_coefficient(st_matrix("e(b)"))))
+                    if `one' local small 1
+                }
+            }
+            _estimates unhold `active'
+        }
+        if `small' {
+            local nformat "%9.3g"
+            display as text "A coefficient is smaller than 0.0005, so the table shows three significant digits. Use format() to choose."
+        }
+    }
+
     // Work in a temporary collection so an existing table can remain open.
     mata: st_local("prior", _collect_current())
     tempname collection
     tempfile staged
     local output "`staged'.`format'"
-    capture noisily etable, name(`collection') `selected' `coefficients' ///
-        cstat(_r_b, nformat(%9.3f)) cstat(_r_ci, nformat(%9.3f)) mstat(N) ///
+    local build etable, name(`collection') `selected' `coefficients' ///
+        cstat(_r_b, nformat(`nformat')) cstat(_r_ci, nformat(`nformat')) mstat(N) ///
         title(`"`macval(title)'"') showeq ///
         note("Brackets show the confidence intervals reported by each model.") `usernote'
+    capture quietly `macval(build)'
     local rc = _rc
+    // etable prints the whole table. Build it quietly, and only if it fails run it in the open so
+    // that Stata's own message explains why.
+    if `rc' capture noisily `macval(build)'
     if !`rc' {
         capture noisily {
             // Use the native equation, result and header tags so intervals stay attached to their estimates.
@@ -50,7 +84,7 @@ program define _askdo_table, rclass
                     cellmargin(left,5pt) cellmargin(right,5pt) cellmargin(top,2pt) cellmargin(bottom,2pt)
             }
             if "`format'" == "html" quietly collect style html, useth bcollapse
-            collect export "`output'", name(`collection') replace
+            quietly collect export "`output'", name(`collection') replace
             if "`format'" == "html" {
                 tempfile styled
                 mata: _askdo_style_model_html(st_local("output"), st_local("styled"), st_local("title"))
@@ -72,7 +106,7 @@ program define _askdo_table, rclass
     capture quietly collect drop `collection'
     if "`prior'" != "" quietly collect set `prior'
     if !`rc' {
-        capture noisily copy "`output'" `"`macval(using)'"', `replace'
+        capture noisily quietly copy "`output'" `"`macval(using)'"', `replace'
         local rc = _rc
     }
     capture erase "`output'"
@@ -83,6 +117,17 @@ end
 
 version 19.0
 mata:
+// 1 when some coefficient is not zero and smaller than 0.0005 in absolute value.
+real scalar _askdo_small_coefficient(real matrix b)
+{
+    real rowvector size
+    if (rows(b) == 0 | cols(b) == 0) return(0)
+    size = abs(vec(b)')
+    size = select(size, size :> 0 :& size :< .)
+    if (cols(size) == 0) return(0)
+    return(min(size) < .0005)
+}
+
 void _askdo_style_model_html(string scalar source, string scalar dest, string scalar title)
 {
     real scalar input, output

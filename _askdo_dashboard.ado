@@ -78,22 +78,58 @@ program define _askdo_dashboard, rclass
             }
             if "`vallabel'" != "" {
                 quietly decode `by', generate(`group_label')
+                // decode leaves a value that has no label blank. Show its number, so that
+                // partly labelled groups do not all appear without a name.
+                quietly replace `group_label' = strtrim(string(`by', "`: format `by''")) ///
+                    if `group_label' == "" & !missing(`by')
             }
             else {
                 quietly generate strL `group_label' = strtrim(string(`by', "`: format `by''"))
             }
+            // System missing is "(Missing)". An extended missing value keeps its own label when
+            // it has one, and otherwise shows its code, so .a and .b stay apart.
+            quietly replace `group_label' = "(Missing)" if `by' == .
+            quietly replace `group_label' = "(Missing " + string(`by') + ")" ///
+                if `by' > . & inlist(`group_label', "", string(`by'))
         }
-        quietly replace `group_label' = "(Missing)" if missing(`by')
+        quietly replace `group_label' = "(Missing)" if missing(`by') & `group_label' == ""
         quietly egen long `group' = group(`by'), missing
         tempvar size tag detail
         quietly bysort `group': generate long `size' = _N
         quietly by `group': generate byte `tag' = _n == 1
         quietly count if `tag' & `size' < `mincell'
         local omitted = r(N)
+        quietly count if `tag' & `size' >= `mincell'
+        local shown = r(N)
+        // For each measure, the number of records in the record's own group that have a value.
+        forvalues j = 1/`measures' {
+            local measure`j' : word `j' of `varlist'
+            tempvar cell`j'
+            quietly by `group': egen long `cell`j'' = total(!missing(`measure`j''))
+        }
         // Group copies support both the pooled mean and the displayed category means.
         quietly expand 2 if `size' >= `mincell', generate(`detail')
         quietly replace `group' = 0 if !`detail'
         quietly replace `group_label' = "" if !`detail'
+
+        // TODO(human): decide which pooled records the "Overall" row is built from (ledger card FL-020).
+        //
+        // At this point the data hold two copies of every record of a displayed group:
+        //   `detail' == 1   the copy shown under its own group
+        //   `detail' == 0   the pooled copy, which feeds the Overall row
+        // Records of a hidden group (fewer than `mincell' records) have only the pooled copy.
+        //
+        // Available here:
+        //   `size'                    eligible records in the record's own group
+        //   `cell1' ... `cell`measures''   records in that group with a value for measure 1, 2, ...
+        //   `measure1' ... `measure`measures''   the measure variables themselves
+        //   `mincell'                 the threshold        `shown'   number of groups displayed
+        //
+        // As shipped, every eligible record feeds Overall. A hidden cell can then be recovered as
+        // Overall minus the cells that are shown. Write the lines that settle what Overall is built
+        // from, and set overall_rule to "shown" if hidden cells are left out of it, so that the
+        // page says so.
+        local overall_rule "all"
     }
     else {
         quietly generate byte `group' = 0

@@ -65,7 +65,10 @@ program define _askdo_meanplot
     local interval_text
     if "`noci'" == "" {
         local interval `"(rcap lower upper `row', horizontal msize(small) lwidth(medthin) lcolor("41 86 88"))"'
-        local interval_text " with `level'% confidence intervals"
+        // Say "with confidence intervals" only when at least one row has one. A group with a
+        // single record has a mean and no interval.
+        quietly count if !missing(lower, upper)
+        if r(N) local interval_text " with `level'% confidence intervals"
     }
     local branding `"title(`"`macval(title)'"', pos(11) span size(4.5) color("25 52 59")) subtitle("`method'`interval_text'", pos(11) span size(2.9) color("67 88 92"))"'
     if "`compact'" != "" local branding

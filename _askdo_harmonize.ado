@@ -31,10 +31,13 @@ end
 program define _askdo_harmonize_review, rclass
     version 19.0
     syntax using/, AGAINST(string) SAVING(string) [REPLACE]
-    tempfile wave2 stage
+    tempfile wave1 wave2 stage
+    // Read wave 1 first, so that a problem in both files is reported for wave 1.
+    _askdo_harmonize_read using `"`macval(using)'"', wave(1)
+    quietly save "`wave1'"
     _askdo_harmonize_read using `"`macval(against)'"', wave(2)
     quietly save "`wave2'"
-    _askdo_harmonize_read using `"`macval(using)'"', wave(1)
+    quietly use "`wave1'", clear
     quietly merge 1:1 indicator using "`wave2'"
 
     // Keep the original wording in the output. Ignore spacing when comparing text.
@@ -62,7 +65,10 @@ program define _askdo_harmonize_review, rclass
     drop _merge
     sort indicator
     quietly export delimited using "`stage'", replace
-    copy "`stage'" `"`macval(saving)'"', `replace'
+    // The sheet is meant to be opened in Excel, which reads a CSV as UTF-8 only when it starts
+    // with a byte-order mark. Add the mark when the text goes beyond plain ASCII.
+    mata: _askdo_mark_utf8(st_local("stage"))
+    quietly copy "`stage'" `"`macval(saving)'"', `replace'
     quietly count if status == "same recorded definition"
     local identical = r(N)
     quietly count if status == "review changes"
@@ -116,6 +122,15 @@ program define _askdo_harmonize_read
         display as error "wave `wave' has no indicators"
         exit 2000
     }
+    // Codebooks arrive with headers such as Indicator or QUESTION. Match the column names
+    // without regard to case, unless the lower-case name is already taken.
+    foreach column of varlist _all {
+        local plain = lower("`column'")
+        if "`plain'" != "`column'" & inlist("`plain'", "indicator", "question", "universe", "codes", "unit", "source") {
+            capture confirm variable `plain', exact
+            if _rc rename `column' `plain'
+        }
+    }
     foreach field in indicator question universe codes unit {
         capture confirm string variable `field', exact
         if _rc {
@@ -142,4 +157,26 @@ program define _askdo_harmonize_read
     foreach field in question universe codes unit source {
         rename `field' `field'_`wave'
     }
+end
+
+version 19.0
+mata:
+// Put a UTF-8 byte-order mark at the start of a text file that holds non-ASCII characters.
+void _askdo_mark_utf8(string scalar path)
+{
+    real scalar handle, length
+    string scalar body
+    handle = fopen(path, "r")
+    fseek(handle, 0, 1)
+    length = ftell(handle)
+    fseek(handle, 0, -1)
+    body = length ? fread(handle, length) : ""
+    fclose(handle)
+    if (length == 0) return
+    if (!any(ascii(body) :> 127)) return
+    unlink(path)
+    handle = fopen(path, "w")
+    fwrite(handle, char((239, 187, 191)) + body)
+    fclose(handle)
+}
 end

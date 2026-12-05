@@ -50,7 +50,10 @@ program define _askdo_means, rclass
                 local rc = _rc
                 if `rc' == 2000 local n 0
                 else if `rc' {
-                    di as error "Mean estimation for `v' failed in group `g' (r(`rc'))."
+                    if `rc' == 119 & "`svy'" != "" {
+                        di as error "The data are not svyset. Declare the survey design with svyset first, or leave out svy."
+                    }
+                    else di as error "Mean estimation for `v' failed in group `g' (r(`rc'))."
                     exit `rc'
                 }
                 else {

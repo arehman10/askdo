@@ -1,0 +1,265 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistical profile</title><style>
+*{box-sizing:border-box}html{color:#1c302e;background:#f7f7f2;font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+body{max-width:1160px;margin:auto;padding:36px clamp(16px,5vw,62px) 42px}h1,h2,p{margin:0}h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.14}
+header{border-top:5px solid #135752;padding-top:20px}h1{font-size:clamp(34px,5vw,65px);letter-spacing:-.04em;font-weight:500;overflow-wrap:anywhere}
+.meta,.small,footer{color:#4a605b;font-size:.86rem}.meta{margin-top:10px;overflow-wrap:anywhere}.tools,.actions,.charthead{display:flex;align-items:end;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.tools{border-block:1px solid #c2cec5;padding:15px 0;margin:24px 0 0}.control{display:grid;gap:4px;font-size:.82rem;font-weight:650}
+input,select,button{font:inherit;color:#193e38;background:#fff;border:1px solid #92aaa0;border-radius:4px;padding:7px 10px;max-width:100%}
+select{min-width:150px}button{cursor:pointer;font-size:.85rem}button:hover{background:#e5ede7}.actions{gap:8px}
+:focus-visible{outline:3px solid #ba7218;outline-offset:2px}.metrics{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px;margin:22px 0 25px}
+.metric{padding:0 16px 0 0;border-right:1px solid #c2cec5;min-width:0}.metric:last-child{border:0}
+.metric b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(26px,4vw,47px);font-weight:500;color:#154e44;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric span{font-size:.88rem;color:#4a605b}.chart{background:white;border:1px solid #d4ded5;border-radius:7px;padding:clamp(15px,3vw,30px)}
+.trace{color:#155a51;border:0;border-radius:0;padding:0;background:transparent;font:inherit;text-decoration:underline dotted;text-underline-offset:.17em}
+dialog{width:min(34rem,calc(100% - 2rem));max-height:85vh;overflow:auto;border:1px solid #9eb5ae;border-radius:7px;color:inherit;padding:1.4rem}
+dialog::backdrop{background:#14312c77}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:.45rem .9rem}dialog dt{font-weight:650}dialog dd{margin:0;overflow-wrap:anywhere}dialog code{white-space:pre-wrap;overflow-wrap:anywhere}dialog h2{margin:.45rem 0}dialog form{text-align:right}
+@media(max-width:440px){dialog dl{display:block}dialog dd{margin:0 0 .55rem}}
+h2{font-size:clamp(22px,3vw,33px);font-weight:500}.charthead{align-items:start}.charthead .control{max-width:100%}
+.legend{font-size:.84rem;color:#4a605b;margin:8px 0 19px}.dotkey{display:inline-block;background:#15625a;border-radius:100%;width:9px;height:9px;margin-right:4px}
+.refkey{display:inline-block;border-left:2px dashed #aa6614;height:12px;margin:0 5px 0 14px;vertical-align:middle}
+.plotrow,.axis{display:grid;grid-template-columns:minmax(100px,1.4fr) minmax(120px,3fr) minmax(64px,.7fr);gap:12px;align-items:center}
+.plotrow{border-top:1px solid #e8ece7;padding:9px 0}.group{font-size:.9rem;overflow-wrap:anywhere}.track{height:17px;position:relative;display:flex;align-items:center}
+.track:before{content:"";height:2px;width:100%;background:#dce4df}.point,.ref,.fill{position:absolute}.point{width:12px;height:12px;background:#15625a;border:2px solid white;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 0 1px #15625a}.ref{border-left:2px dashed #aa6614;height:19px}
+.fill{height:6px;background:#227466;border-radius:2px}.axis{font-size:.76rem;color:#52675f;margin-bottom:5px}.bounds{display:flex;justify-content:space-between}.value,td.num{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:22px;border-bottom:1px solid #c2cec5;padding-bottom:10px}summary{font-weight:650;cursor:pointer}.tablewrap{max-height:460px;overflow:auto;margin:12px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:29rem;font-size:.88rem}th,td{padding:9px 12px;border-bottom:1px solid #e0e8e1}thead th{position:sticky;top:0;background:#e9eee8;border-top:2px solid #28655b;color:#244a42;text-align:left}th.num{text-align:right}tbody th{text-align:left;font-weight:500;overflow-wrap:anywhere}td.num{white-space:nowrap}
+footer{margin-top:18px}#more{margin-top:10px}[hidden]{display:none!important}
+@media(max-width:620px){body{padding-top:18px}.metrics{gap:8px}.metric{padding-right:8px}.plotrow,.axis{grid-template-columns:minmax(64px,1fr) minmax(80px,1.6fr) minmax(55px,.6fr);gap:8px}.tools{align-items:center}.control{max-width:100%}select{min-width:0}.actions{gap:5px}}
+@media(max-width:440px){.plotrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "plot plot";gap:1px 14px;padding:8px 0}.plotrow .group{grid-area:label}.plotrow .track{grid-area:plot;margin-inline:6px}.plotrow .value{grid-area:value;font-weight:600}.axis{display:block;margin-inline:6px}.axis>span{display:none}}
+@media print{html{background:white}body{max-width:none;padding:0}.actions,#orderControl,#more,.tools .control{display:none}.chart{break-inside:avoid}.tablewrap{max-height:none;overflow:visible}}
+.filters,.chartControls,.pickerActions{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.filters,.chartControls,.actions{min-width:0}
+.chartControls select{min-width:0}.control select{width:100%;text-overflow:ellipsis}.filters>.control{min-width:0;max-width:25rem}
+.filters{flex:1 1 auto}.tools .actions{justify-content:flex-start}.tools{align-items:end}
+.groupFilter{position:relative;margin:0;padding:0;border:0}.groupFilter summary{list-style:none;border:1px solid #92aaa0;background:white;border-radius:4px;padding:7px 10px;font-size:.85rem}
+.groupFilter summary::-webkit-details-marker{display:none}.groupFilter summary:after{content:" ▾"}.groupFilter[open] summary{border-color:#15625a}
+.picker{position:absolute;z-index:5;top:calc(100% + 4px);left:0;background:white;border:1px solid #92aaa0;border-radius:6px;padding:12px;width:min(18rem,80vw);box-shadow:0 5px 20px #193e3824}
+.pickerActions{gap:6px;margin:8px 0}.pickerActions button{font-size:.8rem}.picker label.choice{display:flex;gap:8px;align-items:center;padding:4px 2px;cursor:pointer;overflow-wrap:anywhere}
+#groupList{max-height:13rem;overflow:auto}.choice input{accent-color:#15625a;flex:none}.chartControls{align-items:end;justify-content:flex-start}
+#selectionSummary:not(:empty){margin:-9px 0 14px}.track{width:100%;height:26px;border:0;border-radius:3px;background:transparent;padding:0}
+.track:hover,.track:focus-visible{background:#edf5ef}.fill.gap{height:3px;background:#8daea7}.ref{transform:translateX(-50%)}
+button:disabled{opacity:.52;cursor:default}.emptyState{padding:15px 0;color:#4a605b}.pickerActions button:hover:enabled{background:#e5ede7}
+@media(max-width:680px){.tools{display:grid;gap:12px}.filters>.control{flex:1 1 10rem}.filters{position:relative}.groupFilter{position:static}
+.picker{width:min(20rem,100%);left:auto;right:0;top:100%}.chartControls{width:100%}.chartControls .control{max-width:100%;flex:1 1 7.5rem}.filters select{min-width:0}}
+.metric{display:flex;flex-direction:column;justify-content:space-between}
+@media(max-width:440px){.filters>.control{flex:1 1 100%;max-width:100%}.chartControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.chartControls .control:first-child{grid-column:1/-1}.chartControls:has(#refControl[hidden]) .control:last-child{grid-column:1/-1}}
+@media print{.groupFilter,.chartControls{display:none}}
+</style><header><h1 id="title"></h1><p id="meta" class="meta"></p></header>
+<main><div class="tools"><div class="filters"><label class="control">Measure<select id="measure"></select></label>
+<details id="groupFilter" class="groupFilter" hidden><summary id="groupsToggle">Groups</summary>
+<div class="picker"><label class="control">Find groups<input id="groupSearch" type="search" autocomplete="off"></label>
+<div class="pickerActions"><button id="selectAll" type="button">Select all groups</button><button id="clearGroups" type="button">Clear selection</button></div>
+<div id="groupList" aria-label="Groups in this view"></div><p id="noMatches" class="small" hidden>No matching groups.</p></div></details></div>
+<div class="actions"><button id="resetView" type="button" disabled>Reset view</button><button id="csv" type="button">Download summary CSV</button><button id="print" type="button">Print</button></div></div>
+<section class="metrics" aria-label="Summary" aria-live="polite"><div class="metric"><span id="meanLabel">Mean</span><b><button id="mean" class="trace" type="button" aria-haspopup="dialog"></button></b></div>
+<div class="metric"><span>With data · overall</span><b id="present"></b></div><div class="metric"><span>Missing · overall</span><b id="missing"></b></div></section>
+<section class="chart"><div class="charthead"><h2 id="charttitle"></h2><div class="chartControls"><label class="control">View<select id="view"></select></label>
+<label class="control" id="refControl" hidden>Compare with<select id="reference"></select></label><label id="orderControl" class="control">Order<select id="order"><option value="value">Highest first</option><option value="label">Label A–Z</option><option value="size">Largest sample first</option></select></label></div></div>
+<p class="legend" id="legend"></p><p class="small" id="selectionSummary" aria-live="polite"></p><div class="axis" aria-hidden="true"><span></span><div class="bounds"><span id="minimum"></span><span id="maximum"></span></div><span></span></div>
+<div id="plot"></div><button id="more" type="button" hidden></button></section>
+<details id="exactValues"><summary>Exact summary values</summary><div class="tablewrap" role="region" aria-label="Exact summary values" tabindex="0"><table aria-label="Exact summary values"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></details>
+<footer id="method"></footer></main>
+<dialog id="trace" aria-labelledby="trace-title"><form method="dialog"><button>Close</button></form><h2 id="trace-title">Calculation</h2><p id="trace-name"></p><dl id="trace-fields"></dl><h3>Recreate in Stata</h3><code id="trace-command"></code></dialog>
+<script type="application/json" id="snapshot">{"title":"Power interruptions across six regions","source":"Synthetic enterprise survey, 420 establishments","weight":"pweight \u003d weight","by":"Region","mincell":2,"omitted":0,"total":420,"selected":420,"selection":"","replay":"askdo dashboard long_outage outage_hours  [pweight\u003d weight], by(region) mincell(2) ci level(95) saving(\"recreated-dashboard.html\")","level":95.0,"measures":[{"name":"long_outage","label":"Firms losing at least 12 hours (%)","definition":"Percentage of responding firms losing at least 12 hours to electricity outages in a typical month.","source":"Synthetic enterprise survey, monthly outage question; threshold chosen for this example."},{"name":"outage_hours","label":"Monthly power outages (hours)","definition":"Hours of electricity outages in a typical month among firms reporting outage duration.","source":"Synthetic enterprise survey, monthly outage question."}],"overall":{"label":"","observations":420,"valid":[398,398],"means":[57.45747538048346,12.799681289167435],"lower":[52.281980206148205,12.385308601842752],"upper":[62.632970554818684,13.214053976492078],"weightTotals":[930.8333333333329,930.8333333333329]},"groups":[{"label":"Central","observations":98,"valid":[93,93],"means":[100.0,15.187792998477933],"lower":[100.00000000000003,14.88310090505435],"upper":[100.00000000000003,15.492485091901516],"weightTotals":[219.0,219.0]},{"label":"North coast","observations":75,"valid":[71,71],"means":[74.84848484848484,13.492141414141416],"lower":[63.70843325480033,13.13192713026294],"upper":[85.98853644216936,13.85235569801989],"weightTotals":[164.99999999999997,164.99999999999997]},{"label":"Eastern lowlands","observations":82,"valid":[78,78],"means":[100.0,17.790671015843436],"lower":[null,17.445637817146377],"upper":[null,18.135704214540482],"weightTotals":[178.83333333333331,178.83333333333331]},{"label":"Western corridor","observations":64,"valid":[61,61],"means":[9.310344827586203,10.114344827586205],"lower":[1.5850948139903274,9.720855623308209],"upper":[17.035594841182082,10.507834031864205],"weightTotals":[145.00000000000003,145.00000000000003]},{"label":"Southern plateau","observations":58,"valid":[55,55],"means":[0.0,8.417558139534886],"lower":[null,8.001965623956137],"upper":[null,8.833150655113636],"weightTotals":[128.99999999999997,128.99999999999997]},{"label":"Lake district","observations":43,"valid":[40,40],"means":[0.0,6.6811702127659585],"lower":[null,6.199664772319166],"upper":[null,7.162675653212751],"weightTotals":[94.0,94.0]}],"overallRule":"all"}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('snapshot').textContent), by=Boolean(data.by);
+const el=id=>document.getElementById(id), fmt=x=>x==null?'—':Number(x).toLocaleString('en-US',{maximumSignificantDigits:5});
+// fmt is the short form for charts and headline tiles. exact is for the record: the exact-values table and the calculation panel.
+const exact=x=>x==null?'—':Number(x).toLocaleString('en-US',{maximumSignificantDigits:15});
+const count=x=>x.toLocaleString('en-US'), pct=(x,n)=>n?100*x/n:0;
+function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function describe(g,i,metric='mean',reference=null){
+ const m=data.measures[i],n=g.valid[i],o=data.overall,weighted=data.weight!=='Unweighted';
+ el('trace-name').textContent=m.label+' · '+(groupName(g));
+ const fields=el('trace-fields');fields.replaceChildren();
+ function field(label,text){fields.append(node('dt',label),node('dd',String(text)))}
+ field('Variable',m.name);if(m.definition)field('Definition',m.definition);if(m.source||data.source)field('Source',m.source||data.source);
+ const isRate=metric==='coverage'||metric==='missing';
+ if(metric==='gap'){
+  field('Difference',exact(difference(g.means[i],reference.means[i])));
+  field('Reference',groupName(reference));
+  field('Reference mean',exact(reference.means[i]));field('Group mean',exact(g.means[i]));
+  if(g.means[i]==null||reference.means[i]==null)field('Display rule','Both means must be available to display a difference.');
+ }else if(isRate){field(metric==='missing'?'Missing (%)':'Coverage',exact(pct(metric==='missing'?g.observations-n:n,g.observations))+'%');}
+ else field('Mean',exact(g.means[i]));
+ field('Calculation',metric==='gap'?'Group mean minus reference mean, in the original units.':metric==='missing'?'100 × observations without a value / eligible observations':metric==='coverage'?'100 × observations with a value / eligible observations':weighted?'Sum of weight × value divided by the sum of weights for observations with a value.':'Sum of recorded values divided by the number of observations with a value.');
+ if(metric==='mean'&&g.means[i]!=null){
+  const denominator=weighted?g.weightTotals[i]:n;
+  if(denominator!=null){const numerator=g.means[i]*denominator;
+   if(Number.isFinite(numerator))field(weighted?'Weighted sum':'Sum of values',exact(numerator));
+   field(weighted?'Sum of contributing weights':'Denominator',weighted?exact(denominator):count(denominator));
+  }
+ }
+ field('Selection',data.selection||'All observations');field('Dataset rows',count(data.total));
+ field('Outside selection',count(data.total-data.selected));field('Excluded for zero or missing weight',count(data.selected-o.observations));
+ field(g===o?'Eligible rows':'Eligible rows in group',count(g.observations));field('Missing outcome',count(g.observations-n));field('Contributing rows',count(n));
+ field('Weight',metric==='missing'?'Missingness uses unweighted counts.':metric==='coverage'?'Coverage uses unweighted counts.':data.weight);
+ if(metric==='gap')field('Uncertainty','Descriptive difference; no confidence interval for this contrast was computed.');
+ if(metric==='mean'){
+  if(g.means[i]==null)field('Display rule','Fewer than '+data.mincell+' valid observations or no available mean.');
+  if(data.level!=null){const lo=g.lower[i],hi=g.upper[i];field(data.level+'% interval',lo==null||hi==null?'Unavailable for this cell.':exact(lo)+' to '+exact(hi)+' (Stata mean, without svyset adjustments).')}
+  else field('Uncertainty','Point estimate only. Add ci to calculate a confidence interval.');
+ }
+ el('trace-command').textContent=data.replay;el('trace').showModal();
+}
+function traceButton(value,g,i,metric='mean',reference=null){
+ const button=node('button',value,'trace');button.type='button';button.setAttribute('aria-haspopup','dialog');
+ button.setAttribute('aria-label',value+' — show calculation for '+data.measures[i].label+', '+(groupName(g)));
+ button.onclick=()=>describe(g,i,metric,reference);return button;
+}
+document.title=el('title').textContent=data.title;
+el('meta').textContent=[data.source,count(data.overall.observations)+' eligible observations',data.weight].filter(Boolean).join(' · ');
+data.measures.forEach((m,i)=>{const option=node('option',m.label===m.name?m.name:m.label+' ('+m.name+')');option.value=i;el('measure').append(option)});
+el('meanLabel').textContent=data.weight==='Unweighted'?'Overall mean':'Overall weighted mean';
+const groupIds=data.groups.map((_,i)=>i);
+const selected=new Set(groupIds);
+const labelCounts=new Map(), occurrence=new Map();
+for(const g of data.groups)labelCounts.set(g.label,(labelCounts.get(g.label)||0)+1);
+const groupLabels=data.groups.map(g=>{
+ const number=(occurrence.get(g.label)||0)+1;occurrence.set(g.label,number);
+ if(labelCounts.get(g.label)>1)return g.label+' ('+number+')';
+ return g.label==='Overall'?'Overall (group)':g.label;
+});
+function difference(a,b){return a==null||b==null||!Number.isFinite(a-b)?null:a-b}
+function option(select,value,label){const item=node('option',label);item.value=value;select.append(item);return item}
+function groupName(g){const id=data.groups.indexOf(g);return id<0?'Overall':groupLabels[id]}
+let expanded=false, csvRows=[], exportHeader=[], overallExport=null;
+function updateReset(){
+ el('resetView').disabled=el('measure').selectedIndex===0 && el('view').selectedIndex===0 &&
+   el('order').selectedIndex===0 && (!by||el('reference').value==='overall') &&
+   selected.size===groupIds.length && !el('groupSearch').value && !expanded;
+}
+function searchChoices(){
+ const query=el('groupSearch').value.trim().toLocaleLowerCase();let matches=0;
+ for(const item of el('groupList').children){
+  item.hidden=!item.textContent.toLocaleLowerCase().includes(query);if(!item.hidden)matches++;
+ }
+ el('noMatches').hidden=matches>0;updateReset();
+}
+function changeSelection(all){
+ selected.clear();if(all)for(const id of groupIds)selected.add(id);
+ for(const box of el('groupList').querySelectorAll('input'))box.checked=all;
+ expanded=false;render();
+}
+function configure(){
+ if(by){
+  option(el('view'),'mean','Group means');option(el('view'),'gap','Difference from reference');
+  option(el('reference'),'overall','Overall');
+  for(const id of groupIds){
+   option(el('reference'),String(id),groupLabels[id]);
+   const label=node('label',null,'choice'),box=node('input');box.type='checkbox';box.value=String(id);box.checked=true;
+   box.addEventListener('change',()=>{if(box.checked)selected.add(id);else selected.delete(id);expanded=false;render()});
+   label.append(box,document.createTextNode(groupLabels[id]));el('groupList').append(label);
+  }
+  el('refControl').hidden=false;el('groupFilter').hidden=!groupIds.length;
+ }else{
+  option(el('view'),'coverage','With data (%)');option(el('view'),'missing','Missing (%)');
+  el('order').querySelector('[value="size"]').textContent='Most valid observations';
+ }
+}
+function headline(i){
+ const o=data.overall,m=data.measures[i];
+ el('mean').textContent=fmt(o.means[i]);el('present').textContent=count(o.valid[i]);el('missing').textContent=count(o.observations-o.valid[i]);
+ el('mean').setAttribute('aria-label','Show calculation for overall '+m.label);el('mean').onclick=()=>describe(o,i);
+}
+function render(){
+ const j=Number(el('measure').value),m=data.measures[j],o=data.overall,view=el('view').value;
+ const isGap=view==='gap',missingView=view==='missing',ranked=el('order').value;
+ headline(j);
+ if(by){
+  for(const id of groupIds)el('reference').options[id+1].disabled=data.groups[id].means[j]==null;
+  if(el('reference').selectedOptions[0]?.disabled)el('reference').value='overall';
+ }
+ const reference=!by||el('reference').value==='overall'?o:data.groups[Number(el('reference').value)];
+ const refLabel=groupName(reference),refValue=reference.means[j];
+ const compare=by&&(isGap||reference!==o);
+ const partial=by&&selected.size<groupIds.length;
+ el('groupsToggle').textContent='Groups ('+selected.size+' of '+groupIds.length+')';
+ el('selectionSummary').textContent=partial?'Showing '+count(selected.size)+' of '+count(groupIds.length)+' groups. Headline figures cover the full sample.':'';
+ el('charttitle').textContent=by?(isGap?'Difference by ':'Mean by ')+data.by:(missingView?'Missing data by measure':'Data coverage by measure');
+ const rows=by?groupIds.filter(id=>selected.has(id)).map(id=>{
+  const g=data.groups[id],mean=g.means[j];return {g,i:j,label:groupLabels[id],n:g.observations,valid:g.valid[j],mean,value:isGap?difference(mean,refValue):mean};
+ }):data.measures.map((v,i)=>({g:o,i,label:v.label===v.name?v.name:v.label+' ('+v.name+')',n:o.observations,valid:o.valid[i],mean:o.means[i],value:pct(missingView?o.observations-o.valid[i]:o.valid[i],o.observations)}));
+ rows.sort((a,b)=>{
+  if(ranked==='label')return a.label.localeCompare(b.label);
+  if(ranked==='size')return (by?b.n-a.n:b.valid-a.valid)||a.label.localeCompare(b.label);
+  return (b.value??-Infinity)-(a.value??-Infinity)||a.label.localeCompare(b.label);
+ });
+ const legend=el('legend');legend.replaceChildren();
+ if(isGap)legend.textContent=m.label+' · group mean minus '+refLabel+' mean ('+fmt(refValue)+').';
+ else if(by){
+  legend.append(node('span',null,'dotkey'),document.createTextNode(m.label));
+  if(refValue!=null)legend.append(node('span',null,'refkey'),document.createTextNode(refLabel+' mean '+fmt(refValue)));
+ }else legend.textContent=missingView?'Share of eligible observations without a recorded value.':'Share of eligible observations with a recorded value.';
+ let lo=0,hi=by?0:100;
+ if(by)for(const x of [...rows.map(r=>r.value),isGap?0:refValue])if(x!=null){lo=Math.min(lo,x);hi=Math.max(hi,x)}
+ const constant=hi===lo,scale=Math.max(1,Math.abs(hi),Math.abs(lo));
+ const pos=x=>constant?50:100*(x/scale-lo/scale)/(hi/scale-lo/scale);
+ el('minimum').textContent=constant?'':fmt(lo)+(by?'':'%');el('maximum').textContent=constant?'':fmt(hi)+(by?'':'%');
+ const plot=el('plot');plot.replaceChildren();
+ const metric=by?(isGap?'gap':'mean'):view;
+ for(const r of (expanded?rows:rows.slice(0,12))){
+  const line=node('div',null,'plotrow'),track=node('button',null,'track');track.type='button';
+  const val=r.value==null?'—':fmt(r.value)+(by?'':'%');
+  track.setAttribute('aria-label','Show '+(isGap?'difference':metric)+' calculation for '+r.label+', '+val);track.setAttribute('aria-haspopup','dialog');
+  track.title=track.getAttribute('aria-label');track.onclick=()=>{
+   if(!by){el('measure').value=r.i;headline(r.i);updateReset()}
+   describe(r.g,r.i,metric,reference);
+  };
+  if(by&&(isGap||refValue!=null)){const ref=node('span',null,'ref');ref.style.left=pos(isGap?0:refValue)+'%';track.append(ref)}
+  if(r.value!=null){
+   if(isGap){const stem=node('span',null,'fill gap');stem.style.left=Math.min(pos(0),pos(r.value))+'%';stem.style.width=Math.abs(pos(r.value)-pos(0))+'%';track.append(stem)}
+   const mark=node('span',null,by?'point':'fill');if(by)mark.style.left=pos(r.value)+'%';else mark.style.width=r.value+'%';track.append(mark);
+  }
+  const value=node('span',null,'value');value.append(traceButton(val,r.g,r.i,metric,reference));
+  line.append(node('span',r.label,'group'),track,value);plot.append(line);
+ }
+ if(!rows.length)plot.append(node('p',partial?'Select a group to display its estimates.':'No group meets the minimum displayed size.','emptyState'));
+ el('more').hidden=rows.length<=12;el('more').textContent=expanded?'Show first 12':'Show all '+count(rows.length);
+ const header=[by?data.by:'Measure','Mean','With data','Missing','Coverage (%)'];
+ if(compare)header.push('Reference','Difference');if(missingView)header.push('Missing (%)');
+ const head=node('tr');header.forEach((h,i)=>{const cell=node('th',h,i&&h!=='Reference'?'num':'');cell.scope='col';head.append(cell)});
+ el('thead').replaceChildren(head);const body=el('tbody');body.replaceChildren();
+ function fields(label,mean,n,valid){
+  const values=[label,mean,valid,n-valid,pct(valid,n)];
+  if(compare)values.push(refLabel,difference(mean,refValue));if(missingView)values.push(pct(n-valid,n));return values;
+ }
+ exportHeader=header;csvRows=[];overallExport=by&&!partial?fields('Overall',o.means[j],o.observations,o.valid[j]):null;
+ for(const r of rows){
+  const values=fields(r.label,r.mean,r.n,r.valid);csvRows.push(values);
+  const tr=node('tr'),label=node('th',r.label);label.scope='row';tr.append(label);
+  const estimate=node('td',null,'num');estimate.append(traceButton(exact(r.mean),r.g,r.i));tr.append(estimate);
+  for(let k=2;k<values.length;k++){const v=values[k],numeric=header[k]!=='Reference';const cell=node('td',numeric?exact(v):v,numeric?'num':null);
+   if(k===2||k===3)cell.textContent=count(v);tr.append(cell)}
+  body.append(tr);
+ }
+ el('csv').disabled=rows.length===0&&!overallExport;
+ const notes=['Counts are unweighted. Means use available values for each measure.'];
+ if(data.weight!=='Unweighted')notes.push('Only strictly positive, nonmissing weights contribute. Means are descriptive point estimates.');
+ if(data.mincell>1)notes.push('Means require at least '+data.mincell+' contributing observations.');
+ if(data.omitted)notes.push(count(data.omitted)+' small group'+(data.omitted===1?' is':'s are')+(data.overallRule==='shown'?' not shown and '+(data.omitted===1?'is':'are')+' left out of the overall summary.':' included only in the overall summary.'));
+ el('method').textContent=notes.join(' ');updateReset();
+}
+configure();
+for(const id of ['measure','order','reference','view'])el(id).onchange=()=>{expanded=false;render()};
+el('groupSearch').oninput=searchChoices;
+el('selectAll').onclick=()=>changeSelection(true);el('clearGroups').onclick=()=>changeSelection(false);
+el('resetView').onclick=()=>{
+ for(const id of ['measure','order','view'])el(id).selectedIndex=0;
+ if(by)el('reference').value='overall';
+ el('groupFilter').open=false;el('groupSearch').value='';searchChoices();changeSelection(true);
+};
+document.addEventListener('click',event=>{if(!el('groupFilter').contains(event.target))el('groupFilter').open=false});
+el('groupFilter').addEventListener('keydown',event=>{if(event.key==='Escape'){el('groupFilter').open=false;el('groupsToggle').focus()}});
+el('more').onclick=()=>{expanded=!expanded;render()};
+el('print').onclick=()=>window.print();
+el('csv').onclick=()=>{const escapeCell=v=>{if(v==null)return '';if(typeof v==='number')return String(v);let s=String(v);if(/^[\s]*[=+@-]/.test(s)&&!/^[+-]?\d+(?:\.\d+)?$/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const j=Number(el('measure').value);
+ const visible=overallExport?[overallExport,...csvRows]:csvRows;
+ const output=by?[['Measure',...exportHeader],...visible.map(row=>[data.measures[j].name,...row])]:[exportHeader,...visible];
+ const blob=new Blob(['\ufeff'+output.map(r=>r.map(escapeCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob), a=node('a');
+ a.href=url;a.download=by?'summary-'+data.measures[j].name+'.csv':'summary.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+render();
+</script></html>

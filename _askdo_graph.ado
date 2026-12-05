@@ -75,7 +75,12 @@ program define _askdo_graph, rclass
         }
         else {
             if "`name'" != "" local exportname "name(`name')"
-            graph export `"`macval(saving)'"', `exportname' `replace'
+            // With replace and no existing file Stata prints "(file ... not found)". Pass replace
+            // only when there is a file to replace.
+            local overwrite `replace'
+            capture confirm file `"`macval(saving)'"'
+            if _rc local overwrite
+            graph export `"`macval(saving)'"', `exportname' `overwrite'
         }
     }
     if "`type'" != "scatter" {

@@ -113,6 +113,16 @@ If you omit it, the AI can look up variables and calculate simple unweighted
 summaries, then show any other commands for review. Type {cmd:askdo, run} to
 run the waiting commands once. Review any further proposal separately.{p_end}
 
+{pstd}Even with {opt run}, askdo shows the commands and waits for
+{cmd:askdo, run} when one of them reaches outside Stata: it starts a program,
+runs another file or other language, installs commands, deletes or overwrites
+a file, clears more than the active dataset, or reads an environment variable.
+{help askdo##undo:askdo undo} cannot put those back. The same applies to
+{cmd:askdo draft} with {opt run}; an output file is expected from a do-file,
+so there the pause is for code that leaves Stata and for saving over a
+dataset. This check reads the text of the code. It is a prompt to read it,
+not a barrier against code written to get round it.{p_end}
+
 {pstd}Stata checks the dataset name, frame, number of observations, variable
 names, and storage types before running a waiting proposal. If you edit values
 in place, ask the question again when those edits matter. Graphs and model
@@ -131,7 +141,7 @@ while speaking and release it when finished. You can also hold Space while the
 button has keyboard focus. Each recording can last up to one minute.{p_end}
 
 {p 8 12 2}{cmd:askdo listen} [{cmd:,} {opt vars(varlist)} {opt provider(name)}
-{opt model(name)} {opt privacy(level)} {opt followup} {opt run}]{p_end}
+{opt model(name)} {opt privacy(level)} {opt followup} {opt run} {opt replace}]{p_end}
 {p 8 8 2}{cmd:sysuse auto}{p_end}
 {p 8 8 2}{cmd:askdo listen, vars(mpg price)}{p_end}
 {pstd}Try saying {it:What is the average mileage?} Read and edit the transcript,
@@ -243,7 +253,9 @@ With repairs on, it can try simple data commands on a temporary copy of
 your data. It also asks your provider to compare the code with your
 question. For example, the review can catch code that runs but counts
 the wrong observations. The provider sees the question and the proposed
-code. The temporary data stay in Stata.{p_end}
+code. The temporary data stay in Stata. A do-file can create a variable
+and then use it in a {cmd:foreach} loop. A scalar and a variable can
+share a name. Use {cmd:scalar(name)} when you mean the scalar.{p_end}
 
 {pstd}When a check finds a problem, askdo can request a correction and
 continue with the question you already typed. If a local check still finds
@@ -251,8 +263,11 @@ an error, Stata stops before running the draft. A preview by itself uses
 the local code checks. The additional provider review happens when you
 choose {cmd:run}, with repairs on and standard or open privacy. Each review
 uses an API request. A revised draft can receive another review while a
-correction attempt is still available. The default models use higher
-reasoning settings for reviews and corrections. These requests can take
+correction attempt is still available. For GPT-6 Luna, GPT-6.1 Terra,
+GPT-6.2 Sol, Claude Sonnet 5.5 and Claude Opus 5.5, the initial do-file
+request sets high reasoning and a 25,600-token output limit. Source
+reviews and source corrections request extra-high reasoning. Each
+provider defines how it uses these settings. Reviews can take
 longer and use more billed tokens.{p_end}
 
 {pstd}Sometimes the provider returns the same calculation after a review
@@ -301,7 +316,9 @@ matches a literal period. The output is text unless you specify
 each match using Stata's {cmd:real()} function. The search respects
 {cmd:if} and {cmd:in}, keeps all rows, and uses zero API requests.
 {cmd:r(N)} counts selected rows with a match and {cmd:askdo undo} restores
-the data.{p_end}
+the data. {cmd:real()} cannot read text such as {cmd:1,234} or {cmd:7.5%};
+those values are left missing, askdo says how many there were, and
+{cmd:r(unconverted)} holds the count.{p_end}
 
 {pstd}
 Use {cmd:instruction()} when you want AI to classify, translate, or
@@ -349,6 +366,30 @@ sets the maximum number of different answers per request, from 1 to 50
 variables after all batches pass its checks. Blank and unselected rows stay
 empty in the outputs. If every selected answer is blank, askdo creates the
 empty outputs locally with zero requests and skips key setup.{p_end}
+
+{phang}{bf:Answers that are not sent.} Askdo never sends an answer in an
+altered form. If its privacy filters would change an answer (it holds a file
+path, a credential, or the name of a protected field; without {opt allowtext}
+also an e-mail address or a phone number), that answer is left out, its rows
+stay blank, and askdo reports how many there were. {cmd:r(withheld)} counts
+the distinct answers and {cmd:r(N_withheld)} the rows. Without
+{opt allowtext}, askdo stops before sending anything if an answer holds an
+e-mail address or a run of nine or more digits, which is how phone and
+identity numbers look in most countries.{p_end}
+
+{phang}{bf:If a run stops part way.} A provider error on one batch stops the
+command and no variable is created. The answers already received are kept
+for the session, so running the same command again continues from there and
+sends only the answers that are still missing. A temporary refusal (the
+provider is busy or asks you to slow down) is tried again twice before the
+command stops. A reply that is cut off makes askdo halve the batch and send
+those answers again.{p_end}
+
+{phang}{bf:A record of how the variable was made.} The new variable carries
+the source variable, provider, model, instruction, choices and date in its
+characteristics. Type {cmd:char list} {it:newvar}{cmd:[]} to see them. A
+model can answer the same text differently on another day, so keep this
+record with the data and cite it when you report the variable.{p_end}
 
 {marker dashboard}{...}
 {title:Make a dashboard}
@@ -546,7 +587,7 @@ Excel table with the coefficients for mileage and weight.{p_end}
 
 {p 8 12 2}{cmd:askdo table} [{it:stored_estimates}] {cmd:using} {it:filename}
 [{cmd:,} {opt keep(coeflist)} {opt title(string)} {opt note(string)}
-{opt replace}]{p_end}
+{opt format(%fmt)} {opt replace}]{p_end}
 
 {pstd}To compare models side by side, store each one after fitting it.
 List their names in the order you want the columns to appear.{p_end}
@@ -562,6 +603,12 @@ List their names in the order you want the columns to appear.{p_end}
 The filename selects Word ({cmd:.docx}), Excel ({cmd:.xlsx}), LaTeX
 ({cmd:.tex}), or HTML ({cmd:.html}). Use {opt replace} to overwrite a file.
 Your current estimates and Stata's active table collection remain available.{p_end}
+
+{pstd}Coefficients and intervals are shown with three decimals
+({cmd:%9.3f}). When a coefficient is smaller than 0.0005, three decimals
+would print it as 0.000, so the table switches to three significant digits
+({cmd:%9.3g}) and says so. {opt format(%fmt)} sets the format yourself, for
+example {cmd:format(%12.5f)}.{p_end}
 
 {marker book}{...}
 {title:Build a report with several parts}
@@ -680,6 +727,12 @@ add more results or save another copy. If saving fails, the report is still
 open. {cmd:cancel} discards the copy in memory. Files you have saved stay
 on disk. Keep the commands in a do-file to rebuild the report later.{p_end}
 
+{pstd}Once a report has been saved and nothing has been added since,
+{cmd:askdo report begin} starts the next one without {opt replace}, so a
+do-file that builds a report can be run again. If you added something after
+the last save, {cmd:begin} stops and asks for {opt replace}, so unsaved work
+is not lost by accident.{p_end}
+
 {marker compare}{...}
 {title:Why did my coefficient change?}
 
@@ -719,16 +772,21 @@ previously active estimates remain available.{p_end}
 {title:Compare indicator definitions across waves}
 
 {pstd}Start with one codebook table per wave in CSV, Stata, Excel or Word format.
-For Excel, put it on the first sheet. For Word, put the column names in the
-first row of each questionnaire table. A Word row without a source gets a
-reference to its original table and row.
+For Excel, put it on the first sheet. For Word, put the column names in a
+header row of each questionnaire table; a title row above it is fine. A Word
+row without a source gets a reference to its original table and row. Merged
+cells are read in their grid position, a cell merged down several rows
+repeats its text, and a row merged across the whole table is treated as a
+section title and skipped. Askdo prints a note when it skips a table or a
+row, or when a cell uses Word's automatic list numbering, whose numbers are
+not stored as text.
 Each row describes one indicator. Use the same text ID for a candidate match
 in both waves, even when the survey question numbers differ.{p_end}
 
 {p 8 12 2}{cmd:askdo harmonize using} {it:"first codebook"}{cmd:,}
 {opt against(filename)} {opt saving(filename)} [{opt replace}]{p_end}
 
-{pstd}Give both tables these lower-case column names. Store each as text.{p_end}
+{pstd}Give both tables these column names, in upper or lower case. Store each as text.{p_end}
 {phang}{cmd:indicator} is the unique common ID. For example, use
 {cmd:outage_hours} for the same candidate indicator in both tables.{p_end}
 {phang}{cmd:question} is the wording that respondents saw.{p_end}
@@ -746,7 +804,9 @@ missing definitions, and indicators that appear in one wave. It ignores
 differences in spacing. Use the {cmd:decision} and {cmd:notes} columns to
 record whether pooling makes sense and why. {opt replace} overwrites an
 earlier review sheet, including decisions entered in it. The input tables
-and data in memory stay intact.{p_end}
+and data in memory stay intact. The sheet is UTF-8. When it holds text
+outside plain ASCII, such as Urdu or Arabic, it starts with a byte-order
+mark so that Excel opens it correctly.{p_end}
 
 {pstd}{cmd:return list} shows the counts in {cmd:r(N)}, {cmd:r(N_same)},
 {cmd:r(N_changed)}, {cmd:r(N_incomplete)}, {cmd:r(N_only1)} and
@@ -820,18 +880,53 @@ Use this when you want help writing code and will read the results yourself.{p_e
 receive numerical results it requests from a Stata command, such as model
 coefficients, if the dataset has no protected fields.{p_end}
 
+{pstd}The privacy level, the fields you mark and the exceptions you make
+last for the Stata session. {cmd:clear all} and {cmd:discard} do not reset
+them. They do end the live conversation, the saved draft and a report that
+is open, and a key typed for the session has to be entered again.{p_end}
+
 {phang}{bf:Protect identifiers.} Type {cmd:askdo pii} to see which fields
-askdo treats as personal identifiers. For example, if your dataset contains
-{cmd:firm_id} and {cmd:phone}, type {cmd:askdo pii firm_id phone} to mark
-both. Use {cmd:askdo pii phone, off} to remove a manual mark or
-{cmd:askdo pii, clear} to remove all manual marks. Automatic checks still
-apply. Changing these settings invalidates earlier AI conversations or drafts
-for requests that rely on the old privacy settings.{p_end}
+askdo treats as personal identifiers. It flags a field when its name or label
+contains a word such as id, name, phone, e-mail or address, and when its name
+looks like a key ({cmd:hhid}, {cmd:caseid}, {cmd:id2}, {cmd:cnic}, {cmd:lat}).
+The list is a starting point: check it against your data. To protect a field
+it missed, mark it. For example, if your dataset contains {cmd:firm_code} and
+{cmd:contact}, type {cmd:askdo pii firm_code contact}. Use
+{cmd:askdo pii contact, off} to remove a manual mark.{p_end}
+
+{pstd}If askdo flags a field that is not an identifier, such as
+{cmd:mobile_money} or a variable labelled "uses e-mail", type
+{cmd:askdo pii mobile_money, off}. That makes an exception for the session
+and the AI can see the field again. Marking a field again ends its
+exception. {cmd:askdo pii, clear} removes all manual marks and all
+exceptions. When a question names a protected field, or lists one in
+{opt vars()}, askdo says which fields were held back. Changing these
+settings invalidates earlier AI conversations or drafts for requests that
+rely on the old privacy settings.{p_end}
+
+{phang}{bf:Use a key in a do-file.} Suppose {cmd:id} identifies the panel in
+your data. With standard or open privacy, select it explicitly in your
+draft request.{p_end}
+
+{p 8 8 2}{cmd:askdo draft "Regress y on x with standard errors clustered by id", vars(y x id)}{p_end}
+
+{pstd}For eligible key fields, the provider sees a temporary variable name.
+Askdo sends no data values or variable label from that column. The do-file
+you inspect, save or run uses your original variable name. Strict privacy
+and fields you mark with {cmd:askdo pii} retain their existing exclusions.
+If the request selects a particular identifier value, askdo can stop before
+contacting the provider. Apply that restriction locally in Stata before
+requesting the analysis. Use {cmd:askdo privacy, last} to inspect the most
+recent request the provider received.{p_end}
 
 {phang}{bf:Check what was sent.} {cmd:askdo privacy, last} displays the
 latest request sent under the current settings. For {cmd:askdo enrich}, this
-can include survey text you agreed to share. A Stata log can record it. Askdo
-removes recognized credentials and local paths. With {opt allowtext}, identifiers
+can include survey text you agreed to share. A Stata log can record it. In a
+question or a draft request, askdo replaces recognized credentials and local
+file paths with a marker and sends the rest of the sentence unchanged; a web
+address is not a local path and is sent as written. A survey answer that
+holds one of these is not sent at all (see
+{help askdo##enrich:Turn text answers into new variables}). With {opt allowtext}, identifiers
 inside selected answers can reach the provider. Read the text before sharing it.
 OpenAI requests use
 {cmd:store=false}.{p_end}
@@ -845,6 +940,12 @@ made by a live command, a draft, or text coding. There is one undo step.
 A read-only analysis leaves that step available. Undo also clears the
 live conversation. Files, graphs, results from models, and other frames
 are outside this undo step.{p_end}
+
+{pstd}The undo step is a copy of the dataset held in a frame whose name
+starts with {cmd:_askdo_}. It needs as much memory as the data and is
+replaced by the next change, or removed by {cmd:askdo undo}. It survives
+{cmd:discard}. {cmd:clear all} and {cmd:frames reset} remove it, and with
+it the undo step.{p_end}
 
 {pstd}If you edited the data afterwards, Stata stops and tells you. Type
 {cmd:askdo undo, force} only if you also want to discard those later edits.{p_end}
@@ -915,6 +1016,13 @@ The default model comes from {cmd:ASKDO_MODEL} for OpenAI or
 defaults are {cmd:gpt-6-luna} and {cmd:claude-sonnet-5-5}, respectively.
 Use {opt model(name)} to select a model your account can access.{p_end}
 
+{phang}{bf:A request is slow or the provider is busy.} When a provider
+answers that it is busy or that you should slow down, askdo waits two
+seconds, then six, and tries again before it reports the error. While a
+request is waiting you can press Break to stop it. A model name with a date
+on the end, such as {cmd:gpt-6-luna-2026-11-01}, gets the same settings as
+the default model of that name.{p_end}
+
 {phang}{bf:Stata says a file already exists.} Choose a different name to
 keep both copies. Add {opt replace} if you intend to overwrite the old file.
 Relative paths start in Stata's current folder. Type {cmd:pwd} to see it.
@@ -941,18 +1049,29 @@ leave its estimates in {cmd:e()}.{p_end}
 {phang}{bf:Do-files.} {cmd:r(provider)} and {cmd:r(model)} identify who
 generated the draft. Running it sets {cmd:r(status)} to {cmd:executed} or
 {cmd:repaired} and reports {cmd:r(repairs)}. A cancelled setup gives
-{cmd:cancelled}. The last command in the draft can also leave results in
-{cmd:r()} or {cmd:e()}.{p_end}
+{cmd:cancelled}. When {opt run} was given and the draft was shown for
+reading instead, {cmd:r(status)} is {cmd:review}. The last command in the
+draft can also leave results in {cmd:r()} or {cmd:e()}. If a check or a
+provider error stops a new draft, the draft is kept: {cmd:askdo draft}
+shows it, and {opt saving()} still receives the file.{p_end}
 
 {phang}{bf:Custom AI dashboards.} After a successful build,
 {cmd:r(dashboard)} contains the path to the checked HTML page.
 {cmd:r(repairs)} counts requests to correct the dashboard display.{p_end}
 
-{phang}{bf:Text coding.} {cmd:r(N)} counts selected nonblank observations.
-{cmd:r(distinct)} counts different texts and {cmd:r(requests)} counts API
-requests. {cmd:r(generated)} names the new variable. When a provider was
+{phang}{bf:Text coding.} {cmd:r(N)} counts the observations that received a
+result. {cmd:r(distinct)} counts the different texts that were coded and
+{cmd:r(requests)} counts API requests. {cmd:r(withheld)} counts different
+texts that were not sent and {cmd:r(N_withheld)} their observations.
+{cmd:r(generated)} names the new variable. When a provider was
 used, {cmd:r(provider)} and {cmd:r(model)} identify it. Cancelling setup
-returns {cmd:r(status)} as {cmd:cancelled} and {cmd:r(requests)} as zero.{p_end}
+returns {cmd:r(status)} as {cmd:cancelled} and {cmd:r(requests)} as zero.
+With {opt pattern()}, {cmd:r(N)} counts selected rows with a match and
+{cmd:r(unconverted)} counts matched values that {opt numeric} could not
+read as numbers.{p_end}
+
+{phang}{bf:Identifier fields.} After {cmd:askdo pii}, {cmd:r(allowed)} lists
+the fields you told askdo to treat as ordinary variables.{p_end}
 
 {phang}{bf:Built-in dashboards, graphs, briefs, and model tables.} {cmd:r(file)}
 gives the output filename when one was specified. A dashboard also gives

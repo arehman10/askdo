@@ -77,7 +77,11 @@ program define _askdo_book, rclass
             quietly graph display `name'
             quietly graph export `"`vector'"', as(svg) `selection' replace
         }
-        else if `rc' exit `rc'
+        else if `rc' {
+            // capture quietly hid Stata's message as well as the error, so say what happened.
+            display as error "askdo report graph could not find a graph to add (r(`rc')). Draw one first, or name a graph in memory with name()."
+            exit `rc'
+        }
         quietly graph export `"`bitmap'"', as(png) `selection' width(1800) replace
     }
     else if "`action'" == "table" {
@@ -161,11 +165,14 @@ program define _askdo_book, rclass
             }
         }
         if !`rc' {
-            capture noisily copy `"`document'"' `"`macval(using)'"', `replace'
+            capture noisily quietly copy `"`document'"' `"`macval(using)'"', `replace'
             local rc = _rc
         }
         capture erase `"`document'"'
         if `rc' exit `rc'
+        // The file is in place. A saved report no longer blocks the next begin, so a do-file that
+        // builds a report can be run again without begin, replace.
+        capture javacall askdo.ReportBook markSaved, jars(askdo.jar)
         di as text "Saved report to " as result `"`macval(using)'"'
         return scalar blocks = `book_blocks'
         return local file `"`macval(using)'"'

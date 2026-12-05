@@ -35,10 +35,11 @@ program define _askdo_report, rclass
         capture erase `"`doc'"'
         exit `rc'
     }
-    capture noisily copy `"`doc'"' `"`macval(using)'"', `replace'
+    capture noisily quietly copy `"`doc'"' `"`macval(using)'"', `replace'
     local rc = _rc
     capture erase `"`doc'"'
     if `rc' exit `rc'
+    display as text "Brief saved to " as result `"`macval(using)'"'
     frame `estimates': quietly mkmat measure group N estimate se lower upper, matrix(`results')
     return matrix table = `results'
     return scalar groups = `groups'
@@ -123,7 +124,8 @@ program define _askdo_report_body
     putdocx paragraph, spacing(before,7 pt) spacing(after,0 pt)
     putdocx text ("`method'. N counts source records contributing to each mean. Missing outcomes are excluded separately for each measure."), font("Calibri",9,"465862")
     if `groups' > 0 putdocx text (" Overall estimates cover observations with a recorded group."), font("Calibri",9,"465862")
-    putdocx save `"`document'"', replace
+    // quietly: putdocx would otherwise print the path of the temporary file.
+    quietly putdocx save `"`document'"', replace
     local figure_alt `"Means and `level'% confidence intervals for `macval(unit)'. Exact estimates and contributing record counts appear in the table."'
     javacall askdo.BriefLayout finish, jars(askdo.jar)
 end

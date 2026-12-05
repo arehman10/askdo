@@ -72,9 +72,21 @@ program define _askdo_compare, rclass sortpreserve
     display as text "Total change                            " as result %12.6g (`b_expanded' - `b_original')
     display as text "Rows lost when controls were added      " as result %12.0fc `dropped'
 
-    local cmd1 = strtrim("regress `original_model' `if' `in' `wgt' `options'")
-    local cmd2 = strtrim("regress `expanded_model' `if' `in' `wgt' `options'")
-    local cmd3 = strtrim("regress `original_model' if e(sample) `wgt' `options'")
+    // Built with compound quotes and macval(): the user's if may hold a quoted string, and plain
+    // double quotes around it would end the text at the first quotation mark.
+    local cmd1 `"regress `original_model'"'
+    local cmd2 `"regress `expanded_model'"'
+    local cmd3 `"regress `original_model' if e(sample)"'
+    foreach part in if in wgt {
+        if `"`macval(`part')'"' != "" {
+            local cmd1 `"`macval(cmd1)' `macval(`part')'"'
+            local cmd2 `"`macval(cmd2)' `macval(`part')'"'
+            if "`part'" == "wgt" local cmd3 `"`macval(cmd3)' `macval(wgt)'"'
+        }
+    }
+    foreach name in cmd1 cmd2 cmd3 {
+        local `name' `"`macval(`name')'`macval(options)'"'
+    }
     display as text _newline "To reproduce, run these three commands in order"
     display as result `"`macval(cmd1)'"'
     display as result `"`macval(cmd2)'"'
@@ -111,7 +123,7 @@ program define _askdo_compare, rclass sortpreserve
             file write `header' _n
             file close `header'
         }
-        copy "`stage'" `"`macval(saving)'"', `replace'
+        quietly copy "`stage'" `"`macval(saving)'"', `replace'
     }
     return scalar b_original = `b_original'
     return scalar b_common = `b_common'
