@@ -241,43 +241,33 @@ if "`recipe'" == "file_pdf" {
     exit
 }
 if "`recipe'" == "suso_labels" {
-    * Three questions from the World Bank's 2024 Business Entry questionnaire.
-    * This short teaching extract paraphrases page 13 and keeps the export names.
+    * Build a blank questionnaire and an example dataset in the demo folder.
     putpdf begin
     putpdf paragraph
-    putpdf text ("Business Ready 2024 | Business Entry"), bold
+    putpdf text ("Household questionnaire"), bold
     putpdf paragraph
-    putpdf text ("Teaching extract from questions 5-7 on page 13. Wording is paraphrased.")
+    putpdf text ("Variable name: has_internet")
     putpdf paragraph
-    putpdf text ("Q5   BE_1_1_4   Does the law require shareholder details to be registered?")
+    putpdf text ("Does this household have internet access at home?")
     putpdf paragraph
-    putpdf text ("Q6   BE_1_1_5   Must companies file annual company returns and financial statements by law?")
-    putpdf paragraph
-    putpdf text ("Q7   BE_1_2_1   Does the law require a new company to register beneficial ownership information?")
-    putpdf paragraph
-    putpdf text ("Answer choices for each of Q5, Q6 and Q7:   01 Yes     02 No.")
-    putpdf paragraph
-    putpdf text ("Source: World Bank, Business Ready 2024, Business Entry questionnaire, p. 13.")
-    putpdf paragraph
-    putpdf text ("https://reproducibility.worldbank.org/index.php/catalog/187")
-    putpdf save "business-entry-extract.pdf"
+    putpdf text ("1 = Yes    2 = No")
+    putpdf save "questionnaire.pdf"
 
-    * Three invented rows show the two numeric answers and a missing response.
-    quietly set obs 3
-    foreach field in BE_1_1_4 BE_1_1_5 BE_1_2_1 {
-        quietly generate byte `field' = _n if _n <= 2
-    }
+    input byte has_internet
+    1
+    2
+    .
+    end
+    quietly save "household-example.dta"
 
-    local task "Write one do-file with variable and value labels for the listed fields."
-    local task "`task' Match exact names and use variable labels of up to 80 characters, keeping units and reference periods."
-    local task "`task' Use the printed code and answer text for each question. Skip unclear matches and explain them in comments."
-    local task "`task' Keep stored values and compatible existing definitions. Check for conflicting codes or value labels before any changes."
-    askdo draft "`task'" using "business-entry-extract.pdf", ///
-        vars(BE_1_1_4 BE_1_1_5 BE_1_2_1) provider(openai) model(gpt-6-luna) ///
-        privacy(strict) allowfile saving("variable-labels.do")
+    askdo draft "Write variable and value labels from this questionnaire." ///
+        using "questionnaire.pdf", vars(has_internet) ///
+        provider(openai) model(gpt-6-luna) privacy(strict) allowfile ///
+        saving("variable-labels.do")
     type "variable-labels.do"
     exit
 }
+
 if "`recipe'" == "file_image" {
     sysuse auto, clear
     tempname fig

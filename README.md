@@ -56,13 +56,11 @@ Open `help askdo##filedraft` for clickable examples using a generated PDF or a c
 
 **Before sending.** Both providers receive the same kind of material. Selecting a file includes the content visible in it, including names, figures and any embedded data. Under `privacy(strict)`, you must explicitly add `allowfile` to share it. Askdo keeps the prepared material with the current draft for revision and repair. It sends the attachment to the provider you selected. Data files mentioned by the worksheet stay on your computer. Check variable names and paths in the saved code before running it. Choose a smaller file if the prepared material exceeds 16 MiB or 120,000 text characters.
 
-### Label a Survey Solutions export
+<a id="label-a-survey-solutions-export"></a>
 
-The World Bank's 2024 Business Entry questionnaire prints question text and answer codes next to the variable names in its Stata export. For example, `BE_1_1_4` records whether the law requires shareholder details to be registered. The printed choices are `01` for Yes and `02` for No. A Stata do-file can label the variable and show readers those words while preserving the numeric responses.
+### Label variables and assign value labels
 
-In one run, askdo gave GPT-6 Luna the complete 48-page questionnaire and the names and storage types of 295 fields. The input contained zero observations. Its do-file reproduced all **320 answer-code labels across 63 fields**. Our field-by-field review found 149 variable descriptions supported by the questionnaire, 144 imprecise, one incorrect and one missing. For example, the model changed “apply for” into “obtain” in a question about operating licences.
-
-Open the [worked example](examples/bready-business-entry/README.md) for the exact prompt, the delivered do-file and instructions. Inspect the [variable descriptions](examples/bready-business-entry/field-audit.csv) or the [answer codes and captions](examples/bready-business-entry/value-audit.csv).
+Give askdo a blank questionnaire and select the variables in your Stata dataset. It drafts a do-file that describes each variable and assigns the questionnaire’s answer labels to its numeric codes. For example, `has_internet` can be labeled “Household has internet access at home,” with `1` displayed as “Yes” and `2` as “No.” Review the do-file before running it. Type `help askdo##susolabels` for a runnable example.
 
 ### Try it without an API key
 

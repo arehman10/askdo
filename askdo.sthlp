@@ -408,89 +408,29 @@ in the saved do-file before running it.{p_end}
 {phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
 
 {marker susolabels}{...}
+{marker susofull}{...}
 {title:Variable and value labels from a Survey Solutions questionnaire}
 
-{pstd}First type {cmd:describe} in the exported Stata dataset. Survey Solutions
-exports the variable label entered in Designer, or the question text when the
-label is blank. Askdo can help restore missing labels or turn long questions
-into short descriptions for tables and analysis. In the same do-file it can
-also label the answers. For example, a variable label tells the reader what
-was asked. A value label makes {cmd:tabulate} display {it:Yes} for a stored
-1 and {it:No} for a stored 2 when the questionnaire uses those codes.
-Try the three-question example below or jump to the
-{help askdo##susofull:full-questionnaire results}.{p_end}
+{pstd}Askdo can write a do-file that describes each variable and attaches
+answer text to numeric codes. Export the blank questionnaire as a PDF
+showing its variable names and answer choices. Open the matching dataset
+in Stata and list the fields to label in {opt vars()}. For example,
+{cmd:has_internet} asks whether the household has internet access at home.
+Its value labels display {it:Yes} for 1 and {it:No} for 2.{p_end}
 
-{pstd}In Designer, choose {bf:Action > Export as PDF} and select the language
-you want. Open the corresponding household, establishment, or roster dataset
-in Stata. Give askdo the blank questionnaire and list the columns to label in
-{opt vars()}. If an export uses different names, supply a verified mapping
-or leave those fields for review. The attachment goes to the chosen provider.
-The draft uses column metadata from Stata and requires no interview records.{p_end}
-
-{pstd}{bf:Example from Business Ready 2024.}
-Page 13 of the World Bank's {it:Business Entry} questionnaire covers
-shareholder details, annual filings, and beneficial ownership. Questions 5
-and 6 use {cmd:BE_1_1_4} and {cmd:BE_1_1_5}. Question 7 uses {cmd:BE_1_2_1}.
-All three questions print {bf:01 Yes} and {bf:02 No}. The published Stata
-dataset stores numeric codes 1 and 2 with those value labels already attached.
-Its first variable has the description {cmd:regshareholder}. Open a matching
-Business Entry dataset and copy the PDF from the archive's {cmd:05_Questionnaire}
-folder into your working folder as {cmd:business-entry.pdf}. For another
-survey, substitute its PDF, field names and question references in the do-file.
-{browse "https://reproducibility.worldbank.org/index.php/catalog/187":Original questionnaire in the reproducibility package}.{p_end}
-
-{p 8 8 2}{cmd:local task "Match the three variable names to their questions on page 13."}{p_end}
-{p 8 8 2}{cmd:local task "`task' Write variable and value labels together. Keep variable labels within 80 characters."}{p_end}
-{p 8 8 2}{cmd:local task "`task' Preserve units and reference periods. Use each question's printed codes and answer text."}{p_end}
-{p 8 8 2}{cmd:local task "`task' Skip unclear matches and explain them in comments. Keep stored values and existing compatible labels."}{p_end}
-{p 8 8 2}{cmd:local task "`task' Check for conflicting codes or label definitions before changing anything."}{p_end}
-{p 8 8 2}{cmd:askdo draft "`task'" using "business-entry.pdf", ///}{p_end}
-{p 12 12 2}{cmd:vars(BE_1_1_4 BE_1_1_5 BE_1_2_1) provider(openai) model(gpt-6-luna) ///}{p_end}
-{p 12 12 2}{cmd:privacy(strict) allowfile saving("variable-labels.do")}{p_end}
-{p 8 8 2}{cmd:type "variable-labels.do"}{p_end}
+{p 8 8 2}{cmd:askdo draft "Write variable and value labels from this questionnaire." ///}{p_end}
+{p 12 12 2}{cmd:using "questionnaire.pdf", vars(has_internet) ///}{p_end}
+{p 12 12 2}{cmd:provider(openai) model(gpt-6-luna) privacy(strict) allowfile ///}{p_end}
+{p 12 12 2}{cmd:saving("variable-labels.do")}{p_end}
 
 {pstd}For Claude, use {cmd:provider(claude) model(claude-sonnet-5-5)}.
-Under strict privacy, {opt allowfile} permits sending the chosen PDF. The
-command saves one do-file for review. Here are the essential lines for
-question 5 and the shared answer scale when these fields have no value labels
-and the label name {cmd:bready_entry_yn} is available.{p_end}
+Under strict privacy, {opt allowfile} permits sending the PDF to the selected
+provider. Review the saved do-file against the questionnaire and any existing
+labels before running it on your data.{p_end}
 
-{p 8 8 2}{cmd:label variable BE_1_1_4 "Law requires registration of shareholder details"}{p_end}
-{p 8 8 2}{cmd:label define bready_entry_yn 1 "Yes" 2 "No"}{p_end}
-{p 8 8 2}{cmd:label values BE_1_1_4 BE_1_1_5 BE_1_2_1 bready_entry_yn}{p_end}
-
-{pstd}Compare the draft's code and answer text with each question. A value
-label can be shared by several fields, so keep an existing compatible
-definition and check any disagreement before applying the file. After review,
-run {cmd:do "variable-labels.do"} on the matching dataset. Use {cmd:describe}
-for variable descriptions. Compare these two tables to see the answer words
-and the stored numbers, including missing values.{p_end}
-
-{p 8 8 2}{cmd:tabulate BE_1_1_4, missing}{p_end}
-{p 8 8 2}{cmd:tabulate BE_1_1_4, missing nolabel}{p_end}
-
-{phang}{stata _askdo_help_example live suso_labels:Run the three-question example in Stata}.
-Uses OpenAI Luna credit. The example builds a one-page PDF from paraphrases of
-the three published questions and their printed answer choices. It creates
-three example rows with invented codes 1, 2, and missing, then prints the
-saved do-file. Stata displays the example folder in Results.{p_end}
-
-{marker susofull}{...}
-{title:How well did askdo label the full Business Entry questionnaire?}
-
-{pstd}In one run, askdo gave GPT-6 Luna the 48-page questionnaire and the
-names and storage types of 295 fields. The model received no interview records
-or published labels. We ran its do-file in Stata and compared the result with
-the World Bank's published file. All 320 numeric codes and their captions
-matched across the 63 fields that had value labels.{p_end}
-
-{pstd}Variable descriptions needed closer review. Of the 295 descriptions,
-we judged 149 accurate, 144 imprecise, one incorrect, and one missing.
-For example, question 29 asks whether a new high-risk business must
-{it:apply for} a licence. The draft said {it:obtain}, which changes the meaning.
-The {browse "https://github.com/arehman10/askdo/tree/main/examples/bready-business-entry":full worked example}
-includes the prompt, the generated do-file, a field-by-field audit, and a
-Stata do-file that checks the value labels without using API credits.{p_end}
+{phang}{stata _askdo_help_example live suso_labels:Run the household internet example in Stata}.
+Uses OpenAI API credit. The example creates a one-question PDF and three
+invented observations, then prints the draft for review.{p_end}
 
 {marker enrich}{...}
 {title:Turn text answers into new variables}
