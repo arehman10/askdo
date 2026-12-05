@@ -4,10 +4,11 @@ d Requires Stata 19 or later with Java enabled.
 d Draft from a PDF, image or text file with Stata and Java. Office files and recordings also use local Python.
 d Start with a live question, askdo enrich, or askdo draft. Desktop Stata opens provider setup when a key is needed.
 d Distribution-Date: 20261205
-d Interactive Leaflet GPS maps with local points, street maps and optional Google Hybrid imagery.
+d Interactive Leaflet GPS maps with embedded regional basemaps, street maps and optional Google Hybrid imagery.
 f _askdo_map.ado
 F askdo_map.html
 F askdo_gps_example.do
+F askdo_dc_basemap.jpg
 f _askdo_compare.ado
 f _askdo_harmonize.ado
 f _askdo_example.ado

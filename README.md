@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.1** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.2** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -134,21 +134,23 @@ askdo map latitude longitude, by(region) label(site) ///
     title("Field sites by region") saving("field-sites.html")
 ```
 
-The default map displays your points locally, without a model call or tile service. The saved HTML contains the coordinates and any group or label you selected. A recipient of that file can read them. Keep individual locations private when sharing would identify a respondent.
+The map runs locally and uses no AI credit. The saved HTML contains the coordinates and any group or label you selected. A recipient of that file can read them. Keep individual locations private when sharing would identify a respondent.
 
-**A real example from the USGS catalog.** The Ridgecrest map shows 30 earthquakes of magnitude 4.5 or greater in a defined area of southeastern California from July 4 through July 10, 2019. Click a point in the saved map to inspect its magnitude, time and event ID. The screenshot shows the magnitude 7.1 earthquake. Map tiles in the screenshot are credited to [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+For your own region, use `background("basemap.jpg")`, `bounds(south west north east)` and `credit("Source of the image")` on the same command. Replace the four compass words with the image edges in decimal degrees. Askdo embeds that image inside the HTML. The image covers only its stated extent. With no image or online basemap selected, a custom map shows its points on a coordinate grid. The two gallery examples below include their own regional images.
 
-[![The Ridgecrest map with earthquake locations and the magnitude 7.1 event selected.](examples/maps/ridgecrest.png)](examples/maps/README.md)
+**Ridgecrest, California.** This map places 30 USGS earthquakes on a geographic background embedded in the HTML. It covers the July 4–10, 2019 sequence inside the example’s study area, including the magnitude 7.1 earthquake. Click any event to see its magnitude, UTC time and catalog ID.
+
+[![First view of the offline Ridgecrest map, with earthquake locations over regional aerial imagery.](examples/maps/ridgecrest.png)](examples/maps/README.md)
 
 [Download the askdo HTML map](https://raw.githubusercontent.com/arehman10/askdo/main/examples/maps/ridgecrest.html) · [Explore the points in GitHub’s GeoJSON viewer](examples/maps/ridgecrest.geojson) · [Stata do-file](examples/maps/ridgecrest.do) · [USGS data](examples/maps/ridgecrest-usgs.csv) · [Selection rules and source](examples/maps/README.md)
 
-Save the HTML link as `ridgecrest.html` and open the saved file to inspect the embedded points offline.
+Save the HTML link as `ridgecrest.html` and open the saved file in your browser. Its points and local background work offline.
 
-**A fieldwork example with invented locations.**
+**Fieldwork in Washington, DC.** The visit locations are invented. Their geographic background is embedded in the file, so landmarks remain visible when you open it offline.
 
 [![Fieldwork locations in the generated interactive Leaflet map.](examples/maps/fieldwork-locations.png)](examples/maps/fieldwork-locations.html)
 
-Open `help askdo##gpsmap` and click **Map 12 invented fieldwork visits offline** to reproduce the map in a temporary frame. The [Stata do-file](askdo_gps_example.do) defines four visits apiece for the North, Central and South teams. You can also download the [finished HTML map](examples/maps/fieldwork-locations.html) and open it in a browser.
+Save the [fieldwork HTML file](https://raw.githubusercontent.com/arehman10/askdo/main/examples/maps/fieldwork-locations.html) to your computer and open it in a browser. Click a visit to see its label, or use the legend to display one team. In Stata, open `help askdo##gpsmap` for the runnable fieldwork example. The [Stata do-file](askdo_gps_example.do) defines four visits apiece for the North, Central and South teams. [Instructions and map credits](examples/maps/README.md)
 
 Choose `basemap(street)` for online street tiles. To load tiles, serve the HTML from an HTTP or HTTPS address. With `basemap(hybrid)`, the same Leaflet map can show Google imagery with labels when you supply an authorized Google Map Tiles API browser key. Restrict that browser key to the hosting site's referrer and the Map Tiles API. Online tile services receive requests for the area in view.
 

@@ -641,7 +641,9 @@ attach it before building the dashboard or report. For example:{p_end}
 {pstd}{cmd:askdo map} {it:latitude longitude} {ifin},
 {cmd:saving(}{it:filename.html}{cmd:)}
 [{cmd:by(}{it:group}{cmd:)} {cmd:label(}{it:point_label}{cmd:)}
-{cmd:title(}{it:text}{cmd:)} {cmd:basemap(none}|{cmd:street}|{cmd:hybrid)} {cmd:replace}]{p_end}
+{cmd:title(}{it:text}{cmd:)} {cmd:background(}{it:image}{cmd:)}
+{cmd:bounds(}{it:south west north east}{cmd:)} {cmd:credit(}{it:text}{cmd:)}
+{cmd:basemap(}{it:embedded}|{it:none}|{it:street}|{it:hybrid}{cmd:)} {cmd:replace}]{p_end}
 
 {pstd}Give latitude first and longitude second, in decimal degrees. Each selected observation
 with both coordinates becomes a point on the Leaflet map. Open the saved HTML in a browser
@@ -649,8 +651,16 @@ to zoom, click points and switch layers. Use {cmd:by()} to colour points by a nu
 string variable and {cmd:label()} to choose the text shown when you click a point.
 Numeric variables use their Stata value labels where available.{p_end}
 
-{pstd}The default {cmd:basemap(none)} works offline. Both the points and the map controls
-are embedded in the file. The HTML includes the coordinates and labels of the selected observations.
+{pstd}To show a basemap when a reader double-clicks the HTML, supply a PNG or JPEG in
+{cmd:background()} and its geographic extent in {cmd:bounds()}. The four numbers are
+southern latitude, western longitude, northern latitude and eastern longitude, in decimal
+degrees. Use a north-up Web Mercator (EPSG:3857) image covering your points, up to
+16 MiB and 24 megapixels. The background covers that region as you pan and zoom.
+{cmd:credit()} shows the source on the map. Askdo embeds the image and selects it when
+the HTML opens. The Washington, DC example below works even with the browser offline.{p_end}
+
+{pstd}Without an image, the offline view shows a coordinate grid. Use {cmd:basemap(none)}
+to start on the grid explicitly. The HTML includes the coordinates and labels of the selected observations.
 Anyone who has the file can read them. OpenAI and Claude receive no data from this command.{p_end}
 
 {pstd}For an online background, serve the HTML on a website or localhost.
@@ -658,10 +668,10 @@ Anyone who has the file can read them. OpenAI and Claude receive no data from th
 Google satellite imagery with roads and place names. For Google, enter a browser key
 enabled for Google's Map Tiles API and restricted to your website. The browser requests tiles
 for the displayed area. Google may charge for use. The exported file contains no Google key.
-You can switch to the offline view from the Layers control.{p_end}
+You can switch to the embedded map or the coordinate grid from the Layers control.{p_end}
 
-{phang}{stata _askdo_help_example outputs map_local:Run: Map 12 invented fieldwork visits offline}.
-Groups, labels, a title, an HTML destination and replacement are included.{p_end}
+{phang}{stata _askdo_help_example outputs map_local:Run: Map 12 invented fieldwork visits on a Washington, DC basemap}.
+Open the saved HTML to see the points against the embedded geography.{p_end}
 {phang}{stata _askdo_help_example outputs map_street:Run: Create the street-map version}.{p_end}
 {phang}{stata _askdo_help_example outputs map_hybrid:Run: Create the Google Hybrid version}.
 Generating the file in Stata makes no network request.{p_end}

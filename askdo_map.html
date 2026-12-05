@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="askdo-map-background" content="embedded-v1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>GPS locations | askdo</title>
@@ -694,6 +695,7 @@ aside{padding:19px 19px 22px;min-width:0}h2,legend{color:var(--navy);font:600 1.
 <style>
 .leaflet-control-layers.leaflet-control-layers-expanded{padding:0;background:white}.layer-switch{display:block;min-width:73px;min-height:36px;border:0;border-radius:4px;background:white;color:var(--ink);font:650 13px "Segoe UI",Arial,sans-serif}.layers-open .layer-switch{width:100%;text-align:left;padding-left:9px;border-bottom:1px solid var(--line)}.leaflet-control-layers-list:not([hidden]){padding:4px 10px}.leaflet-control-layers-list[hidden]{display:none!important}
 </style>
+<style>.embedded-credit{max-width:min(69vw,580px);padding:3px 7px;border-radius:3px;background:#fffffff2;color:#24394c;font:12px/1.35 Inter,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}</style>
 </head>
 <body>
 <header><div class="hero-in"><h1 id="heading">GPS locations</h1><p id="summary"></p></div></header>
@@ -917,7 +919,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   const grid=L.layerGroup(), offline=L.layerGroup([grid]).addTo(map), street=L.layerGroup(), hybrid=L.layerGroup();
   const markers=L.layerGroup().addTo(map);
   map.createPane("gpsGrid");map.getPane("gpsGrid").style.zIndex=240;map.getPane("gpsGrid").style.pointerEvents="none";
-  const layers=L.control.layers({"Coordinate grid":offline,"Street map":street,"Google Hybrid":hybrid},null,{collapsed:false,position:"topright"}).addTo(map);
+  const background=data.background;
+  const embedded=background && typeof background.image==="string" && /^data:image\/(?:png|jpeg);base64,/.test(background.image) &&
+    Array.isArray(background.bounds) && background.bounds.length===4 && background.bounds.every(Number.isFinite) ? L.layerGroup() : null;
+  const baseLayers={"Coordinate grid":offline,"Street map":street,"Google Hybrid":hybrid};
+  if(embedded)baseLayers["Embedded basemap"]=embedded;
+  const layers=L.control.layers(baseLayers,null,{collapsed:false,position:"topright"}).addTo(map);
   const control=layers.getContainer();control.setAttribute("aria-label","Map backgrounds");
   // Keep Leaflet's layer inputs. A native button opens them with one click, tap, Enter or Space.
   const layerButton=element("button","Layers","layer-switch"),layerOptions=control.querySelector(".leaflet-control-layers-list");
@@ -951,6 +958,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     for(const p of points){const lon=wrap(p.lon);p.displayLon=lon<cut-1e-8?lon+360:lon;}
   }
   assignDisplayLongitudes();
+  if(embedded){
+    let [south,west,north,east]=background.bounds;
+    if(east<west)east+=360;
+    // Display the image and pins on the same copy of the globe at the date line.
+    const pointExtent=L.latLngBounds(points.map(p=>[p.lat,p.displayLon]));
+    const center=pointExtent.isValid()?pointExtent.getCenter().lng:(west+east)/2;
+    const shift=360*Math.round((center-(west+east)/2)/360);
+    const imageBounds=L.latLngBounds([south,west+shift],[north,east+shift]);
+    L.imageOverlay(background.image,imageBounds,{alt:"Embedded basemap",interactive:false}).addTo(embedded);
+    if(background.credit){
+      const credit=L.control({position:"bottomright"});
+      credit.onAdd=()=>element("div",String(background.credit),"embedded-credit");
+      embedded.on("add",()=>credit.addTo(map)).on("remove",()=>credit.remove());
+    }
+  }
   const visible=()=>points.filter(p=>enabled.has(p.group));
   const ll=p=>[Math.max(-85.0511,Math.min(85.0511,p.lat)),p.displayLon];
   function fit(){
@@ -996,7 +1018,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     marker.getElement()?.setAttribute("aria-pressed","true");marker.openPopup();
   }
   function countStatus(){
-    byId("status").textContent=plural(visible().length,"location")+" visible"+(mode==="none"?" · Offline coordinate grid.":"");
+    byId("status").textContent=plural(visible().length,"location")+" visible"+(mode==="none"?" · Offline coordinate grid.":mode==="embedded"?" · Basemap image included in this HTML.":"");
   }
   function render(){
     markers.clearLayers();markerById.clear();
@@ -1029,36 +1051,38 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     street.clearLayers();hybrid.clearLayers();
     if(map.hasLayer(street))map.removeLayer(street);
     if(map.hasLayer(hybrid))map.removeLayer(hybrid);
-    if(!map.hasLayer(offline))offline.addTo(map);
-    if(note)byId("status").textContent=note;
+    const local=embedded||offline;
+    if(!map.hasLayer(local))local.addTo(map);
+    if(note)byId("status").textContent=note+" "+(embedded?"The embedded basemap is active.":"The coordinate grid is active.");
   }
   function closeDialog(){keyBox.value="";if(dialog.open)dialog.close();}
   function change(layer){
     ticket++;const current=ticket;
     street.clearLayers();hybrid.clearLayers();closeDialog();
-    mode=layer===hybrid?"hybrid":layer===street?"street":"none";
-    byId("view-name").textContent={none:"Coordinate grid",street:"Street map",hybrid:"Google Hybrid"}[mode];
+    mode=layer===hybrid?"hybrid":layer===street?"street":layer===embedded?"embedded":"none";
+    byId("view-name").textContent={none:"Coordinate grid",street:"Street map",hybrid:"Google Hybrid",embedded:"Embedded basemap"}[mode];
+    if(mode==="embedded"){countStatus();return;}
     if(mode==="none"){gridLines();countStatus();return;}
     if(!["http:","https:"].includes(location.protocol)){
-      fallback("For online backgrounds, serve this HTML from an HTTP or HTTPS website. The coordinate grid works offline.");return;
+      fallback("For online backgrounds, serve this HTML from an HTTP or HTTPS website.");return;
     }
     if(mode==="street"){
       tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
         attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
-      tiles.once("tileerror",()=>{if(current===ticket)fallback("Street tiles could not load. The coordinate grid is active.");});
+      tiles.once("tileerror",()=>{if(current===ticket)fallback("Street tiles could not load.");});
       street.addLayer(tiles);countStatus();
     }else{
       byId("status").textContent="Google Hybrid requires a browser key.";dialog.showModal();keyBox.focus();
     }
   }
   map.on("baselayerchange",e=>{showLayers(false);change(e.layer);});
-  dialog.addEventListener("cancel",e=>{e.preventDefault();fallback("Coordinate grid active.");});
-  byId("cancel").addEventListener("click",()=>fallback("Coordinate grid active."));
+  dialog.addEventListener("cancel",e=>{e.preventDefault();fallback();});
+  byId("cancel").addEventListener("click",()=>fallback());
   byId("google-form").addEventListener("submit",async e=>{
     e.preventDefault();const key=keyBox.value.trim(),current=ticket;
     if(!key)return;
     closeDialog();byId("status").textContent="Loading Google Hybrid…";
-    const failed=()=>{if(current===ticket)fallback("Google Hybrid could not load. Check that your browser key allows this website, the Map Tiles API and billing. The coordinate grid is active.");};
+    const failed=()=>{if(current===ticket)fallback("Google Hybrid could not load. Check that your browser key allows this website, the Map Tiles API and billing.");};
     try{
       const provider=await window.askdoHybridTiles(map,key,failed);
       if(current===ticket){hybrid.addLayer(provider);countStatus();}
@@ -1080,8 +1104,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   stage.append(dialog);
   const observer=new ResizeObserver(sizeChanged);observer.observe(byId("map"));
   map.on("moveend",gridLines);render();fit();gridLines();
-  if(data.basemap==="street"||data.basemap==="hybrid"){
-    map.removeLayer(offline);(data.basemap==="street"?street:hybrid).addTo(map);
+  const initial={street,hybrid,embedded}[data.basemap];
+  if(initial){
+    map.removeLayer(offline);initial.addTo(map);
   }
 })();
 </script>

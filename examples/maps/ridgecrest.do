@@ -1,5 +1,5 @@
 * Map the July 2019 Ridgecrest earthquake sequence in southeastern California.
-* Run from the directory containing this do-file and the USGS CSV.
+* Run from the directory containing the USGS CSV and the supplied basemap image.
 version 19
 clear
 import delimited "ridgecrest-usgs.csv", varnames(1) asdouble
@@ -15,5 +15,7 @@ label values band magnitude
 generate str90 event = "M " + strtrim(string(mag, "%4.2f")) + " | " + ///
     substr(time, 1, 10) + " " + substr(time, 12, 8) + " UTC | " + id
 
-askdo map latitude longitude, by(band) label(event) basemap(street) ///
+askdo map latitude longitude, by(band) label(event) ///
+    background("ridgecrest-basemap.jpg") bounds(35.31744300 -118.37189362 36.16032622 -116.80810638) ///
+    credit("USGS National Map · USDA imagery") ///
     title("Ridgecrest earthquakes | July 4–10, 2019") saving("ridgecrest.html") replace

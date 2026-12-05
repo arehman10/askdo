@@ -1,7 +1,7 @@
 * Fieldwork locations. All points and visit labels are invented.
 version 19
 args basemap
-if "`basemap'" == "" local basemap none
+if "`basemap'" == "" local basemap embedded
 clear
 input double(latitude longitude) str8 team str12 visit
 38.925  -77.034  "North"   "North 01"
@@ -18,6 +18,10 @@ input double(latitude longitude) str8 team str12 visit
 38.875  -77.013  "South"   "South 04"
 end
 
-* The HTML embeds the point data. Share it only with its intended audience.
+* The saved HTML includes this regional image, so the basemap travels with the points.
+quietly findfile askdo_dc_basemap.jpg
+local image `"`r(fn)'"'
 askdo map latitude longitude, by(team) label(visit) basemap(`basemap') ///
+    background(`"`image'"') bounds(38.82270658 -77.17197966 38.97720937 -76.87302034) ///
+    credit("USGS National Map · USDA imagery") ///
     title("Fieldwork locations | Illustrative data") saving("fieldwork-locations.html") replace

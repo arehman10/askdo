@@ -3,7 +3,7 @@ version 19
 args example
 if inlist("`example'", "map_local", "map_street", "map_hybrid") {
     local layer = subinstr("`example'", "map_", "", 1)
-    if "`layer'" == "local" local layer none
+    if "`layer'" == "local" local layer embedded
     quietly findfile askdo_gps_example.do
     do `"`r(fn)'"' `layer'
     exit
