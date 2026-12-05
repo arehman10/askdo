@@ -9,7 +9,7 @@
 {viewerjumpto "Set up OpenAI or Claude" "askdo##setup"}{...}
 {viewerjumpto "Write a do-file" "askdo##draft"}{...}
 {viewerjumpto "Draft from a file" "askdo##filedraft"}{...}
-{viewerjumpto "Label variables from a questionnaire" "askdo##susolabels"}{...}
+{viewerjumpto "Variable and value labels from a questionnaire" "askdo##susolabels"}{...}
 {viewerjumpto "Code or translate text" "askdo##enrich"}{...}
 {viewerjumpto "Make a dashboard" "askdo##dashboard"}{...}
 {viewerjumpto "Map GPS points in HTML" "askdo##gpsmap"}{...}
@@ -408,14 +408,15 @@ in the saved do-file before running it.{p_end}
 {phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
 
 {marker susolabels}{...}
-{title:Label variables from a Survey Solutions questionnaire}
+{title:Variable and value labels from a Survey Solutions questionnaire}
 
 {pstd}First type {cmd:describe} in the exported Stata dataset. Survey Solutions
 exports the variable label entered in Designer, or the question text when the
 label is blank. Askdo can help restore missing labels or turn long questions
-into short descriptions for tables and analysis. A {cmd:label variable}
-command changes the description shown by {cmd:describe}. The observed data and
-the meanings assigned to answer codes stay the same.{p_end}
+into short descriptions for tables and analysis. In the same do-file it can
+also label the answers. For example, a variable label tells the reader what
+was asked. A value label makes {cmd:tabulate} display {it:Yes} for a stored
+1 and {it:No} for a stored 2 when the questionnaire uses those codes.{p_end}
 
 {pstd}In Designer, choose {bf:Action > Export as PDF} and select the language
 you want. Open the corresponding household, establishment, or roster dataset
@@ -428,15 +429,19 @@ The draft uses column metadata from Stata and requires no interview records.{p_e
 Page 13 of the World Bank's {it:Business Entry} questionnaire covers
 shareholder details, annual filings, and beneficial ownership. Questions 5
 and 6 use {cmd:BE_1_1_4} and {cmd:BE_1_1_5}. Question 7 uses {cmd:BE_1_2_1}.
-The published dataset labels the first variable {cmd:regshareholder}.
-To make it easier to read, open the dataset and copy the Business Entry PDF
-from the archive's {cmd:05_Questionnaire} folder into your working folder as
-{cmd:business-entry.pdf}. Run these lines in a do-file.
+All three questions print {bf:01 Yes} and {bf:02 No}. The published Stata
+dataset stores numeric codes 1 and 2 with those value labels already attached.
+Its first variable has the description {cmd:regshareholder}. Open a matching
+Business Entry dataset and copy the PDF from the archive's {cmd:05_Questionnaire}
+folder into your working folder as {cmd:business-entry.pdf}. For another
+survey, substitute its PDF, field names and question references in the do-file.
 {browse "https://reproducibility.worldbank.org/index.php/catalog/187":Original questionnaire in the reproducibility package}.{p_end}
 
 {p 8 8 2}{cmd:local task "Match the three variable names to their questions on page 13."}{p_end}
-{p 8 8 2}{cmd:local task "`task' Write only label variable commands. Use up to 80 characters per label."}{p_end}
-{p 8 8 2}{cmd:local task "`task' Preserve units and reference periods. Flag uncertain matches in comments."}{p_end}
+{p 8 8 2}{cmd:local task "`task' Write variable and value labels together. Keep variable labels within 80 characters."}{p_end}
+{p 8 8 2}{cmd:local task "`task' Preserve units and reference periods. Use each question's printed codes and answer text."}{p_end}
+{p 8 8 2}{cmd:local task "`task' Skip unclear matches and explain them in comments. Keep stored values and existing compatible labels."}{p_end}
+{p 8 8 2}{cmd:local task "`task' Check for conflicting codes or label definitions before changing anything."}{p_end}
 {p 8 8 2}{cmd:askdo draft "`task'" using "business-entry.pdf", ///}{p_end}
 {p 12 12 2}{cmd:vars(BE_1_1_4 BE_1_1_5 BE_1_2_1) provider(openai) model(gpt-6-luna) ///}{p_end}
 {p 12 12 2}{cmd:privacy(strict) allowfile saving("variable-labels.do")}{p_end}
@@ -444,15 +449,29 @@ from the archive's {cmd:05_Questionnaire} folder into your working folder as
 
 {pstd}For Claude, use {cmd:provider(claude) model(claude-sonnet-5-5)}.
 Under strict privacy, {opt allowfile} permits sending the chosen PDF. The
-command saves the do-file for review. For example, a suitable line for
-question 5 is {cmd:label variable BE_1_1_4 "Law requires registration of shareholder details"}.
-Once the matches look right, run {cmd:do "variable-labels.do"} on the
-corresponding dataset and check the three descriptions with {cmd:describe}.{p_end}
+command saves one do-file for review. Here are the essential lines for
+question 5 and the shared answer scale when these fields have no value labels
+and the label name {cmd:bready_entry_yn} is available.{p_end}
+
+{p 8 8 2}{cmd:label variable BE_1_1_4 "Law requires registration of shareholder details"}{p_end}
+{p 8 8 2}{cmd:label define bready_entry_yn 1 "Yes" 2 "No"}{p_end}
+{p 8 8 2}{cmd:label values BE_1_1_4 BE_1_1_5 BE_1_2_1 bready_entry_yn}{p_end}
+
+{pstd}Compare the draft's code and answer text with each question. A value
+label can be shared by several fields, so keep an existing compatible
+definition and check any disagreement before applying the file. After review,
+run {cmd:do "variable-labels.do"} on the matching dataset. Use {cmd:describe}
+for variable descriptions. Compare these two tables to see the answer words
+and the stored numbers, including missing values.{p_end}
+
+{p 8 8 2}{cmd:tabulate BE_1_1_4, missing}{p_end}
+{p 8 8 2}{cmd:tabulate BE_1_1_4, missing nolabel}{p_end}
 
 {phang}{stata _askdo_help_example live suso_labels:Run the three-question example in Stata}.
 Uses OpenAI Luna credit. The example builds a one-page PDF from paraphrases of
-the three published questions, creates the matching columns with missing values,
-and prints the saved do-file. Stata displays the example folder in Results.{p_end}
+the three published questions and their printed answer choices. It creates
+three example rows with invented codes 1, 2, and missing, then prints the
+saved do-file. Stata displays the example folder in Results.{p_end}
 
 {marker enrich}{...}
 {title:Turn text answers into new variables}

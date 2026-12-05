@@ -255,21 +255,23 @@ if "`recipe'" == "suso_labels" {
     putpdf paragraph
     putpdf text ("Q7   BE_1_2_1   Does the law require a new company to register beneficial ownership information?")
     putpdf paragraph
+    putpdf text ("Answer choices for each of Q5, Q6 and Q7:   01 Yes     02 No.")
+    putpdf paragraph
     putpdf text ("Source: World Bank, Business Ready 2024, Business Entry questionnaire, p. 13.")
     putpdf paragraph
     putpdf text ("https://reproducibility.worldbank.org/index.php/catalog/187")
     putpdf save "business-entry-extract.pdf"
 
-    * Stand in for the export with the three real field names and no interview data.
-    quietly set obs 1
+    * Three invented rows show the two numeric answers and a missing response.
+    quietly set obs 3
     foreach field in BE_1_1_4 BE_1_1_5 BE_1_2_1 {
-        quietly generate byte `field' = .
+        quietly generate byte `field' = _n if _n <= 2
     }
 
-    local task "Write label variable commands for the listed fields using the attached questionnaire."
-    local task "`task' Match exact names. Use clear English labels of up to 80 characters."
-    local task "`task' Preserve units and reference periods where given. Comment on uncertain matches."
-    local task "`task' Only change variable labels."
+    local task "Write one do-file with variable and value labels for the listed fields."
+    local task "`task' Match exact names and use variable labels of up to 80 characters, keeping units and reference periods."
+    local task "`task' Use the printed code and answer text for each question. Skip unclear matches and explain them in comments."
+    local task "`task' Keep stored values and compatible existing definitions. Check for conflicting codes or value labels before any changes."
     askdo draft "`task'" using "business-entry-extract.pdf", ///
         vars(BE_1_1_4 BE_1_1_5 BE_1_2_1) provider(openai) model(gpt-6-luna) ///
         privacy(strict) allowfile saving("variable-labels.do")
