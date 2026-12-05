@@ -1,6 +1,13 @@
 * askdo output examples. Each help link runs one recipe in its own folder.
 version 19
 args example
+if inlist("`example'", "map_local", "map_street", "map_hybrid") {
+    local layer = subinstr("`example'", "map_", "", 1)
+    if "`layer'" == "local" local layer none
+    quietly findfile askdo_gps_example.do
+    do `"`r(fn)'"' `layer'
+    exit
+}
 sysuse auto, clear
 
 if "`example'" == "dashboard_groups" {

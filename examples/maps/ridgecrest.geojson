@@ -1,0 +1,485 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "ci38443183",
+      "properties": {
+        "event_id": "ci38443183",
+        "magnitude": 6.4,
+        "time_utc": "2019-07-04T17:33:49.000Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.5038333,
+          35.7053333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38443607",
+      "properties": {
+        "event_id": "ci38443607",
+        "magnitude": 4.59,
+        "time_utc": "2019-07-04T18:39:44.440Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.597,
+          35.6013333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38443719",
+      "properties": {
+        "event_id": "ci38443719",
+        "magnitude": 4.58,
+        "time_utc": "2019-07-04T18:56:06.420Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.56,
+          35.716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38443871",
+      "properties": {
+        "event_id": "ci38443871",
+        "magnitude": 4.5,
+        "time_utc": "2019-07-04T19:21:32.090Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.4788333,
+          35.6715
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38450263",
+      "properties": {
+        "event_id": "ci38450263",
+        "magnitude": 5.37,
+        "time_utc": "2019-07-05T11:07:53.040Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.575,
+          35.7603333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457487",
+      "properties": {
+        "event_id": "ci38457487",
+        "magnitude": 4.97,
+        "time_utc": "2019-07-06T03:16:32.480Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.5535,
+          35.7253333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457511",
+      "properties": {
+        "event_id": "ci38457511",
+        "magnitude": 7.1,
+        "time_utc": "2019-07-06T03:19:53.040Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.5993333,
+          35.7695
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37222196",
+      "properties": {
+        "event_id": "ci37222196",
+        "magnitude": 4.81,
+        "time_utc": "2019-07-06T03:20:41.140Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7376667,
+          35.9496667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457519",
+      "properties": {
+        "event_id": "ci38457519",
+        "magnitude": 4.64,
+        "time_utc": "2019-07-06T03:22:03.570Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.729,
+          35.9216667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219484",
+      "properties": {
+        "event_id": "ci37219484",
+        "magnitude": 4.55,
+        "time_utc": "2019-07-06T03:22:17.100Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.5456667,
+          35.748
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219500",
+      "properties": {
+        "event_id": "ci37219500",
+        "magnitude": 4.73,
+        "time_utc": "2019-07-06T03:22:35.630Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.4301667,
+          35.6166667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219156",
+      "properties": {
+        "event_id": "ci37219156",
+        "magnitude": 4.64,
+        "time_utc": "2019-07-06T03:22:48.300Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7365,
+          35.891
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219468",
+      "properties": {
+        "event_id": "ci37219468",
+        "magnitude": 4.52,
+        "time_utc": "2019-07-06T03:23:19.870Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.6778333,
+          35.861
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219164",
+      "properties": {
+        "event_id": "ci37219164",
+        "magnitude": 4.84,
+        "time_utc": "2019-07-06T03:23:50.720Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.6178333,
+          35.8031667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219172",
+      "properties": {
+        "event_id": "ci37219172",
+        "magnitude": 4.61,
+        "time_utc": "2019-07-06T03:25:27.970Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.6708333,
+          35.8606667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219180",
+      "properties": {
+        "event_id": "ci37219180",
+        "magnitude": 4.5,
+        "time_utc": "2019-07-06T03:27:07.010Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7258333,
+          35.9138333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci37219564",
+      "properties": {
+        "event_id": "ci37219564",
+        "magnitude": 4.57,
+        "time_utc": "2019-07-06T03:27:11.370Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.4313333,
+          35.5303333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457583",
+      "properties": {
+        "event_id": "ci38457583",
+        "magnitude": 4.51,
+        "time_utc": "2019-07-06T03:29:32.080Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7115,
+          35.9028333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457687",
+      "properties": {
+        "event_id": "ci38457687",
+        "magnitude": 5.5,
+        "time_utc": "2019-07-06T03:47:53.420Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7495,
+          35.9011667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457703",
+      "properties": {
+        "event_id": "ci38457703",
+        "magnitude": 4.97,
+        "time_utc": "2019-07-06T03:50:59.710Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7001667,
+          35.9035
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457775",
+      "properties": {
+        "event_id": "ci38457775",
+        "magnitude": 4.68,
+        "time_utc": "2019-07-06T04:07:04.570Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.5215,
+          35.5551667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457815",
+      "properties": {
+        "event_id": "ci38457815",
+        "magnitude": 4.8,
+        "time_utc": "2019-07-06T04:13:07.080Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.6145,
+          35.5846667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457847",
+      "properties": {
+        "event_id": "ci38457847",
+        "magnitude": 5.44,
+        "time_utc": "2019-07-06T04:18:55.790Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.6848333,
+          35.9101667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38457967",
+      "properties": {
+        "event_id": "ci38457967",
+        "magnitude": 4.85,
+        "time_utc": "2019-07-06T04:36:55.310Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7376667,
+          35.9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38458679",
+      "properties": {
+        "event_id": "ci38458679",
+        "magnitude": 4.63,
+        "time_utc": "2019-07-06T06:01:51.800Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7385,
+          35.911
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38460311",
+      "properties": {
+        "event_id": "ci38460311",
+        "magnitude": 4.56,
+        "time_utc": "2019-07-06T08:32:57.550Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.4913333,
+          35.639
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38460967",
+      "properties": {
+        "event_id": "ci38460967",
+        "magnitude": 4.89,
+        "time_utc": "2019-07-06T09:28:28.980Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.7271667,
+          35.898
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38463551",
+      "properties": {
+        "event_id": "ci38463551",
+        "magnitude": 4.5,
+        "time_utc": "2019-07-06T13:06:55.260Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.705,
+          35.9283333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38469375",
+      "properties": {
+        "event_id": "ci38469375",
+        "magnitude": 4.5,
+        "time_utc": "2019-07-06T23:50:41.990Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.663,
+          35.8235
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ci38472279",
+      "properties": {
+        "event_id": "ci38472279",
+        "magnitude": 4.53,
+        "time_utc": "2019-07-07T05:38:15.480Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.5781667,
+          35.7683333
+        ]
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@
 {viewerjumpto "Draft from a file" "askdo##filedraft"}{...}
 {viewerjumpto "Code or translate text" "askdo##enrich"}{...}
 {viewerjumpto "Make a dashboard" "askdo##dashboard"}{...}
+{viewerjumpto "Map GPS points in HTML" "askdo##gpsmap"}{...}
 {viewerjumpto "Draw a graph" "askdo##graphs"}{...}
 {viewerjumpto "Write a short Word report" "askdo##brief"}{...}
 {viewerjumpto "Export a model table" "askdo##tables"}{...}
@@ -89,6 +90,7 @@ the Command window, enter the whole command on one line and omit {cmd:///}.{p_en
 {phang}{help askdo##dashboard:Make a dashboard} from a written request,
 or use the built-in dashboard to explore group means and download a CSV.{p_end}
 {phang}{help askdo##graphs:Draw a graph} to compare means or plot two variables.{p_end}
+{phang}{help askdo##gpsmap:Map GPS points} in an interactive Leaflet HTML file.{p_end}
 {phang}{help askdo##brief:Write a short Word report} for a summary table and a graph in one command.{p_end}
 {phang}{help askdo##tables:Export a model table} to put regression results in Word, Excel, HTML, or LaTeX.{p_end}
 {phang}{help askdo##book:Build a full report} to combine text, graphs, and tables in HTML, Word, or PDF.{p_end}
@@ -508,6 +510,10 @@ record with the data and cite it when you report the variable.{p_end}
 {marker dashboard}{...}
 {title:Make a dashboard}
 
+{pstd}Built-in dashboards use the Grid Tool's World Bank colour palette: a navy title band,
+gold rule, white panels and blue charts. The dashboard file works offline.
+Custom dashboard requests use this theme by default. You can specify another design in the request.{p_end}
+
 {pstd}{bf:Try it in Stata}{p_end}
 {phang}{stata _askdo_help_example outputs dashboard_groups:Run: Compare mileage and price by origin}. Select cars, suppress small cells and inspect 90% intervals and source notes.{p_end}
 {phang}{stata _askdo_help_example outputs dashboard_coverage:Run: Explore missing repair records}. See overall coverage when no grouping variable is supplied.{p_end}
@@ -628,6 +634,41 @@ attach it before building the dashboard or report. For example:{p_end}
 {phang}{stata _askdo_help_example outputs custom_draft:Run: Save a Claude dashboard and its do-file}. Uses your Claude API credits, Stata Python and a local browser. Allows two display repairs.{p_end}
 {phang}{stata _askdo_help_example outputs custom_preview:Run: Preview a custom dashboard do-file}. Uses your configured provider's API credits. Strict privacy and a zero repair allowance apply.{p_end}
 {phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
+
+{marker gpsmap}{...}
+{title:Map GPS points in HTML}
+
+{pstd}{cmd:askdo map} {it:latitude longitude} {ifin},
+{cmd:saving(}{it:filename.html}{cmd:)}
+[{cmd:by(}{it:group}{cmd:)} {cmd:label(}{it:point_label}{cmd:)}
+{cmd:title(}{it:text}{cmd:)} {cmd:basemap(none}|{cmd:street}|{cmd:hybrid)} {cmd:replace}]{p_end}
+
+{pstd}Give latitude first and longitude second, in decimal degrees. Each selected observation
+with both coordinates becomes a point on the Leaflet map. Open the saved HTML in a browser
+to zoom, click points and switch layers. Use {cmd:by()} to colour points by a numeric or
+string variable and {cmd:label()} to choose the text shown when you click a point.
+Numeric variables use their Stata value labels where available.{p_end}
+
+{pstd}The default {cmd:basemap(none)} works offline. Both the points and the map controls
+are embedded in the file. The HTML includes the coordinates and labels of the selected observations.
+Anyone who has the file can read them. OpenAI and Claude receive no data from this command.{p_end}
+
+{pstd}For an online background, serve the HTML on a website or localhost.
+{cmd:basemap(street)} offers OpenStreetMap streets. {cmd:basemap(hybrid)} offers
+Google satellite imagery with roads and place names. For Google, enter a browser key
+enabled for Google's Map Tiles API and restricted to your website. The browser requests tiles
+for the displayed area. Google may charge for use. The exported file contains no Google key.
+You can switch to the offline view from the Layers control.{p_end}
+
+{phang}{stata _askdo_help_example outputs map_local:Run: Map 12 invented fieldwork visits offline}.
+Groups, labels, a title, an HTML destination and replacement are included.{p_end}
+{phang}{stata _askdo_help_example outputs map_street:Run: Create the street-map version}.{p_end}
+{phang}{stata _askdo_help_example outputs map_hybrid:Run: Create the Google Hybrid version}.
+Generating the file in Stata makes no network request.{p_end}
+
+{pstd}{cmd:r(N)} gives the number of mapped points, {cmd:r(N_missing)} counts
+selected observations missing either coordinate, and {cmd:r(filename)} gives the saved path.
+The command stops if a complete coordinate pair falls outside the latitude or longitude range.{p_end}
 
 {marker graphs}{...}
 {title:Draw a graph}

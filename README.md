@@ -2,11 +2,11 @@
 
 Askdo turns a question typed in Stata into a do-file you can read, change and run again. Ask it to compare two groups, for example, and you can open the saved file to see which observations counted, change the grouping variable, or send the calculation to a coauthor. You can use OpenAI or Claude to write the code. Askdo’s built-in commands can also make dashboards, export tables and reports, or check a model change entirely in Stata.
 
-[Install](#install) · [Use a file of instructions](#turn-a-file-of-instructions-into-a-do-file) · [See a real do-file](#see-what-askdo-writes) · [Draft and revise](#draft-and-revise-a-do-file) · [Dashboard gallery](#dashboard-gallery) · [Research workflows](#research-workflows) · [Privacy](#choose-what-the-provider-sees)
+[Install](#install) · [Use a file of instructions](#turn-a-file-of-instructions-into-a-do-file) · [See a real do-file](#see-what-askdo-writes) · [Draft and revise](#draft-and-revise-a-do-file) · [Dashboard gallery](#dashboard-gallery) · [Map GPS locations](#map-gps-locations) · [Research workflows](#research-workflows) · [Privacy](#choose-what-the-provider-sees)
 
 ## Install
 
-Version **0.7.0** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.1** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -107,7 +107,7 @@ With repairs enabled under standard or open privacy, askdo checks the code local
 
 ## Dashboard gallery
 
-Each dashboard is a single HTML file a coauthor can open offline. Select a group, inspect the calculation behind a plotted mean, or download a summary as a CSV.
+Each dashboard is a single HTML file a coauthor can open offline. Select a group, inspect the calculation behind a plotted mean, or download a summary as a CSV. Version 0.7.1 uses a World Bank–inspired design with a navy header, blue highlights and white chart panels.
 
 | Power interruptions in six regions | Fuel economy by car origin |
 |---|---|
@@ -124,6 +124,33 @@ askdo dashboard mpg price, by(foreign) ci saving("cars.html")
 ```
 
 You can also describe a custom dashboard in a live question or draft. That route uses a provider, Python 3 configured in Stata and local Chrome or Edge to check the page and its controls. The built-in gallery command above works offline.
+
+## Map GPS locations
+
+When a survey dataset has a latitude and a longitude, you can inspect its locations before analysis. With the relevant data in memory, name the latitude first, followed by the longitude. Supply decimal degrees.
+
+```stata
+askdo map latitude longitude, by(region) label(site) ///
+    title("Field sites by region") saving("field-sites.html")
+```
+
+The default map displays your points locally, without a model call or tile service. The saved HTML contains the coordinates and any group or label you selected. A recipient of that file can read them. Keep individual locations private when sharing would identify a respondent.
+
+**A real example from the USGS catalog.** The Ridgecrest map shows 30 earthquakes of magnitude 4.5 or greater in a defined area of southeastern California from July 4 through July 10, 2019. Click a point in the saved map to inspect its magnitude, time and event ID. The screenshot shows the magnitude 7.1 earthquake. Map tiles in the screenshot are credited to [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+[![The Ridgecrest map with earthquake locations and the magnitude 7.1 event selected.](examples/maps/ridgecrest.png)](examples/maps/README.md)
+
+[Download the askdo HTML map](https://raw.githubusercontent.com/arehman10/askdo/main/examples/maps/ridgecrest.html) · [Explore the points in GitHub’s GeoJSON viewer](examples/maps/ridgecrest.geojson) · [Stata do-file](examples/maps/ridgecrest.do) · [USGS data](examples/maps/ridgecrest-usgs.csv) · [Selection rules and source](examples/maps/README.md)
+
+Save the HTML link as `ridgecrest.html` and open the saved file to inspect the embedded points offline.
+
+**A fieldwork example with invented locations.**
+
+[![Fieldwork locations in the generated interactive Leaflet map.](examples/maps/fieldwork-locations.png)](examples/maps/fieldwork-locations.html)
+
+Open `help askdo##gpsmap` and click **Map 12 invented fieldwork visits offline** to reproduce the map in a temporary frame. The [Stata do-file](askdo_gps_example.do) defines four visits apiece for the North, Central and South teams. You can also download the [finished HTML map](examples/maps/fieldwork-locations.html) and open it in a browser.
+
+Choose `basemap(street)` for online street tiles. To load tiles, serve the HTML from an HTTP or HTTPS address. With `basemap(hybrid)`, the same Leaflet map can show Google imagery with labels when you supply an authorized Google Map Tiles API browser key. Restrict that browser key to the hosting site's referrer and the Map Tiles API. Online tile services receive requests for the area in view.
 
 ## Research workflows
 

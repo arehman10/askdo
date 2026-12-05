@@ -1,4 +1,4 @@
-*! askdo 0.7.0 05dec2026
+*! askdo 0.7.1 05dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -17,7 +17,7 @@ program define askdo, rclass
         return add
         exit
     }
-    foreach command in dashboard graph table undo privacy pii compare harmonize example bundle listen {
+    foreach command in dashboard graph map table undo privacy pii compare harmonize example bundle listen {
         if `"`macval(subcommand)'"' == "`command'" {
             capture noisily _askdo_`command' `macval(rest)'
             local rc = _rc

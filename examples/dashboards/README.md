@@ -1,5 +1,7 @@
 # Explore two askdo dashboards
 
+Stata generated both examples with askdo 0.7.1. Their World Bank–inspired theme uses a navy header and blue highlights. The screenshots come from the saved HTML files linked below.
+
 Each dashboard is a single HTML file. On its GitHub file page, choose **Download raw file** and open the saved file in a browser. The charts, filters and calculation panels work offline. To change the analysis, open the matching Stata do-file.
 
 ## Power interruptions in six regions
