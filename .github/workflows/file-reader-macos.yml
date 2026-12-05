@@ -31,7 +31,26 @@ jobs:
       - name: Install local document and media readers
         run: |
           if [ ! -x /Applications/LibreOffice.app/Contents/MacOS/soffice ]; then
-            brew install --cask libreoffice
+            if ! brew install --cask libreoffice-still; then
+              # Re-fetch from an independent TDF mirror, retaining Homebrew's expected SHA-256.
+              brew info --json=v2 --cask libreoffice-still > "$RUNNER_TEMP/office-cask.json"
+              python - <<'PY'
+              import hashlib, json, os, pathlib, shutil, subprocess
+              meta = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "office-cask.json").read_text())["casks"][0]
+              suffix = meta["url"].split("download.documentfoundation.org/libreoffice/stable/", 1)[1]
+              url = "https://ftp.osuosl.org/pub/tdf/libreoffice/stable/" + suffix
+              dmg = pathlib.Path(os.environ["RUNNER_TEMP"]) / "libreoffice-verified.dmg"
+              subprocess.run(["curl", "--fail", "--location", "--retry", "2", "--output", str(dmg), url], check=True)
+              with dmg.open("rb") as stream:
+                  digest = hashlib.file_digest(stream, "sha256").hexdigest()
+              if digest != meta["sha256"]:
+                  raise SystemExit("Independent mirror also differs from the Homebrew SHA-256")
+              cache = pathlib.Path(subprocess.check_output(["brew", "--cache", "--cask", "libreoffice-still"], text=True).strip())
+              cache.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(dmg, cache)
+              PY
+              brew install --cask libreoffice-still
+            fi
           fi
           python -m pip install pillow python-docx python-pptx pypdf imageio-ffmpeg
       - name: Check locally generated teaching materials
