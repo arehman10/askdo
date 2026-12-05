@@ -416,7 +416,9 @@ label is blank. Askdo can help restore missing labels or turn long questions
 into short descriptions for tables and analysis. In the same do-file it can
 also label the answers. For example, a variable label tells the reader what
 was asked. A value label makes {cmd:tabulate} display {it:Yes} for a stored
-1 and {it:No} for a stored 2 when the questionnaire uses those codes.{p_end}
+1 and {it:No} for a stored 2 when the questionnaire uses those codes.
+Try the three-question example below or jump to the
+{help askdo##susofull:full-questionnaire results}.{p_end}
 
 {pstd}In Designer, choose {bf:Action > Export as PDF} and select the language
 you want. Open the corresponding household, establishment, or roster dataset
@@ -472,6 +474,23 @@ Uses OpenAI Luna credit. The example builds a one-page PDF from paraphrases of
 the three published questions and their printed answer choices. It creates
 three example rows with invented codes 1, 2, and missing, then prints the
 saved do-file. Stata displays the example folder in Results.{p_end}
+
+{marker susofull}{...}
+{title:How well did askdo label the full Business Entry questionnaire?}
+
+{pstd}In one run, askdo gave GPT-6 Luna the 48-page questionnaire and the
+names and storage types of 295 fields. The model received no interview records
+or published labels. We ran its do-file in Stata and compared the result with
+the World Bank's published file. All 320 numeric codes and their captions
+matched across the 63 fields that had value labels.{p_end}
+
+{pstd}Variable descriptions needed closer review. Of the 295 descriptions,
+we judged 149 accurate, 144 imprecise, one incorrect, and one missing.
+For example, question 29 asks whether a new high-risk business must
+{it:apply for} a licence. The draft said {it:obtain}, which changes the meaning.
+The {browse "https://github.com/arehman10/askdo/tree/main/examples/bready-business-entry":full worked example}
+includes the prompt, the generated do-file, a field-by-field audit, and a
+Stata do-file that checks the value labels without using API credits.{p_end}
 
 {marker enrich}{...}
 {title:Turn text answers into new variables}
