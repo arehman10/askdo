@@ -1,0 +1,321 @@
+﻿name,code,official_caption,generated_caption,status
+pi_country,1,Afghanistan,Afghanistan,exact
+pi_country,2,Albania,Albania,exact
+pi_country,3,Algeria,Algeria,exact
+pi_country,4,Angola,Angola,exact
+pi_country,5,Antigua and Barbuda,Antigua and Barbuda,exact
+pi_country,6,Argentina,Argentina,exact
+pi_country,7,Armenia,Armenia,exact
+pi_country,8,Australia,Australia,exact
+pi_country,9,Austria,Austria,exact
+pi_country,10,Azerbaijan,Azerbaijan,exact
+pi_country,11,"Bahamas, The","Bahamas, The",exact
+pi_country,12,Bahrain,Bahrain,exact
+pi_country,13,Bangladesh,Bangladesh,exact
+pi_country,14,Barbados,Barbados,exact
+pi_country,15,Belarus,Belarus,exact
+pi_country,16,Belgium,Belgium,exact
+pi_country,17,Belize,Belize,exact
+pi_country,18,Benin,Benin,exact
+pi_country,19,Bhutan,Bhutan,exact
+pi_country,20,Bolivia,Bolivia,exact
+pi_country,21,Bosnia and Herzegovina,Bosnia and Herzegovina,exact
+pi_country,22,Botswana,Botswana,exact
+pi_country,23,Brazil,Brazil,exact
+pi_country,24,Brunei Darussalam,Brunei Darussalam,exact
+pi_country,25,Bulgaria,Bulgaria,exact
+pi_country,26,Burkina Faso,Burkina Faso,exact
+pi_country,27,Burundi,Burundi,exact
+pi_country,28,Cabo Verde,Cabo Verde,exact
+pi_country,29,Cambodia,Cambodia,exact
+pi_country,30,Cameroon,Cameroon,exact
+pi_country,31,Canada,Canada,exact
+pi_country,32,Central African Republic,Central African Republic,exact
+pi_country,33,Chad,Chad,exact
+pi_country,34,Chile,Chile,exact
+pi_country,35,China,China,exact
+pi_country,36,Colombia,Colombia,exact
+pi_country,37,Comoros,Comoros,exact
+pi_country,38,"Congo, Dem. Rep.","Congo, Dem. Rep.",exact
+pi_country,39,"Congo, Rep.","Congo, Rep.",exact
+pi_country,40,Costa Rica,Costa Rica,exact
+pi_country,41,Côte d’Ivoire,Côte d’Ivoire,exact
+pi_country,42,Croatia,Croatia,exact
+pi_country,43,Cyprus,Cyprus,exact
+pi_country,44,Czech Republic,Czech Republic,exact
+pi_country,45,Denmark,Denmark,exact
+pi_country,46,Djibouti,Djibouti,exact
+pi_country,47,Dominica,Dominica,exact
+pi_country,48,Dominican Republic,Dominican Republic,exact
+pi_country,49,Ecuador,Ecuador,exact
+pi_country,50,"Egypt, Arab Rep.","Egypt, Arab Rep.",exact
+pi_country,51,El Salvador,El Salvador,exact
+pi_country,52,Equatorial Guinea,Equatorial Guinea,exact
+pi_country,53,Eritrea,Eritrea,exact
+pi_country,54,Estonia,Estonia,exact
+pi_country,55,Eswatini,Eswatini,exact
+pi_country,56,Ethiopia,Ethiopia,exact
+pi_country,57,Fiji,Fiji,exact
+pi_country,58,Finland,Finland,exact
+pi_country,59,France,France,exact
+pi_country,60,Gabon,Gabon,exact
+pi_country,61,"Gambia, The","Gambia, The",exact
+pi_country,62,Georgia,Georgia,exact
+pi_country,63,Germany,Germany,exact
+pi_country,64,Ghana,Ghana,exact
+pi_country,65,Greece,Greece,exact
+pi_country,66,Grenada,Grenada,exact
+pi_country,67,Guatemala,Guatemala,exact
+pi_country,68,Guinea,Guinea,exact
+pi_country,69,Guinea-Bissau,Guinea-Bissau,exact
+pi_country,70,Guyana,Guyana,exact
+pi_country,71,Haiti,Haiti,exact
+pi_country,72,Honduras,Honduras,exact
+pi_country,73,"Hong Kong SAR, China","Hong Kong SAR, China",exact
+pi_country,74,Hungary,Hungary,exact
+pi_country,75,Iceland,Iceland,exact
+pi_country,76,India,India,exact
+pi_country,77,Indonesia,Indonesia,exact
+pi_country,78,"Iran, Islamic Rep.","Iran, Islamic Rep.",exact
+pi_country,79,Iraq,Iraq,exact
+pi_country,80,Ireland,Ireland,exact
+pi_country,81,Israel,Israel,exact
+pi_country,82,Italy,Italy,exact
+pi_country,83,Jamaica,Jamaica,exact
+pi_country,84,Japan,Japan,exact
+pi_country,85,Jordan,Jordan,exact
+pi_country,86,Kazakhstan,Kazakhstan,exact
+pi_country,87,Kenya,Kenya,exact
+pi_country,88,Kiribati,Kiribati,exact
+pi_country,89,"Korea, Rep.","Korea, Rep.",exact
+pi_country,90,Kosovo,Kosovo,exact
+pi_country,91,Kuwait,Kuwait,exact
+pi_country,92,Kyrgyz Republic,Kyrgyz Republic,exact
+pi_country,93,Lao PDR,Lao PDR,exact
+pi_country,94,Latvia,Latvia,exact
+pi_country,95,Lebanon,Lebanon,exact
+pi_country,96,Lesotho,Lesotho,exact
+pi_country,97,Liberia,Liberia,exact
+pi_country,98,Libya,Libya,exact
+pi_country,99,Liechtenstein,Liechtenstein,exact
+pi_country,100,Lithuania,Lithuania,exact
+pi_country,101,Luxembourg,Luxembourg,exact
+pi_country,102,Madagascar,Madagascar,exact
+pi_country,103,Malawi,Malawi,exact
+pi_country,104,Malaysia,Malaysia,exact
+pi_country,105,Maldives,Maldives,exact
+pi_country,106,Mali,Mali,exact
+pi_country,107,Malta,Malta,exact
+pi_country,108,Marshall Islands,Marshall Islands,exact
+pi_country,109,Mauritania,Mauritania,exact
+pi_country,110,Mauritius,Mauritius,exact
+pi_country,111,Mexico,Mexico,exact
+pi_country,112,"Micronesia, Fed. Sts.","Micronesia, Fed. Sts.",exact
+pi_country,113,Moldova,Moldova,exact
+pi_country,114,Mongolia,Mongolia,exact
+pi_country,115,Montenegro,Montenegro,exact
+pi_country,116,Morocco,Morocco,exact
+pi_country,117,Mozambique,Mozambique,exact
+pi_country,118,Myanmar,Myanmar,exact
+pi_country,119,Namibia,Namibia,exact
+pi_country,120,Nepal,Nepal,exact
+pi_country,121,Netherlands,Netherlands,exact
+pi_country,122,New Zealand,New Zealand,exact
+pi_country,123,Nicaragua,Nicaragua,exact
+pi_country,124,Niger,Niger,exact
+pi_country,125,Nigeria,Nigeria,exact
+pi_country,126,North Macedonia,North Macedonia,exact
+pi_country,127,Norway,Norway,exact
+pi_country,128,Oman,Oman,exact
+pi_country,129,Pakistan,Pakistan,exact
+pi_country,130,Palau,Palau,exact
+pi_country,131,Panama,Panama,exact
+pi_country,132,Papua New Guinea,Papua New Guinea,exact
+pi_country,133,Paraguay,Paraguay,exact
+pi_country,134,Peru,Peru,exact
+pi_country,135,Philippines,Philippines,exact
+pi_country,136,Poland,Poland,exact
+pi_country,137,Portugal,Portugal,exact
+pi_country,138,Puerto Rico,Puerto Rico,exact
+pi_country,139,Qatar,Qatar,exact
+pi_country,140,Romania,Romania,exact
+pi_country,141,Russian Federation,Russian Federation,exact
+pi_country,142,Rwanda,Rwanda,exact
+pi_country,143,Samoa,Samoa,exact
+pi_country,144,San Marino,San Marino,exact
+pi_country,145,São Tomé and Príncipe,São Tomé and Príncipe,exact
+pi_country,146,Saudi Arabia,Saudi Arabia,exact
+pi_country,147,Senegal,Senegal,exact
+pi_country,148,Serbia,Serbia,exact
+pi_country,149,Seychelles,Seychelles,exact
+pi_country,150,Sierra Leone,Sierra Leone,exact
+pi_country,151,Singapore,Singapore,exact
+pi_country,152,Slovak Republic,Slovak Republic,exact
+pi_country,153,Slovenia,Slovenia,exact
+pi_country,154,Solomon Islands,Solomon Islands,exact
+pi_country,155,Somalia,Somalia,exact
+pi_country,156,South Africa,South Africa,exact
+pi_country,157,South Sudan,South Sudan,exact
+pi_country,158,Spain,Spain,exact
+pi_country,159,Sri Lanka,Sri Lanka,exact
+pi_country,160,St. Kitts and Nevis,St. Kitts and Nevis,exact
+pi_country,161,St. Lucia,St. Lucia,exact
+pi_country,162,St. Vincent and the Grenadines,St. Vincent and the Grenadines,exact
+pi_country,163,Sudan,Sudan,exact
+pi_country,164,Suriname,Suriname,exact
+pi_country,165,Sweden,Sweden,exact
+pi_country,166,Switzerland,Switzerland,exact
+pi_country,167,Syrian Arab Republic,Syrian Arab Republic,exact
+pi_country,168,"Taiwan, China","Taiwan, China",exact
+pi_country,169,Tajikistan,Tajikistan,exact
+pi_country,170,Tanzania,Tanzania,exact
+pi_country,171,Thailand,Thailand,exact
+pi_country,172,Timor-Leste,Timor-Leste,exact
+pi_country,173,Togo,Togo,exact
+pi_country,174,Tonga,Tonga,exact
+pi_country,175,Trinidad and Tobago,Trinidad and Tobago,exact
+pi_country,176,Tunisia,Tunisia,exact
+pi_country,177,Turkiye,Turkiye,exact
+pi_country,178,Turkmenistan,Turkmenistan,exact
+pi_country,179,Uganda,Uganda,exact
+pi_country,180,Ukraine,Ukraine,exact
+pi_country,181,United Arab Emirates,United Arab Emirates,exact
+pi_country,182,United Kingdom,United Kingdom,exact
+pi_country,183,United States,United States,exact
+pi_country,184,Uruguay,Uruguay,exact
+pi_country,185,Uzbekistan,Uzbekistan,exact
+pi_country,186,Vanuatu,Vanuatu,exact
+pi_country,187,"Venezuela, RB","Venezuela, RB",exact
+pi_country,188,Vietnam,Vietnam,exact
+pi_country,189,West Bank and Gaza,West Bank and Gaza,exact
+pi_country,190,"Yemen, Rep.","Yemen, Rep.",exact
+pi_country,191,Zambia,Zambia,exact
+pi_country,192,Zimbabwe,Zimbabwe,exact
+exp_sector,111,Public,Public,exact
+exp_sector,888,Private,Private,exact
+BE_0_1,1,Yes,Yes,exact
+BE_0_1,2,No,No,exact
+BE_0_2,1,Yes,Yes,exact
+BE_0_2,2,No,No,exact
+BE_1_1_1,1,Yes,Yes,exact
+BE_1_1_1,2,No,No,exact
+BE_1_1_2,1,Yes,Yes,exact
+BE_1_1_2,2,No,No,exact
+BE_1_1_3,1,Yes,Yes,exact
+BE_1_1_3,2,No,No,exact
+BE_1_1_4,1,Yes,Yes,exact
+BE_1_1_4,2,No,No,exact
+BE_1_1_5,1,Yes,Yes,exact
+BE_1_1_5,2,No,No,exact
+BE_1_2_1,1,Yes,Yes,exact
+BE_1_2_1,2,No,No,exact
+BE_1_2_3,1,Yes,Yes,exact
+BE_1_2_3,2,No,No,exact
+BE_1_2_4,1,Yes,Yes,exact
+BE_1_2_4,2,No,No,exact
+BE_1_2_5,1,Yes,Yes,exact
+BE_1_2_5,2,No,No,exact
+BE_1_2_6,1,Yes,Yes,exact
+BE_1_2_6,2,No,No,exact
+BE_1_3_1,1,Yes,Yes,exact
+BE_1_3_1,2,No,No,exact
+BE_1_3_2,1,Yes,Yes,exact
+BE_1_3_2,2,No,No,exact
+BE_1_3_3,1,Yes,Yes,exact
+BE_1_3_3,2,No,No,exact
+BE_1_3_4,1,Yes,Yes,exact
+BE_1_3_4,2,No,No,exact
+BE_1_4_1,1,Yes,Yes,exact
+BE_1_4_1,2,No,No,exact
+BE_1_4_2,1,Yes,Yes,exact
+BE_1_4_2,2,No,No,exact
+BE_1_4_3,1,Yes,Yes,exact
+BE_1_4_3,2,No,No,exact
+BE_1_4_4,1,Yes,Yes,exact
+BE_1_4_4,2,No,No,exact
+BE_1_5_1,1,Yes,Yes,exact
+BE_1_5_1,2,No,No,exact
+BE_1_5_1a,1,Yes,Yes,exact
+BE_1_5_1a,2,No,No,exact
+BE_1_5_1b,1,Yes,Yes,exact
+BE_1_5_1b,2,No,No,exact
+BE_1_5_2,1,Yes,Yes,exact
+BE_1_5_2,2,No,No,exact
+BE_1_5_2a,1,Yes,Yes,exact
+BE_1_5_2a,2,No,No,exact
+BE_1_5_2b,1,Yes,Yes,exact
+BE_1_5_2b,2,No,No,exact
+BE_2_1_1,1,Yes,Yes,exact
+BE_2_1_1,2,No,No,exact
+BE_2_1_1a,1,Prior to incorporation,Prior to incorporation,exact
+BE_2_1_1a,2,At the time of incorporation,At the time of incorporation,exact
+BE_2_1_1a,3,Within one week from incorporation,Within one week from incorporation,exact
+BE_2_1_1a,4,Within more than one week from incorporation,Within more than one week from incorporation,exact
+BE_2_1_1b,1,Yes,Yes,exact
+BE_2_1_1b,2,No,No,exact
+BE_2_1_2a,1,Yes,Yes,exact
+BE_2_1_2a,2,No,No,exact
+BE_2_1_3_1,1,Yes,Yes,exact
+BE_2_1_3_1,2,No,No,exact
+BE_2_1_3_2,1,Yes,Yes,exact
+BE_2_1_3_2,2,No,No,exact
+BE_2_2_1,1,Yes,Yes,exact
+BE_2_2_1,2,No,No,exact
+BE_2_2_1a,1,Prior to incorporation,Prior to incorporation,exact
+BE_2_2_1a,2,At the time of incorporation,At the time of incorporation,exact
+BE_2_2_1a,3,Within one week from incorporation,Within one week from incorporation,exact
+BE_2_2_1a,4,Within more than one week from incorporation,Within more than one week from incorporation,exact
+BE_2_2_1b,1,Yes,Yes,exact
+BE_2_2_1b,2,No,No,exact
+BE_3_1_2,1,Yes,Yes,exact
+BE_3_1_2,2,No,No,exact
+BE_3_2_1,1,Yes,Yes,exact
+BE_3_2_1,2,No,No,exact
+BE_3_2_2,1,Yes,Yes,exact
+BE_3_2_2,2,No,No,exact
+BE_3_2_3,1,Yes,Yes,exact
+BE_3_2_3,2,No,No,exact
+BE_3_2_4,1,Yes,Yes,exact
+BE_3_2_4,2,No,No,exact
+BE_3_2_5,1,Yes,Yes,exact
+BE_3_2_5,2,No,No,exact
+BE_3_2_6,1,Yes,Yes,exact
+BE_3_2_6,2,No,No,exact
+BE_4_1_1,1,Yes,Yes,exact
+BE_4_1_1,2,No,No,exact
+BE_4_1_1_1,1,Yes,Yes,exact
+BE_4_1_1_1,2,No,No,exact
+BE_4_2_1,1,Yes,Yes,exact
+BE_4_2_1,2,No,No,exact
+BE_4_2_2,1,Yes,Yes,exact
+BE_4_2_2,2,No,No,exact
+BE_4_3_1,1,Yes,Yes,exact
+BE_4_3_1,2,No,No,exact
+BE_4_3_2,1,Yes,Yes,exact
+BE_4_3_2,2,No,No,exact
+BE_5_1_2,1,Yes,Yes,exact
+BE_5_1_2,2,No,No,exact
+BE_5_1_3,1,Yes,Yes,exact
+BE_5_1_3,2,No,No,exact
+BE_5_1_4,1,Yes,Yes,exact
+BE_5_1_4,2,No,No,exact
+BE_5_1_5,1,Yes,Yes,exact
+BE_5_1_5,2,No,No,exact
+BE_5_2_1,1,Yes,Yes,exact
+BE_5_2_1,2,No,No,exact
+BE_5_3_1,1,Yes,Yes,exact
+BE_5_3_1,2,No,No,exact
+BE_5_3_2,1,Yes,Yes,exact
+BE_5_3_2,2,No,No,exact
+BE_5_3_2b,1,Yes,Yes,exact
+BE_5_3_2b,2,No,No,exact
+BE_5_3_2c,1,Yes,Yes,exact
+BE_5_3_2c,2,No,No,exact
+BE_5_3_2d,1,Yes,Yes,exact
+BE_5_3_2d,2,No,No,exact
+BE_7_1,1,Yes,Yes,exact
+BE_7_1,2,No,No,exact
+BE_7_2,1,Yes,Yes,exact
+BE_7_2,2,No,No,exact
+BE_7_3,1,Yes,Yes,exact
+BE_7_3,2,No,No,exact
