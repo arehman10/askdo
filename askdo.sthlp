@@ -280,6 +280,12 @@ for example, {it:Plot mileage densities by origin in Asjad Naqvi's style}.{p_end
 [{cmd:,} {opt provider(name)} {opt model(name)} {opt saving(filename)} {opt vars(varlist)}
 {opt transcript(filename)} {opt allowfile} {opt keyfile(filename)} {opt privacy(level)} {opt run} {opt repair(#)} {opt replace}]{p_end}
 
+{phang}{bf:Describe the output you want.} Name the variables, who counts,
+and what the result should look like. For example, ask for the percentage of
+households with internet access in each region. Specify that Yes and No
+answers count in the denominator, missing answers are excluded, and the
+table should show the denominator beside each percentage.{p_end}
+
 {phang}{bf:Give the AI the variable names.} {opt vars(varlist)} shares the
 selected names, storage types, and variable labels allowed by your privacy
 settings. {cmd:vars(_all)} selects all variables. Without {cmd:vars()}, the

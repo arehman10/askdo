@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.2** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.3** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -86,6 +86,10 @@ tabulate grp_id
 North/Retail/Small occurs 14 times and receives ID 1. Open `answer.do` to see where the observations are counted and the ties broken. The saved file specifies StataNow 19.5 and runs without a provider account.
 
 ## Draft and revise a do-file
+
+Tell askdo what to produce, which variables to use, and what should count. A request might read, “For each region, report the percentage of households with internet access. Divide the number answering Yes by the number answering Yes or No. Exclude missing answers and show the denominator beside each percentage.”
+
+Askdo sends the same task and output requirements to GPT and Claude. When you attach a file, the source material comes first and your request follows it. A code review asks for findings tied to the draft. A repair of a single failed Stata statement asks for one correction. [OpenAI prompting guide](https://developers.openai.com/api/docs/guides/prompt-engineering) · [Anthropic prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
 
 Type `askdo setup` in desktop Stata, choose OpenAI or Claude, and apply your API key. Generation, model reviews and requested corrections use your provider account and can incur charges. With Stata’s example automobile data, try these lines in a do-file in a writable folder.
 
