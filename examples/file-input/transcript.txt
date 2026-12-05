@@ -1,0 +1,1 @@
+Calculate the average income. Draw a graph of income by region.

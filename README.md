@@ -2,11 +2,11 @@
 
 Askdo turns a question typed in Stata into a do-file you can read, change and run again. Ask it to compare two groups, for example, and you can open the saved file to see which observations counted, change the grouping variable, or send the calculation to a coauthor. You can use OpenAI or Claude to write the code. Askdo’s built-in commands can also make dashboards, export tables and reports, or check a model change entirely in Stata.
 
-[Install](#install) · [See a real do-file](#see-what-askdo-writes) · [Draft and revise](#draft-and-revise-a-do-file) · [Dashboard gallery](#dashboard-gallery) · [Research workflows](#research-workflows) · [Privacy](#choose-what-the-provider-sees)
+[Install](#install) · [Use a file of instructions](#turn-a-file-of-instructions-into-a-do-file) · [See a real do-file](#see-what-askdo-writes) · [Draft and revise](#draft-and-revise-a-do-file) · [Dashboard gallery](#dashboard-gallery) · [Research workflows](#research-workflows) · [Privacy](#choose-what-the-provider-sees)
 
 ## Install
 
-Version **0.6.8** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.0** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -17,6 +17,44 @@ help askdo
 To update an existing installation, add `replace` to the install command. Restart Stata after updating a loaded Java plugin. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 In desktop Stata, open `help askdo`, choose a topic, and click a worked example to try its commands. The examples say which ones run locally and which use a provider.
+
+### Use a local key file
+
+If your work laptop already has an approved provider key in a private file, you can use it without changing an environment variable. The file should contain only the key, on one line of plain UTF-8 text. Set up the provider you want in Stata.
+
+```stata
+askdo setup openai, keyfile("C:/private/openai.key")
+askdo setup openai, status
+```
+
+On a Mac, for example, use `askdo setup claude, keyfile("~/private/claude.key")`. Importing the key selects that provider for this Stata session and makes no network request. You can also put `provider(claude) keyfile("...")` on a new draft, a typed question or AI text enrichment. An explicit file takes precedence over a session, saved or environment key. An unreadable or invalid file stops the request. Store the file outside shared folders and source control. A managed laptop still needs approved Stata packages, provider access and permission to share the selected material.
+
+## Turn a file of instructions into a do-file
+
+Suppose a worksheet asks for mileage by car origin. Open the relevant data in Stata, select the worksheet and give the provider the variable names it can use. To focus on one question, add a short request before `using`.
+
+```stata
+sysuse auto, clear
+askdo draft using "worksheet.pdf", vars(mpg foreign) ///
+    provider(openai) model("gpt-6-luna") saving("worksheet.do")
+askdo draft "Answer question 2 only" using "worksheet.docx", vars(mpg foreign) ///
+    provider(claude) model("claude-sonnet-5-5") saving("question2.do")
+```
+
+| Give askdo | What GPT or Claude receives | What your computer needs |
+|---|---|---|
+| PDF, including a scanned page | The full PDF, with its pages, figures and instructions | Stata with Java |
+| PNG, JPEG or WebP | The original picture | Stata with Java |
+| Plain text, Markdown, Stata code, logs, CSV, TSV or JSON | File contents as text, including any values written there | Stata with Java |
+| Word, RTF, OpenDocument or a slide deck | A locally rendered PDF, preserving page layout and embedded figures | Configured Python 3 and LibreOffice, or Microsoft Word/PowerPoint on Windows. Exporting to PDF yourself also works. |
+| Saved audio, including WAV, MP3 or M4A | Locally recognized speech or the text you supply with `transcript("narration.txt")` | Configured Python 3. Install FFmpeg for compressed audio or a WAV that needs conversion. |
+| Saved video, including MP4, MOV or WebM | Speech as text, when present, and up to 16 time-labeled still frames spaced through the clip | Configured Python 3 and FFmpeg. A supplied transcript can replace speech recognition. |
+
+Open `help askdo##filedraft` for clickable examples using a generated PDF or a chart. To try recorded instructions, download the repository and run [the audio example](examples/file-input/audio.do) from its root. It uses a short synthesized voice recording and its checked transcript.
+
+**Local setup for recordings.** In Stata, `python query` shows the configured interpreter. Put FFmpeg on your PATH or install `imageio-ffmpeg` in that interpreter. Windows can use an installed desktop speech recognizer. On macOS or Linux, configure `whisper-cli` with a compatible local model, point `ASKDO_WHISPER_MODEL` to that model before launching Stata, or supply your own UTF-8 transcript. Mac installations of LibreOffice in Applications and Homebrew programs in `/opt/homebrew/bin` or `/usr/local/bin` are recognized. Clips can be up to 60 minutes. A brief instruction between sampled frames can be missed. A screenshot helps when a precise moment matters.
+
+**Before sending.** Both providers receive the same kind of material. Selecting a file includes the content visible in it, including names, figures and any embedded data. Under `privacy(strict)`, you must explicitly add `allowfile` to share it. Askdo keeps the prepared material with the current draft for revision and repair. It sends the attachment to the provider you selected. Data files mentioned by the worksheet stay on your computer. Check variable names and paths in the saved code before running it. Choose a smaller file if the prepared material exceeds 16 MiB or 120,000 text characters.
 
 ### Try it without an API key
 

@@ -1,0 +1,42 @@
+name: macOS file reader
+on:
+  push:
+    paths:
+      - askdo.jar
+      - askdo_attachment.py
+      - tests/PortableFileTest.java
+      - tests/attachment_media_test.py
+      - .github/workflows/file-reader-macos.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check packaged Java attachment and credential readers
+        run: |
+          mkdir -p "$RUNNER_TEMP/classes"
+          javac -encoding UTF-8 -cp 'askdo.jar:askdo-gson-2.13.2.jar' -d "$RUNNER_TEMP/classes" tests/PortableFileTest.java
+          java -cp "$RUNNER_TEMP/classes:askdo.jar:askdo-gson-2.13.2.jar" askdo.PortableFileTest "$RUNNER_TEMP"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install local document and media readers
+        run: |
+          if [ ! -x /Applications/LibreOffice.app/Contents/MacOS/soffice ]; then
+            brew install --cask libreoffice
+          fi
+          python -m pip install pillow python-docx python-pptx pypdf imageio-ffmpeg
+      - name: Check locally generated teaching materials
+        run: python tests/attachment_media_test.py --work "$RUNNER_TEMP/file-reader"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-file-reader-results
+          path: ${{ runner.temp }}/file-reader/media-checks.json

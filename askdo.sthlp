@@ -8,6 +8,7 @@
 {viewerjumpto "Speak a question" "askdo##listen"}{...}
 {viewerjumpto "Set up OpenAI or Claude" "askdo##setup"}{...}
 {viewerjumpto "Write a do-file" "askdo##draft"}{...}
+{viewerjumpto "Draft from a file" "askdo##filedraft"}{...}
 {viewerjumpto "Code or translate text" "askdo##enrich"}{...}
 {viewerjumpto "Make a dashboard" "askdo##dashboard"}{...}
 {viewerjumpto "Draw a graph" "askdo##graphs"}{...}
@@ -104,7 +105,7 @@ the AI which variables to look at. For example, with the auto data loaded:{p_end
 {p 8 8 2}{cmd:askdo "How does mileage vary with weight?", vars(mpg weight)}{p_end}
 
 {p 8 12 2}{cmd:askdo} {cmd:"}{it:question}{cmd:"} [{cmd:,} {opt vars(varlist)} {opt followup} {opt run}
-{opt provider(name)} {opt model(name)} {opt privacy(level)} {opt repair(#)}]{p_end}
+{opt provider(name)} {opt model(name)} {opt keyfile(filename)} {opt privacy(level)} {opt repair(#)}]{p_end}
 {p 8 12 2}{cmd:askdo, run} [{opt repair(#)}]{p_end}
 {p 8 12 2}{cmd:askdo, history}{p_end}
 {p 8 12 2}{cmd:askdo, reset}{p_end}
@@ -197,6 +198,23 @@ request. You can also open setup yourself.{p_end}
 {p 8 8 2}{cmd:askdo setup, status}{p_end}
 {p 8 8 2}{cmd:askdo setup claude, test}{p_end}
 
+{pstd}{bf:Use a private key file.} If your work computer already has an
+approved provider key in a file, import it for the current Stata session.
+Choose the provider that issued the key. The file must contain one raw key
+on a single line of UTF-8 text. The import runs locally and leaves the source
+file intact. Status shows where Stata found the key.{p_end}
+
+{p 8 8 2}{cmd:askdo setup openai, keyfile("C:/private/openai.key")}{p_end}
+{p 8 8 2}{cmd:askdo setup claude, keyfile("~/private/claude.key")}{p_end}
+{p 8 8 2}{cmd:askdo setup claude, status}{p_end}
+
+{pstd}You can also use {opt keyfile(filename)} with a new draft, a typed
+question, or AI text enrichment. Add {opt provider(name)} to choose the account.
+An explicit file takes precedence over the session, saved and environment keys.
+An invalid file stops the request. Keep your key file in a private location.
+Provider access and permission to share the selected material still apply on
+a managed laptop.{p_end}
+
 {pstd}Choose {cmd:openai} or {cmd:claude}. To get a key, use the link in the
 setup window for {browse "https://platform.openai.com/api-keys":OpenAI} or
 {browse "https://platform.claude.com/settings/keys":Claude}. If a key is
@@ -224,6 +242,7 @@ for batch jobs and default model settings.{p_end}
 
 {pstd}{bf:Try it in Stata}{p_end}
 {phang}{stata _askdo_help_example live setup_status:Run: Check where Stata finds your provider keys}. Offline. Shows key sources.{p_end}
+{phang}{stata _askdo_help_example live setup_keyfile:Run: Choose a private OpenAI key file}. Interactive desktop. Imports it for this session and checks its source offline.{p_end}
 {phang}{stata _askdo_help_example live setup_dialog:Run: Open masked Claude setup}. Interactive desktop. Apply to change setup or cancel to leave it.{p_end}
 {phang}{stata _askdo_help_example live setup_test:Run: Test OpenAI account access}. Contacts the provider for its model list. Requires an OpenAI key.{p_end}
 {phang}{stata _askdo_help_example live setup_forget:Run: Review and optionally forget a stored Claude key}. Interactive desktop. A separate confirmation is required before askdo removes its stored key.{p_end}
@@ -252,8 +271,11 @@ for example, {it:Plot mileage densities by origin in Asjad Naqvi's style}.{p_end
 
 {p 8 12 2}{cmd:askdo draft} {cmd:"}{it:request}{cmd:"}
 [{cmd:,} {opt vars(varlist)} {opt revise} {opt saving(filename)} {opt replace}
-{opt run} {opt provider(name)} {opt model(name)} {opt privacy(level)} {opt repair(#)}]{p_end}
+{opt run} {opt provider(name)} {opt model(name)} {opt keyfile(filename)} {opt privacy(level)} {opt repair(#)}]{p_end}
 {p 8 12 2}{cmd:askdo draft} [{cmd:,} {opt saving(filename)} {opt replace} {opt run} {opt repair(#)}]{p_end}
+{p 8 12 2}{cmd:askdo draft} [{cmd:"}{it:request}{cmd:"}] {cmd:using} {it:filename}
+[{cmd:,} {opt provider(name)} {opt model(name)} {opt saving(filename)} {opt vars(varlist)}
+{opt transcript(filename)} {opt allowfile} {opt keyfile(filename)} {opt privacy(level)} {opt run} {opt repair(#)} {opt replace}]{p_end}
 
 {phang}{bf:Give the AI the variable names.} {opt vars(varlist)} shares the
 selected names, storage types, and variable labels allowed by your privacy
@@ -330,6 +352,58 @@ come back to it.{p_end}
 {phang}{stata _askdo_help_example live draft_check:Run: Check a do-file and save the result}. Uses provider credit. Asks the provider to review the draft and permits up to two automatic corrections.{p_end}
 {phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
 
+{marker filedraft}{...}
+{title:Draft from an assignment, picture or recording}
+
+{pstd}Give askdo a file with the instructions and choose who writes the code.
+The file can supply the entire question. Add a quoted request before
+{cmd:using} when you want a particular part or result.{p_end}
+
+{p 8 8 2}{cmd:askdo draft using "assignment.pdf", provider(openai) model("gpt-6-luna") saving("assignment.do")}{p_end}
+{p 8 8 2}{cmd:askdo draft "Write the code for question 2" using "assignment.docx", ///}{p_end}
+{p 12 12 2}{cmd:provider(claude) model("claude-sonnet-5-5") saving("question2.do")}{p_end}
+{p 8 8 2}{cmd:askdo draft using "walkthrough.mp4", transcript("narration.txt") saving("walkthrough.do")}{p_end}
+
+{pstd}{bf:What goes to the provider.} A PDF is sent whole. Word documents
+can be rendered to PDF locally so the model can see their layout. A picture
+is sent as an image. For recordings, askdo sends the transcript. For video
+it also sends a sample of time-labeled frames. Speech and screen changes between
+frames can be missed. A plain UTF-8 transcript in {opt transcript()} can supply
+the spoken instructions for an audio or video file. Use the Results window
+to check which representation was prepared. The current draft keeps that
+material available to the selected provider for revision or repair.{p_end}
+
+{pstd}{bf:Local readers.} PDF, PNG, JPEG, WebP and ordinary text use Stata's
+Java integration on Windows and macOS. Word, slides and recordings also need
+Python 3 configured in Stata; check it with {cmd:python query}. For Word or
+slides use LibreOffice, or Microsoft Word/PowerPoint on Windows. Exporting
+the document to PDF yourself also works. For video and compressed audio use
+FFmpeg or install {cmd:imageio-ffmpeg} in Stata's Python. Video always needs
+the frame reader. A video can be up to 60 minutes and contributes at most
+16 still frames. The prepared attachment limit is 16 MiB and 120,000 text
+characters.{p_end}
+
+{pstd}For speech recognition, Windows can use an installed desktop recognizer.
+On macOS or Linux use an installed {cmd:whisper-cli} with a compatible local
+model and set {cmd:ASKDO_WHISPER_MODEL} to its path before starting Stata.
+Alternatively, supply your own transcript. On macOS askdo also looks for
+LibreOffice in Applications and Homebrew programs under
+{cmd:/opt/homebrew/bin} and {cmd:/usr/local/bin}.{p_end}
+
+{pstd}{bf:Data and privacy.} Choosing {cmd:using} includes the selected
+file's material in the provider request, including names and numbers visible
+in its pages. Stata's variable privacy filters apply separately to the data in
+memory. Under strict privacy add {opt allowfile} to authorize the attachment.
+Datasets mentioned inside an assignment stay on your computer. Open the
+relevant data in Stata and use {opt vars()} to give the model the permitted
+field names and types. Check paths, variable mappings, and any assumptions
+in the saved do-file before running it.{p_end}
+
+{phang}{stata _askdo_help_example live file_pdf:Run: Turn a one-page assignment into a do-file}. Uses Luna credit. Builds the sample PDF locally.{p_end}
+{phang}{stata _askdo_help_example live file_image:Run: Use a chart as the target for a do-file}. Uses Sonnet credit. The image contains only Stata's automobile example.{p_end}
+{phang}{stata _askdo_help_example live file_transcript:Run: Turn a recorded exercise and its transcript into a do-file}. Downloads a public synthesized voice sample and uses Sonnet credit. Requires Python configured in Stata.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
+
 {marker enrich}{...}
 {title:Turn text answers into new variables}
 
@@ -372,7 +446,7 @@ answers, asks the AI to classify each business, and lists the results.{p_end}
 {p 8 12 2}{cmd:askdo enrich} {it:stringvar} {ifin}{cmd:,}
 {opt generate(newvar)} {opt instruction(string)}
 [{opt choices(string)} {opt reason(newvar)} {opt batch(#)} {opt allowtext}
-{opt provider(name)} {opt model(name)} {opt privacy(level)}]{p_end}
+{opt provider(name)} {opt model(name)} {opt keyfile(filename)} {opt privacy(level)}]{p_end}
 
 {phang}{bf:Choose the answers and the output.} Use {cmd:if} or {cmd:in} to
 work on part of the data. {opt instruction(string)} tells the AI what to do.

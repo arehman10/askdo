@@ -6,6 +6,7 @@
 
 {marker quick}{...}
 {phang}{help askdo##draft:Write and save a do-file}{p_end}
+{phang}{help askdo##filedraft:Draft from an assignment, picture or recording}{p_end}
 
 {marker syntax}{...}
 {phang}{help askdo##draft:Draft syntax and options}{p_end}

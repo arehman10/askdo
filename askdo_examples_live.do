@@ -10,6 +10,20 @@ if "`recipe'" == "setup_status" {
     return list
     exit
 }
+if "`recipe'" == "setup_keyfile" {
+    if c(mode) == "batch" | c(console) == "console" {
+        display as text "Use desktop Stata to choose a private OpenAI key file."
+        exit
+    }
+    tempname picker
+    capture window fopen `picker' "Choose your OpenAI API key file" "Key files|*.key|All files|*.*"
+    local selection : copy global `picker'
+    capture macro drop `picker'
+    if `"`macval(selection)'"' == "" exit
+    askdo setup openai, keyfile(`"`macval(selection)'"')
+    askdo setup openai, status
+    exit
+}
 if "`recipe'" == "setup_dialog" {
     * Apply changes only if you want to configure this provider. Cancel leaves setup.
     if c(mode) == "batch" | c(console) == "console" {
@@ -214,6 +228,44 @@ if inlist("`recipe'", "undo", "undo_force") {
     }
     return list
     list, noobs
+    exit
+}
+if "`recipe'" == "file_pdf" {
+    sysuse auto, clear
+    putpdf begin
+    putpdf paragraph
+    putpdf text ("Report mean mileage for domestic and foreign cars. Show how many cars contributed to each mean.")
+    putpdf save "assignment.pdf"
+    askdo draft using "assignment.pdf", vars(mpg foreign) ///
+        provider(openai) model("gpt-6-luna") saving("mileage.do")
+    exit
+}
+if "`recipe'" == "file_image" {
+    sysuse auto, clear
+    tempname fig
+    graph bar (mean) mpg, over(foreign) ytitle("Miles per gallon") name(`fig')
+    graph export "mileage.png", name(`fig')
+    askdo draft "Recreate the chart using these data" using "mileage.png", ///
+        vars(mpg foreign) provider(claude) model("claude-sonnet-5-5") ///
+        privacy(strict) allowfile saving("chart.do")
+    exit
+}
+if "`recipe'" == "file_transcript" {
+    * The only download is a public synthesized voice sample.
+    copy "https://raw.githubusercontent.com/arehman10/askdo/main/examples/file-input/instructions.wav" "instructions.wav"
+    tempname captions
+    file open `captions' using "transcript.txt", write text
+    file write `captions' "Calculate the average income. Draw a graph of income by region." _n
+    file close `captions'
+    input str6 region income
+    "North" 100
+    "North" 140
+    "South" 150
+    "South" 170
+    end
+    askdo draft using "instructions.wav", transcript("transcript.txt") ///
+        vars(income region) provider(claude) model("claude-sonnet-5-5") ///
+        saving("income-graph.do")
     exit
 }
 display as error "Unknown live example `recipe'."

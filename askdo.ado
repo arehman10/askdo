@@ -1,4 +1,4 @@
-*! askdo 0.6.8 04dec2026
+*! askdo 0.7.0 05dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -40,7 +40,7 @@ program define askdo, rclass
         return add
         exit
     }
-    capture noisily syntax [anything(name=request id="question")] [, VARS(varlist) MODEL(string) PROVider(name) PRIVacy(name) REPair(string) RUN FOLLOWUP RESET HISTORY REPLACE]
+    capture noisily syntax [anything(name=request id="question")] [, VARS(varlist) MODEL(string) PROVider(name) KEYFile(string) PRIVacy(name) REPair(string) RUN FOLLOWUP RESET HISTORY REPLACE]
     if _rc {
         // syntax reads if, in, using, = and a comma as Stata grammar. A question needs quotation marks.
         local rc = _rc
@@ -67,6 +67,13 @@ program define askdo, rclass
         exit 198
     }
     if "`repair'" == "" local repair -1
+    if `: length local keyfile' {
+        if !`: length local request' | "`history'`reset'" != "" {
+            display as error "keyfile() requires a new question or follow-up."
+            exit 198
+        }
+        javacall askdo.StataBridge checkKeyFiles, jars(askdo.jar askdo-gson-2.13.2.jar)
+    }
     local active_frame "`c(frame)'"
     local active_file `"`c(filename)'"'
     local dashboard_cwd `"`c(pwd)'"'
@@ -145,7 +152,7 @@ end
 
 program define _askdo_setup, rclass
     version 19.0
-    syntax [name(name=provider)] [, STATUS TEST FORGET]
+    syntax [name(name=provider)] [, STATUS TEST FORGET KEYFile(string)]
     local action "configure"
     local options "`status' `test' `forget'"
     local noptions : word count `options'
@@ -154,6 +161,13 @@ program define _askdo_setup, rclass
         exit 198
     }
     if `noptions' == 1 local action "`status'`test'`forget'"
+    if `: length local keyfile' {
+        if "`provider'" == "" | !inlist("`action'", "configure", "test") {
+            display as error "With keyfile(), name a provider and choose setup or test."
+            exit 198
+        }
+        javacall askdo.StataBridge checkKeyFiles, jars(askdo.jar askdo-gson-2.13.2.jar)
+    }
     if "`action'" == "forget" & "`provider'" == "" {
         display as error "Name the provider: askdo setup openai, forget or askdo setup claude, forget."
         exit 198
@@ -171,9 +185,9 @@ program define _askdo_enrich, rclass
     version 19.0
     syntax varname(string) [if] [in], GENerate(namelist) ///
         [INStruction(string) PATtern(string) GROUP(integer 0) NUMeric CHOices(string) REASon(name) ///
-         MODEL(string) PROVider(name) BATCH(integer 12) PRIVacy(name) ALLOWText]
+         MODEL(string) PROVider(name) KEYFile(string) BATCH(integer 12) PRIVacy(name) ALLOWText]
     if `: length local pattern' {
-        if `: length local instruction' | `: length local choices' | `: length local model' | ///
+        if `: length local instruction' | `: length local choices' | `: length local model' | `: length local keyfile' | ///
             "`reason'`provider'`privacy'`allowtext'" != "" | `batch' != 12 {
             display as error "pattern() uses local matching. Use generate(), group(), and numeric with it."
             exit 198
@@ -243,6 +257,9 @@ program define _askdo_enrich, rclass
         display as error "batch() must be between 1 and 50"
         exit 198
     }
+    if `: length local keyfile' {
+        javacall askdo.StataBridge checkKeyFiles, jars(askdo.jar askdo-gson-2.13.2.jar)
+    }
     javacall askdo.StataBridge checkpoint, jars(askdo.jar askdo-gson-2.13.2.jar)
     capture noisily {
         marksample touse, novarlist
@@ -296,11 +313,30 @@ end
 
 program define _askdo_draft, rclass
     version 19.0
-    syntax [anything(name=request id="request")] [, VARS(varlist) MODEL(string) PROVider(name) ///
-        REVISE RUN SAVing(string) REPLACE PRIVacy(name) REPair(string)]
+    syntax [anything(name=request id="request")] [using/] [, VARS(varlist) MODEL(string) PROVider(name) ///
+        REVISE RUN SAVing(string) REPLACE PRIVacy(name) REPair(string) ALLOWFile TRANSCRIPT(string) KEYFile(string)]
+
+    if `: length local using' == 0 & ("`allowfile'" != "" | `: length local transcript' > 0) {
+        display as error "allowfile and transcript() apply to a file specified with using."
+        exit 198
+    }
+    if `: length local using' > 0 {
+        confirm file `"`macval(using)'"'
+        if "`revise'" != "" {
+            display as error "A revision uses the file from the current draft. Omit using to revise, or omit revise to start a new draft."
+            exit 198
+        }
+        if `: length local request' == 0 {
+            local request "Write one editable Stata do-file for the attached instructions. Organize it by question, preserving dependencies between parts. Make required input files, variable mappings and choices that need the user visible in the do-file. Use Stata to calculate results."
+        }
+    }
 
     local action recall
     if `: length local request' > 0 local action generate
+    if "`action'" == "recall" & `: length local keyfile' {
+        display as error "For a saved draft, use askdo setup with keyfile() first, or supply keyfile() on a new request or revision."
+        exit 198
+    }
     if "`action'" == "recall" & ("`vars'`provider'`privacy'" != "" | "`revise'" != "" | `: length local model' > 0) {
         display as error "vars(), model(), provider(), privacy(), and revise require a new request"
         exit 198
@@ -322,13 +358,45 @@ program define _askdo_draft, rclass
         confirm new file `"`macval(saving)'"'
     }
 
+    if `: length local using' > 0 | `: length local keyfile' > 0 {
+        local askdo_attachment_source `"`macval(using)'"'
+        local askdo_attachment_transcript `"`macval(transcript)'"'
+        javacall askdo.StataBridge checkKeyFiles, jars(askdo.jar askdo-gson-2.13.2.jar)
+    }
+    if `: length local using' > 0 {
+        if `: length local saving' > 0 {
+            mata: st_local("same_input", strofreal(any(strlower(pathresolve(pwd(),st_local("saving"))) :== ///
+                strlower((pathresolve(pwd(),st_local("using")),pathresolve(pwd(),st_local("transcript")))))))
+            if "`same_input'" == "1" {
+                display as error "Choose a do-file name different from the input file and transcript."
+                exit 198
+            }
+        }
+        tempfile askdo_attachment_manifest
+        tempname before_attachment
+        _return hold `before_attachment'
+        if `: length local transcript' > 0 {
+            capture noisily _askdo_prepare_attachment using `"`macval(using)'"', ///
+                manifest(`"`askdo_attachment_manifest'"') transcript(`"`macval(transcript)'"')
+        }
+        else {
+            capture noisily _askdo_prepare_attachment using `"`macval(using)'"', ///
+                manifest(`"`askdo_attachment_manifest'"')
+        }
+        local preparation_rc = _rc
+        _return restore `before_attachment'
+        if `preparation_rc' exit `preparation_rc'
+    }
+
     tempname prior_results
     tempfile draft_file
     _return hold `prior_results'
     local dashboard_cwd `"`c(pwd)'"'
     local stata_version "`c(stata_version)'"
     local desktop = ("`c(mode)'" != "batch" & "`c(console)'" != "console")
-    capture noisily javacall askdo.StataBridge prepare, jars(askdo.jar askdo-gson-2.13.2.jar)
+    local bridge_method prepare
+    if `: length local using' > 0 local bridge_method prepareAttachment
+    capture noisily javacall askdo.StataBridge `bridge_method', jars(askdo.jar askdo-gson-2.13.2.jar)
     local rc = _rc
     _return restore `prior_results', hold
     if `rc' {
