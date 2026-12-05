@@ -14,7 +14,14 @@ which askdo
 help askdo
 ```
 
-To update an existing installation, add `replace` to the install command. Restart Stata after updating a loaded Java plugin. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+To update an existing installation, restart Stata and run the following commands before using askdo. On Windows, a session that has already loaded askdo can keep its Java file locked and the update can stop with `r(602)`.
+
+```stata
+net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main") replace
+which askdo
+```
+
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.4`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 In desktop Stata, open `help askdo`, choose a topic, and click a worked example to try its commands. The examples say which ones run locally and which use a provider.
 
