@@ -240,6 +240,42 @@ if "`recipe'" == "file_pdf" {
         provider(openai) model("gpt-6-luna") saving("mileage.do")
     exit
 }
+if "`recipe'" == "suso_labels" {
+    * Three questions from the World Bank's 2024 Business Entry questionnaire.
+    * This short teaching extract paraphrases page 13 and keeps the export names.
+    putpdf begin
+    putpdf paragraph
+    putpdf text ("Business Ready 2024 | Business Entry"), bold
+    putpdf paragraph
+    putpdf text ("Teaching extract from questions 5-7 on page 13. Wording is paraphrased.")
+    putpdf paragraph
+    putpdf text ("Q5   BE_1_1_4   Does the law require shareholder details to be registered?")
+    putpdf paragraph
+    putpdf text ("Q6   BE_1_1_5   Must companies file annual company returns and financial statements by law?")
+    putpdf paragraph
+    putpdf text ("Q7   BE_1_2_1   Does the law require a new company to register beneficial ownership information?")
+    putpdf paragraph
+    putpdf text ("Source: World Bank, Business Ready 2024, Business Entry questionnaire, p. 13.")
+    putpdf paragraph
+    putpdf text ("https://reproducibility.worldbank.org/index.php/catalog/187")
+    putpdf save "business-entry-extract.pdf"
+
+    * Stand in for the export with the three real field names and no interview data.
+    quietly set obs 1
+    foreach field in BE_1_1_4 BE_1_1_5 BE_1_2_1 {
+        quietly generate byte `field' = .
+    }
+
+    local task "Write label variable commands for the listed fields using the attached questionnaire."
+    local task "`task' Match exact names. Use clear English labels of up to 80 characters."
+    local task "`task' Preserve units and reference periods where given. Comment on uncertain matches."
+    local task "`task' Only change variable labels."
+    askdo draft "`task'" using "business-entry-extract.pdf", ///
+        vars(BE_1_1_4 BE_1_1_5 BE_1_2_1) provider(openai) model(gpt-6-luna) ///
+        privacy(strict) allowfile saving("variable-labels.do")
+    type "variable-labels.do"
+    exit
+}
 if "`recipe'" == "file_image" {
     sysuse auto, clear
     tempname fig
