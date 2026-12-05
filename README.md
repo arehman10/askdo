@@ -1,8 +1,8 @@
 # askdo for Stata
 
-Askdo turns a question typed in Stata into an ordinary do-file you can open in the Do-file Editor, change and share. Use your OpenAI or Claude account to draft code. Use the built-in commands locally to compare regression samples or make interactive dashboards of your data.
+Askdo turns a question typed in Stata into a do-file you can read, change and run again. Ask it to compare two groups, for example, and you can open the saved file to see which observations counted, change the grouping variable, or send the calculation to a coauthor. You can use OpenAI or Claude to write the code. Askdo’s built-in commands can also make dashboards, export tables and reports, or check a model change entirely in Stata.
 
-[Install](#install) · [Inspect a saved do-file](#see-what-askdo-writes) · [Dashboard gallery](#dashboard-gallery)
+[Install](#install) · [See a real do-file](#see-what-askdo-writes) · [Draft and revise](#draft-and-revise-a-do-file) · [Dashboard gallery](#dashboard-gallery) · [Research workflows](#research-workflows) · [Privacy](#choose-what-the-provider-sees)
 
 ## Install
 
@@ -14,21 +14,23 @@ which askdo
 help askdo
 ```
 
-To update an existing installation, add `replace` to the installation command. Restart Stata after updating a loaded Java plugin. An offline installation can use the path to the downloaded directory containing `askdo.pkg` in the `from()` option.
+To update an existing installation, add `replace` to the install command. Restart Stata after updating a loaded Java plugin. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
-## Try an example without an API key
+In desktop Stata, open `help askdo`, choose a topic, and click a worked example to try its commands. The examples say which ones run locally and which use a provider.
 
-Download the repository using **Code → Download ZIP**, unzip it, and change Stata’s working directory to the folder containing `askdo.pkg`. In a fresh Stata session, run
+### Try it without an API key
+
+Choose **Code → Download ZIP** and unzip the repository. In a fresh Stata session, change the working directory to the folder containing `askdo.pkg` and run
 
 ```stata
 do examples/offline.do
 ```
 
-The [six-observation example](examples/offline.do) fits a regression and checks that the adjusted slope is 2. The [car-price comparison](#check-a-model-change-in-stata) shows what happens when the estimation sample changes.
+The [six-observation example](examples/offline.do) fits a regression and checks that the adjusted slope is 2.
 
 ## See what askdo writes
 
-A [Statalist user](https://www.statalist.org/forums/forum/general-stata-discussion/general/1787852-controlling-group-order-when-using-egen-group) wanted to number groups by frequency. In this worked example, group 1 should be the most common combination of region, sector and size. Alphabetical order breaks ties. You can inspect and rerun the [saved do-file](examples/ranked-groups/answer.do) on the [60-row synthetic dataset](examples/ranked-groups/setup.do) without contacting a model.
+A [Statalist user](https://www.statalist.org/forums/forum/general-stata-discussion/general/1787852-controlling-group-order-when-using-egen-group) wanted to number groups from most to least frequent. In this example, group 1 is the most common combination of region, sector and size. Alphabetical order breaks ties. Run the [saved do-file](examples/ranked-groups/answer.do) on the [60-row synthetic dataset](examples/ranked-groups/setup.do) and compare it with the [independent check](examples/ranked-groups/check.do).
 
 ```stata
 do examples/ranked-groups/setup.do
@@ -37,43 +39,105 @@ do examples/ranked-groups/check.do
 tabulate grp_id
 ```
 
-The archived do-file specifies StataNow 19.5. The North/Retail/Small combination has 14 observations and receives ID 1. The [check](examples/ranked-groups/check.do) verifies the assigned IDs against the example data. The analysis remains readable Stata code after you close askdo.
+North/Retail/Small occurs 14 times and receives ID 1. Open `answer.do` to see where the observations are counted and the ties broken. The saved file specifies StataNow 19.5 and runs without a provider account.
+
+## Draft and revise a do-file
+
+Type `askdo setup` in desktop Stata, choose OpenAI or Claude, and apply your API key. Generation, model reviews and requested corrections use your provider account and can incur charges. With Stata’s example automobile data, try these lines in a do-file in a writable folder.
+
+```stata
+sysuse auto, clear
+askdo draft "Compare mean mileage for domestic and foreign cars.", ///
+    vars(mpg foreign) provider(claude)
+askdo draft "Also show how many cars contribute to each mean.", ///
+    revise vars(mpg foreign)
+askdo draft, saving("compare-mileage.do")
+doedit compare-mileage.do
+```
+
+The first request shows the proposed code. The second asks the same provider to revise it. Saving the current draft takes no further model call. To start with OpenAI, use `provider(openai)` on the first request. You can then edit the saved file and run it with `do compare-mileage.do`.
+
+**Let askdo check and correct a draft.** To run the current draft with checks and save the resulting code in a second file, use
+
+```stata
+askdo draft, run repair(2) saving("compare-mileage-checked.do")
+```
+
+With repairs enabled under standard or open privacy, askdo checks the code locally, can try eligible commands on a temporary copy of the data, and asks the same provider to review the code against your request. For supported problems it can request up to two corrections. Use `repair(0)` to skip the additional provider review and corrections. A draft that would overwrite a dataset or could end the session can be held for you to inspect. For a group mean, check both the mean and the number of contributing observations in the result.
+
+**Ask a follow-up or use your voice.** For a quick question in the same data, try `askdo "What is the average mileage?", vars(mpg)`, then `askdo "Draw a histogram of mileage.", followup`. Type `askdo, run` to execute proposed commands waiting for approval. In desktop Stata, `askdo listen, vars(mpg)` lets you dictate and edit a question before sending it. Windows can transcribe with an installed speech recognizer. Choosing OpenAI transcription sends the audio to OpenAI and requires an audio-enabled key.
 
 ## Dashboard gallery
 
-Each dashboard is a single HTML file a coauthor can open offline. Select a group, inspect a plotted value and its calculation, or download the summary as a CSV.
+Each dashboard is a single HTML file a coauthor can open offline. Select a group, inspect the calculation behind a plotted mean, or download a summary as a CSV.
 
 | Power interruptions in six regions | Fuel economy by car origin |
 |---|---|
 | [![Weighted monthly outage hours in a simulated survey of 420 firms.](examples/dashboards/previews/power-interruptions.png)](examples/dashboards/README.md) | [![Average fuel economy by car origin in the 1978 Stata automobile data.](examples/dashboards/previews/fuel-economy.png)](examples/dashboards/README.md) |
 
-- **Power interruptions.** Compare six regions or switch from hours to the percentage of firms losing at least 12 hours. [HTML file](examples/dashboards/power-interruptions.html) · [Stata do-file](examples/dashboards/power-interruptions.do)
-- **Fuel economy.** Inspect how 22 foreign cars produce a mean of 24.77 miles per gallon. [HTML file](examples/dashboards/fuel-economy.html) · [Stata do-file](examples/dashboards/fuel-economy.do) · [Calculation panel](examples/dashboards/previews/fuel-economy-calculation.png)
+- **Power interruptions.** Compare six regions or switch from monthly hours to the percentage of firms losing at least 12 hours. [HTML file](examples/dashboards/power-interruptions.html) · [Stata do-file](examples/dashboards/power-interruptions.do)
+- **Fuel economy.** See how 22 foreign cars give a mean of 24.77 miles per gallon. [HTML file](examples/dashboards/fuel-economy.html) · [Stata do-file](examples/dashboards/fuel-economy.do) · [Calculation panel](examples/dashboards/previews/fuel-economy-calculation.png)
 
-On a GitHub HTML file page, choose **Download raw file** and open the saved file in a browser. The [gallery guide](examples/dashboards/README.md) includes both screenshots and the commands to regenerate each example.
+On a GitHub HTML file page, choose **Download raw file** and open the saved file in a browser. To build a dashboard from Stata, use the following command. [Gallery guide](examples/dashboards/README.md)
 
-## Check a model change in Stata
+```stata
+sysuse auto, clear
+askdo dashboard mpg price, by(foreign) ci saving("cars.html")
+```
 
-Why does the mileage coefficient change when you add a car’s repair record to a price regression? Five cars have missing repair records. `askdo compare` refits the original model on the same 69 cars as the adjusted model, so you can see the contribution of the sample change and the added controls. [Example do-file](examples/compare-price-models.do)
+You can also describe a custom dashboard in a live question or draft. That route uses a provider, Python 3 configured in Stata and local Chrome or Edge to check the page and its controls. The built-in gallery command above works offline.
+
+## Research workflows
+
+**Explain a changing regression coefficient.** Five cars lack a repair record in Stata’s automobile data. This comparison fits the base regression on all eligible cars, refits it on the same 69 cars as the expanded model, then adds repair record. You can see how much of the change in the mileage coefficient comes from the sample and how much from the additional control. [Example do-file](examples/compare-price-models.do)
 
 ```stata
 sysuse auto, clear
 askdo compare price mpg, base(weight) add(i.rep78) id(make)
 ```
 
-This comparison runs locally and prints the Stata commands behind the three estimates.
+These tools also work locally. Type the help command in the last column for a complete worked example.
 
-## Draft a new do-file with your provider
+| What you want to do | How askdo helps | Help in Stata |
+|---|---|---|
+| Write a report from the analysis you ran | Combine text, estimates, graphs and tables in HTML, Word or PDF. An HTML indicator can show its source, sample, weights and confidence interval. Use `svy` on a report indicator after `svyset` for a stratified or clustered survey. | `help askdo##book` |
+| Export one result | After fitting a model, `askdo table using "model.xlsx"` exports its estimates. With the car data loaded, `askdo graph mpg, by(foreign) saving("mileage.pdf")` saves a mean plot. | `help askdo##tables`, `help askdo##graphs` |
+| Compare two survey waves | `askdo harmonize` matches indicator IDs in structured codebooks and puts their wording, codes, units and other definition fields side by side. A reviewer records whether pooling is appropriate. It accepts CSV, Stata, Excel and structured Word tables. | `help askdo##harmonize` |
+| Reproduce a Stata error for a forum post | With the car data loaded, `askdo example foreign, command("isid foreign") saving("id-example")` tries invented observations. If the diagnostic matches, you get a small do-file and a draft post to review. | `help askdo##example` |
+| Hand off a reproducible analysis | `askdo bundle` collects your do-file, named inputs and reference outputs. On Windows, `replay` runs it in fresh Stata and compares output files byte for byte. Restricted inputs can be listed by fingerprint for the recipient to supply separately. | `help askdo##bundle` |
 
-Run `askdo setup` in desktop Stata, choose OpenAI or Claude, and apply your provider key. The following example asks Claude to draft an analysis of Stata’s bundled automobile data and save an editable script. It uses your API account.
+**Make an indicator readers can check.** With the car data loaded, these lines create an HTML report. Click the mileage estimate to see the calculation, contributing observations and confidence interval. Add a graph or model table before saving when you want a longer report.
 
 ```stata
-sysuse auto, clear
-askdo draft "Compare mean mileage for domestic and foreign cars.", ///
-    vars(mpg foreign) provider(claude) saving("compare-mileage.do")
-doedit compare-mileage.do
+askdo report begin, title("Fuel economy in the 1978 automobile data")
+askdo report kpi mpg, label("Mean miles per gallon")
+askdo report save using "mileage-report.html"
+askdo report cancel
 ```
 
-Select `provider(openai)` to use OpenAI. Adding `run repair(2)` to a draft request permits askdo to run eligible code and request up to two automatic corrections for supported problems. Askdo can pause and show the saved file when a command needs your decision. For details on the checks, provider requests and privacy settings, type `help askdo`.
+**Code or extract survey text.** Suppose a string variable called `activity` holds businesses’ descriptions of what they do. The following sends the selected nonblank text to your provider and adds a category and a reason you can compare with the original answer.
+
+```stata
+askdo enrich activity, generate(sector) reason(why) ///
+    instruction("Classify the main business activity.") ///
+    choices("Manufacturing|Retail|Services|Review")
+```
+
+For a fixed pattern, extraction runs locally. Given a string variable `note` containing “Tickets T82 and T104,” this command puts 82 and 104 in two numeric variables. See `help askdo##enrich`.
+
+```stata
+askdo enrich note, pattern("T([0-9]+)") group(1) generate(ticket1 ticket2) numeric
+```
+
+## Choose what the provider sees
+
+A draft uses your question, Stata version and the permitted metadata for variables named in `vars()`. Its observation rows stay in Stata. For live questions, standard privacy can share rounded summaries for variables with at least five nonmissing observations. `askdo privacy strict` keeps numeric summaries and command results local and skips automatic provider repair. `askdo privacy open` permits eligible exact numeric results. Text sent for AI coding and audio sent for transcription are separate transfers.
+
+Type `askdo pii` to check which identifiers are protected. `askdo privacy, last` displays the latest outbound request locally, so a running Stata log can capture it. After a live command, executed draft or enrichment changes the data, `askdo undo` can restore the previous data in that frame. This is a single checkpoint. Files, graphs and other frames have their own state. [Full command guide](askdo.sthlp)
+
+## Author
+
+Attique Ur Rehman, Economist, Enterprise Analysis Unit, Development Economics, World Bank. [Author’s website](https://sites.google.com/view/attique-ur-rehman)
 
 Gson 2.13.2 is bundled under the terms in [askdo-gson-license.txt](askdo-gson-license.txt).
+

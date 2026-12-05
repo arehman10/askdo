@@ -2,6 +2,7 @@
 {vieweralsosee "suso" "help suso"}{...}
 {vieweralsosee "survEye" "help survEye"}{...}
 {viewerjumpto "Quick start" "askdo##quick"}{...}
+{viewerjumpto "Run the examples" "askdo##runexamples"}{...}
 {viewerjumpto "Choose a command" "askdo##syntax"}{...}
 {viewerjumpto "Ask a question" "askdo##live"}{...}
 {viewerjumpto "Speak a question" "askdo##listen"}{...}
@@ -30,7 +31,7 @@
 commands it suggests. You can also build a dashboard, graph, table, or report
 directly from the data in memory. Those commands work without an API key.{p_end}
 
-{pstd}{help askdo##quick:Quick start} | {help askdo##syntax:Choose a command} |
+{pstd}{help askdo##quick:Quick start} | {help askdo##runexamples:Run examples} | {help askdo##syntax:Choose a command} |
 {help askdo##privacy:What the AI can see} | {help askdo##results:Stored results}.
 Use the Viewer's {bf:Jump to} menu to reach any section on this page.{p_end}
 
@@ -61,6 +62,16 @@ line below. Open {cmd:cars.html} from Stata's current folder in your browser.
 Switch between mileage and price to compare domestic and foreign cars.{p_end}
 
 {p 8 8 2}{cmd:askdo dashboard mpg price, by(foreign) saving("cars.html")}{p_end}
+
+{marker runexamples}{...}
+{title:Run the examples}
+
+{pstd}Each feature below has a clickable example. Choose {bf:Run} to try it or {bf:Read the do-file} to see the Stata commands first. The file contains a named section for each example. All examples use invented or built-in data. Generated files are left in the example folder shown in Results.{p_end}
+
+{pstd}Start a fresh Stata session for these examples. The launcher returns you to your original data frame and working directory. A live conversation, saved draft, report, graph or undo checkpoint can change during an example. Local examples need no provider account. A link marked as using a provider can use API credit for every model request, including automatic review and repair. Voice examples require microphone interaction.{p_end}
+
+{phang}{stata _askdo_help_example research compare:Run a local regression comparison}. See which cars drop out when you add a control.{p_end}
+{phang}{help askdo##live:Ask and follow up} | {help askdo##draft:Create and revise a do-file} | {help askdo##dashboard:Make a dashboard} | {help askdo##book:Build a report}.{p_end}
 
 {marker syntax}{...}
 {title:Choose a command}
@@ -133,6 +144,12 @@ results produced by approved commands are available in Stata. Use
 For {opt privacy()} and {opt repair()}, see {help askdo##privacy:What the AI can see}
 and {help askdo##undo:Undo changes and fix errors}.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live conversation:Run: Ask about mileage and continue the conversation}. Uses provider credit. Shows followup, history and reset in a fresh session.{p_end}
+{phang}{stata _askdo_help_example live approval:Run: Read proposed code before approving it}. Uses provider credit. Interactive confirmation runs the proposed command on the example data.{p_end}
+{phang}{stata _askdo_help_example live run_command:Run: Run a mileage summary with one correction allowed}. Uses provider credit. Askdo may pause if a command needs your decision.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
+
 {marker listen}{...}
 {title:Speak a question}
 
@@ -160,6 +177,11 @@ Mac's Dictation shortcut, or type there directly.{p_end}
 in the operating system. For Mac Dictation, open System Settings, choose Keyboard,
 and check the Dictation shortcut. Askdo keeps its recording in memory. Your
 chosen transcription service handles the audio under its own settings.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live voice:Run: Dictate or edit a question about mileage}. Interactive desktop. Sending the question uses provider credit. OpenAI transcription also sends the recording to OpenAI.{p_end}
+{phang}{stata _askdo_help_example live voice_followup:Run: Dictate a follow-up about a dashboard}. Interactive desktop. Uses provider credit. A custom dashboard also requires configured Python 3 and Chrome or Edge.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
 
 {marker setup}{...}
 {title:Set up OpenAI or Claude}
@@ -199,6 +221,13 @@ for a new AI request. You can use {opt model(name)} to select a model with
 structured output support. Follow-ups, pending commands, and draft revisions
 keep the original provider. See {help askdo##access:Requirements and troubleshooting}
 for batch jobs and default model settings.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live setup_status:Run: Check where Stata finds your provider keys}. Offline. Shows key sources.{p_end}
+{phang}{stata _askdo_help_example live setup_dialog:Run: Open masked Claude setup}. Interactive desktop. Apply to change setup or cancel to leave it.{p_end}
+{phang}{stata _askdo_help_example live setup_test:Run: Test OpenAI account access}. Contacts the provider for its model list. Requires an OpenAI key.{p_end}
+{phang}{stata _askdo_help_example live setup_forget:Run: Review and optionally forget a stored Claude key}. Interactive desktop. A separate confirmation is required before askdo removes its stored key.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
 
 {marker draft}{...}
 {title:Write and save a do-file}
@@ -296,6 +325,11 @@ keep the earlier draft. A provider request that fails or asks for more
 information clears the draft held in memory. Saving an earlier version lets you
 come back to it.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live draft_revise:Run: Write and revise the same mileage do-file}. Uses provider credit. Reads and saves the retained draft in an example folder.{p_end}
+{phang}{stata _askdo_help_example live draft_check:Run: Check a do-file and save the result}. Uses provider credit. Asks the provider to review the draft and permits up to two automatic corrections.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
+
 {marker enrich}{...}
 {title:Turn text answers into new variables}
 
@@ -391,8 +425,20 @@ characteristics. Type {cmd:char list} {it:newvar}{cmd:[]} to see them. A
 model can answer the same text differently on another day, so keep this
 record with the data and cite it when you report the variable.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live pattern:Run: Extract the first two ticket numbers from a note}. Offline. Uses a Java regular expression and stores numeric results.{p_end}
+{phang}{stata _askdo_help_example live classify:Run: Code business descriptions and record reasons}. Uses provider credit. Sends selected nonblank example text.{p_end}
+{phang}{stata _askdo_help_example live translate:Run: Translate two invented greetings}. Uses provider credit. Explicitly allows the selected text to be sent under strict privacy.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
+
 {marker dashboard}{...}
 {title:Make a dashboard}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs dashboard_groups:Run: Compare mileage and price by origin}. Select cars, suppress small cells and inspect 90% intervals and source notes.{p_end}
+{phang}{stata _askdo_help_example outputs dashboard_coverage:Run: Explore missing repair records}. See overall coverage when no grouping variable is supplied.{p_end}
+{phang}{stata _askdo_help_example outputs dashboard_weights:Run: Compare two kinds of dashboard weights}. Build pages with illustrative analytic and probability weights.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
 
 {marker customdashboard}{...}
 {pstd}{bf:Ask for a custom dashboard.} With the example car data from
@@ -503,6 +549,12 @@ attach it before building the dashboard or report. For example:{p_end}
 {p 8 8 2}{cmd:char mpg[askdo_definition] "Miles traveled per US gallon"}{p_end}
 {p 8 8 2}{cmd:char mpg[askdo_source] "Stata's 1978 auto example"}{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs custom_live:Run: Build a custom dashboard with OpenAI}. Uses your OpenAI API credits, Stata Python and a local browser. Allows one display repair.{p_end}
+{phang}{stata _askdo_help_example outputs custom_draft:Run: Save a Claude dashboard and its do-file}. Uses your Claude API credits, Stata Python and a local browser. Allows two display repairs.{p_end}
+{phang}{stata _askdo_help_example outputs custom_preview:Run: Preview a custom dashboard do-file}. Uses your configured provider's API credits. Strict privacy and a zero repair allowance apply.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
+
 {marker graphs}{...}
 {title:Draw a graph}
 
@@ -544,6 +596,13 @@ a draft. You can ask for a histogram, a time series, or a specific style
 such as Asjad Naqvi's. Askdo can use Stata's own graphics and installed
 community commands.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs graph_means:Run: Plot average mileage with 90% intervals}. Save a titled dot plot as PNG.{p_end}
+{phang}{stata _askdo_help_example outputs graph_bar:Run: Save an editable horizontal bar chart}. Write a Stata graph file with the intervals and title suppressed.{p_end}
+{phang}{stata _askdo_help_example outputs graph_scatter:Run: Plot price against weight}. Export the unweighted scatterplot to PDF.{p_end}
+{phang}{stata _askdo_help_example outputs graph_weights:Run: Plot weighted means and a survey subpopulation}. Try analytic, frequency and probability weights and a design declared with svyset.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
+
 {marker brief}{...}
 {title:Write a short Word report}
 
@@ -574,6 +633,11 @@ intervals account for the survey design. With {opt by()}, even the overall
 mean excludes records whose group is missing. Each measure uses its own
 available observations. An interval can be missing even when a mean is
 available.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs brief_grouped:Run: Make a Word brief on mileage and price}. Select cars, group by origin, change the confidence level and format the estimates.{p_end}
+{phang}{stata _askdo_help_example outputs brief_weights:Run: Make weighted and survey Word briefs}. Compare the three weight syntaxes with a survey-design subpopulation.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
 
 {marker tables}{...}
 {title:Export a model table}
@@ -610,6 +674,11 @@ would print it as 0.000, so the table switches to three significant digits
 ({cmd:%9.3g}) and says so. {opt format(%fmt)} sets the format yourself, for
 example {cmd:format(%12.5f)}.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs table_current:Run: Export the current regression to Excel}. Choose coefficients, number format, heading and note.{p_end}
+{phang}{stata _askdo_help_example outputs table_models:Run: Export two stored models side by side}. Write Word, HTML and LaTeX versions.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
+
 {marker book}{...}
 {title:Build a report with several parts}
 
@@ -641,6 +710,10 @@ To make a Word or PDF copy, run {cmd:askdo report save} with a new filename
 ending in {cmd:.docx} or {cmd:.pdf} before you run {cmd:cancel}.{p_end}
 {p 8 8 2}{cmd:askdo report save using "car-mileage.html"}{p_end}
 {p 8 8 2}{cmd:askdo report cancel}{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs book_start:Run: Start a report and add its first section}. Replace a practice outline, add a subtitle and author, save the page and close the example book.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
 
 {marker blocks}{...}
 {title:Add headings, text, numbers and graphs}
@@ -682,6 +755,13 @@ description that screen readers can read in HTML and Word. In HTML readers
 can enlarge the figure. Recent {cmd:askdo graph} mean plots with up to
 120 rows can also rearrange their labels on a narrow screen.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs book_start:Run: Add a heading and a paragraph}. Combine a report title, section introduction and body text.{p_end}
+{phang}{stata _askdo_help_example outputs book_indicators:Run: Add calculated and manually entered figures}. Compare a subgroup mean, a numeric target and a text indicator.{p_end}
+{phang}{stata _askdo_help_example outputs book_weights:Run: Add weighted and survey indicators}. See three weight types and an example survey design.{p_end}
+{phang}{stata _askdo_help_example outputs book_graphs:Run: Add named and current graphs}. Add titles, a source note and accessible graph descriptions.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
+
 {marker booktables}{...}
 {title:Add a table to the report}
 
@@ -709,6 +789,11 @@ choose coefficients. Your current estimates stay available in Stata.{p_end}
 {p 8 8 2}{cmd:regress price mpg weight}{p_end}
 {p 8 8 2}{cmd:askdo report table, estimates(.) keep(mpg weight)}{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs book_rows:Run: Add selected rows and a correlation matrix}. Compare value labels, numeric codes and formatted matrix entries.{p_end}
+{phang}{stata _askdo_help_example outputs book_models:Run: Add current and stored regression results}. Select coefficients and compare two models in the same report.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
+
 {marker export}{...}
 {title:Save or close the report}
 
@@ -732,6 +817,10 @@ on disk. Keep the commands in a do-file to rebuild the report later.{p_end}
 do-file that builds a report can be run again. If you added something after
 the last save, {cmd:begin} stops and asks for {opt replace}, so unsaved work
 is not lost by accident.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example outputs book_export:Run: Export one report to HTML, Word and PDF}. Save again after adding a paragraph, then close the example report.{p_end}
+{phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
 
 {marker compare}{...}
 {title:Why did my coefficient change?}
@@ -767,6 +856,11 @@ previously active estimates remain available.{p_end}
 {cmd:r(controls_change)} add up to {cmd:r(total_change)}. {cmd:r(b_original)},
 {cmd:r(b_common)} and {cmd:r(b_expanded)} are the three coefficients.
 {cmd:r(N_original)}, {cmd:r(N_common)} and {cmd:r(N_dropped)} are row counts.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example research compare:Run: Explain a coefficient change and list excluded cars}. Local. Inspect the saved CSV and the three slopes.{p_end}
+{phang}{stata _askdo_help_example research compare_weights:Run: Compare analytic, importance and survey weights}. Local. Includes robust and clustered standard errors.{p_end}
+{phang}{view askdo_examples_research.do, adopath asis:Read the do-file}.{p_end}
 
 {marker harmonize}{...}
 {title:Compare indicator definitions across waves}
@@ -811,6 +905,11 @@ mark so that Excel opens it correctly.{p_end}
 {pstd}{cmd:return list} shows the counts in {cmd:r(N)}, {cmd:r(N_same)},
 {cmd:r(N_changed)}, {cmd:r(N_incomplete)}, {cmd:r(N_only1)} and
 {cmd:r(N_only2)}. {cmd:r(file)} gives the review sheet's path.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example research codebooks:Run: Compare a CSV codebook with a Stata dataset}. Local. Read the generated decision sheet.{p_end}
+{phang}{stata _askdo_help_example research office_codebooks:Run: Compare an Excel sheet with a Word questionnaire table}. Local. Run with no Word document open in Stata's putdocx.{p_end}
+{phang}{view askdo_examples_research.do, adopath asis:Read the do-file}.{p_end}
 
 {marker bundle}{...}
 {title:Share and replay an analysis}
@@ -859,6 +958,10 @@ do-file if it uses random draws.{p_end}
 {pstd}{cmd:r(bundle)} gives the bundle folder. After a successful replay,
 {cmd:r(report)} points to the replay report. {cmd:r(status)} is
 {cmd:created} or {cmd:matched}.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example research bundle:Run: Bundle and replay a small analysis}. Windows. Makes a handoff folder, supplies an external input and checks the CSV in a second Stata process.{p_end}
+{phang}{view askdo_examples_research.do, adopath asis:Read the do-file}.{p_end}
 
 {marker privacy}{...}
 {title:What the AI can see}
@@ -931,6 +1034,12 @@ inside selected answers can reach the provider. Read the text before sharing it.
 OpenAI requests use
 {cmd:store=false}.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live private_request:Run: Inspect a drafting request under strict privacy}. Uses provider credit. Prints the latest outbound request for the public example data.{p_end}
+{phang}{stata _askdo_help_example live identifiers:Run: Mark an identifier and review an exception}. Offline. Run in a fresh session with no existing manual marks or exceptions.{p_end}
+{phang}{stata _askdo_help_example live privacy_levels:Run: Inspect the three session privacy levels}. Offline. Restores the original level. Changing levels clears earlier conversation and draft state.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
+
 {marker undo}{...}
 {title:Undo changes and fix errors}
 
@@ -966,6 +1075,11 @@ do-file continues from that line. Earlier commands run once. With
 {cmd:saving()}, the saved code includes the accepted correction even if a
 later command stops. Stata reports the error when it cannot continue.{p_end}
 
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live undo:Run: Restore the data after local text extraction}. Offline. Uses one undo checkpoint in the example frame.{p_end}
+{phang}{stata _askdo_help_example live undo_force:Run: See what force does to a later edit}. Offline. Only the demonstration frame is edited.{p_end}
+{phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
+
 {marker example}{...}
 {title:Prepare a Statalist example}
 
@@ -993,6 +1107,10 @@ as entered (including numeric literals), the matching diagnostic, and
 available package details. Check them for sensitive information.{p_end}
 {pstd}A successful example returns {cmd:r(directory)}, {cmd:r(status)}
 and the numeric return code of the reproduced error in {cmd:r(error)}.{p_end}
+
+{pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example research forum:Run: Make a forum example for duplicate firm IDs}. Local. Read the post generated from invented observations.{p_end}
+{phang}{view askdo_examples_research.do, adopath asis:Read the do-file}.{p_end}
 
 {marker access}{...}
 {title:Requirements and troubleshooting}
@@ -1027,6 +1145,8 @@ the default model of that name.{p_end}
 keep both copies. Add {opt replace} if you intend to overwrite the old file.
 Relative paths start in Stata's current folder. Type {cmd:pwd} to see it.
 Put file paths that contain spaces in quotation marks.{p_end}
+
+{phang}{stata _askdo_help_example live setup_status:Show the configured provider and key source}.{p_end}
 
 {marker results}{...}
 {title:Stored results}
@@ -1099,6 +1219,8 @@ available. {cmd:r(openai)} and {cmd:r(claude)} give each key source as
 After {cmd:askdo pii}, {cmd:r(marked)} lists manual marks and {cmd:r(detected)}
 lists automatically detected identifiers. A successful undo returns
 {cmd:r(status)} as {cmd:undone}.{p_end}
+
+{phang}{stata _askdo_help_example research compare:Run an example and inspect its returned results}.{p_end}
 
 {marker author}{...}
 {title:Author}

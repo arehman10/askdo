@@ -2,7 +2,7 @@ v 3
 d askdo - Live Stata analysis with OpenAI or Claude and local research reports
 d Requires Stata 19 or later with Java enabled.
 d Start with a live question, askdo enrich, or askdo draft. Desktop Stata opens provider setup when a key is needed.
-d Distribution-Date: 20261204
+d Distribution-Date: 20261205
 f _askdo_compare.ado
 f _askdo_harmonize.ado
 f _askdo_example.ado
@@ -24,3 +24,7 @@ f askdo_draft.sthlp
 f askdo.jar
 f askdo-gson-2.13.2.jar
 F askdo-gson-license.txt
+f _askdo_help_example.ado
+F askdo_examples_live.do
+F askdo_examples_outputs.do
+F askdo_examples_research.do
