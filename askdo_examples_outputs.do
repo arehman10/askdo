@@ -27,8 +27,8 @@ if "`example'" == "dashboard_weights" {
 
 if "`example'" == "custom_live" {
     * Create a first, local version in the example folder. The new page will replace it.
-    askdo dashboard mpg, by(foreign) saving("mileage.html")
-    askdo "Build a dashboard of mileage by car origin. Save as mileage.html.", ///
+    askdo dashboard mpg, by(foreign) saving("dashboard.html")
+    askdo "Build a dashboard of mileage by car origin.", ///
         vars(mpg foreign) provider(openai) run repair(1) replace
     display as text "Checked dashboard: " as result `"`r(dashboard)'"'
     exit
