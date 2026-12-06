@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.14** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
+Version **0.7.15** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -23,7 +23,7 @@ which askdo
 
 Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.14`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.15`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
@@ -128,6 +128,54 @@ tabulate grp_id
 ```
 
 North/Retail/Small occurs 14 times and receives ID 1. Open `answer.do` to see where the observations are counted and the ties broken. The saved file specifies StataNow 19.5 and runs without a provider account.
+
+## Work with text variables
+
+Use `askdo clean` to tidy a copy of a string variable locally. Use `translate` for another language or `classify` for a coding scheme. The latter two send selected text to the AI provider. Each command writes a new variable so you can compare the result with the original.
+
+```stata
+clear
+input str55 activity str45 greeting
+"  Growing   wheat  "         "Buenos días"
+"Making wooden chairs"        "Muchas gracias"
+end
+askdo clean activity, generate(tidy) case(lower)
+askdo translate greeting, generate(english) from(Spanish) to(English)
+askdo classify tidy, scheme(isic4) generate(isic) reason(why) review(check)
+list activity tidy isic why check english, noobs
+```
+
+For a spelling correction, use `enrich` with a specific instruction. This sends the selected text to the provider. Compare the new variable with the original before accepting edits.
+
+```stata
+askdo enrich activity, generate(corrected) ///
+    instruction("Correct obvious spelling errors. Preserve meaning, numbers and negation.")
+list activity corrected, noobs
+```
+
+ISIC Rev. 4 gives four-digit class codes as text, including any initial zero. An activity description that lacks the necessary detail can return `Review`. For innovation responses, `scheme(oslo)` and `scheme(oslo2005)` use the 2005 product, process, marketing and organizational categories. `scheme(oslo2018)` uses product and business process. One answer can receive more than one type. The optional review flag is 1 for records needing attention and 0 for accepted results. Read flagged descriptions alongside the original text and reason. [UN ISIC Rev. 4](https://unstats.un.org/unsd/classifications/Family/Detail/27) · [OECD/Eurostat Oslo Manual, 2005](https://www.oecd.org/en/publications/oslo-manual_9789264013100-en.html) · [OECD/Eurostat Oslo Manual, 2018](https://www.oecd.org/en/publications/2018/10/oslo-manual-2018_g1g9373b/full-report/component-9.html)
+
+**Look up a public business record.** With one firm per row, use the company name and, when available, its business address to distinguish firms with similar names. For example, with string variables named `firm` and `address`, run
+
+```stata
+askdo lookup firm, address(address) fields(website phone google) generate(web) allowtext
+list firm web_match web_website web_website_status web_website_source, noobs
+```
+
+The selected provider uses web search. `allowtext` authorizes sending the selected names and addresses. Provider and web-search charges can apply. Each distinct name/address pair is looked up for all requested fields. Choose from `website`, `phone`, `email`, `owner`, `reviews` and `google`. Askdo saves a match status with its source and evidence, the UTC lookup date and a value, status, source and evidence for each requested field. A status of `found` means the cited source reports that field. Directories can disagree about contact details or show different review counts. A cited owner is a lead marked `needs_review`. Confirm ownership against a current company disclosure or official registry before using it. The Google field holds a cited place link when available or a marked Google Maps search link. The reviews field looks for an aggregate published by a named non-Google source. If the provider stops partway, the attempted search is marked `search_unavailable`. Later businesses are marked `not_run`. To retry those rows without repeating completed searches, use a new output prefix.
+
+```stata
+askdo lookup firm if inlist(web_match,"not_run","search_unavailable"), ///
+    address(address) fields(website phone google) generate(retry) allowtext
+```
+
+To view Google's own ratings and reviews, create a review viewer.
+
+```stata
+askdo reviews firm, address(address) saving("reviews.html")
+```
+
+Stata creates the HTML locally using the chosen names and addresses. The viewer gives each entry a key-free Google Maps search link. For Google's live display inside the page, host it on an approved HTTPS site or authorized localhost, enter a browser-restricted Google Maps key and start a search for one business. Confirm the matching name and address before opening the place details. Google can display its rating, review count and available reviews. This option requires a Google Cloud billing project with Places UI Kit and Maps JavaScript API enabled. The generated page holds the supplied names and addresses. Ratings and reviews stay in Google's widget and are never written to the Stata dataset or saved by askdo. [Google Maps setup](https://developers.google.com/maps/documentation/javascript/places-ui-kit/get-started) · [Google place details](https://developers.google.com/maps/documentation/javascript/places-ui-kit/place-details)
 
 ## Ask for three findings from real data
 

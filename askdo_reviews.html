@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business reviews | askdo</title>
+<style>
+:root{font-family:"Source Sans 3","Segoe UI",Arial,sans-serif;color:#102c42;background:#f1f5f8;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}header{background:#072e4b;color:white;border-bottom:4px solid #efa834}
+header div,main{max-width:990px;margin:auto;padding:27px clamp(16px,4vw,45px)}
+h1,h2{font-family:Georgia,serif;color:inherit;line-height:1.1;margin:0}h1{font-size:clamp(29px,5vw,46px)}
+h2{font-size:clamp(22px,3vw,29px)}section{background:white;border:1px solid #ccd9e3;border-radius:8px;padding:clamp(16px,3vw,25px);margin-bottom:18px}
+label{display:block;font-weight:700;margin-bottom:7px}input,select,button,.link{font:inherit;min-height:43px;border-radius:4px}
+input,select{border:1px solid #879fb3;padding:8px 10px;max-width:100%;width:100%;background:white;color:#102c42}
+button,.link{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;font-weight:650;text-decoration:none;cursor:pointer}
+button{border:1px solid #00628e;background:#006b95;color:white}button:disabled{opacity:.6;cursor:wait}
+.link{border:1px solid #698ca3;color:#005984;background:white}a{color:#005984}
+:focus-visible{outline:3px solid #e59f23;outline-offset:3px}.address{margin:8px 0 16px;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.key{max-width:480px;margin-top:13px}
+details{margin-top:17px;border-top:1px solid #dce4e9;padding-top:13px}summary{color:#005984;cursor:pointer;font-weight:650}
+.note,#status{font-size:.95rem;line-height:1.45;color:#3c5364;margin:10px 0}#status:empty{display:none}
+.widget{margin-top:14px}gmp-place-search,gmp-place-details{display:block;max-width:100%;width:100%}
+[hidden]{display:none!important}@media(max-width:520px){header div,main{padding:18px 12px}.actions{align-items:stretch}.actions>*{width:100%}}
+</style></head>
+<body><header><div><h1>Business reviews</h1></div></header><main>
+<section aria-label="Choose a business"><label for="firm">Business from your data</label><select id="firm"></select><p id="address" class="address"></p>
+<div class="actions"><a class="link" id="maps" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div>
+<details id="settings"><summary>Show ratings and reviews on this page</summary>
+<p class="note">Search sends the selected business name and address to Google. Your Google Maps Platform project may incur charges. The Maps link works without a key.</p>
+<div class="key" id="key-row"><label for="browser-key">Google Maps browser key</label><input type="password" id="browser-key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Enter your browser key"></div>
+<p class="note">Use a website-restricted key for an approved website or localhost, with Maps JavaScript API and Places UI Kit enabled. A downloaded file may lack the website address Google needs to verify your key.</p>
+<div class="actions"><button id="search" type="button">Search for matches</button></div>
+</details><p id="status" role="status" aria-live="polite"></p></section>
+<section id="matches" hidden><h2>Choose a Google listing</h2><p class="note">Compare the business name and address before opening its reviews.</p><div id="results" class="widget"></div></section>
+<section id="details-panel" hidden><h2>Ratings and reviews</h2><div id="detail" class="widget"></div></section>
+</main>
+<script type="application/json" id="firms">__ASKDO_REVIEW_FIRMS__</script>
+<script>
+(() => {
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const firms=JSON.parse(el('firms').textContent);
+  const firm=el('firm'), keyInput=el('browser-key'), searchButton=el('search');
+  let serial=0, library=null, unusable=false;
+  const status=text=>{el('status').textContent=text};
+  function clearResults() {
+    ++serial;
+    el('results').replaceChildren();
+    el('detail').replaceChildren();
+    el('matches').hidden=true;
+    el('details-panel').hidden=true;
+    searchButton.disabled=false;
+  }
+  function selectFirm() {
+    clearResults();
+    status('');
+    const item=firms[firm.selectedIndex];
+    el('address').textContent=item.address || 'No address supplied';
+    const maps=new URL('https://www.google.com/maps/search/');
+    maps.searchParams.set('api','1');
+    maps.searchParams.set('query',[item.name,item.address].filter(Boolean).join(', '));
+    el('maps').href=maps.href;
+  }
+  for (const [i,item] of firms.entries()) {
+    const text=item.name+(item.address ? ' — '+item.address : '');
+    firm.add(new Option(text,String(i)));
+  }
+  firm.addEventListener('change',selectFirm); selectFirm();
+  function authFailed() {
+    unusable=true; clearResults();
+    status('Google could not authorize this page. Check billing, enabled APIs and the allowed website. Reopen this page to try another key, or open Google Maps.');
+  }
+  function loadPlaces(key) {
+    if (library) return library;
+    library=new Promise((resolve,reject)=>{
+      const tag=document.createElement('script');
+      const url=new URL('https://maps.googleapis.com/maps/api/js');
+      url.searchParams.set('key',key);
+      url.searchParams.set('v','weekly');
+      url.searchParams.set('loading','async');
+      url.searchParams.set('callback','askdoGoogleReady');
+      window.gm_authFailure=()=>{authFailed();reject(new Error('auth'))};
+      window.askdoGoogleReady=async()=>{
+        try {await window.google.maps.importLibrary('places'); resolve();}
+        catch {reject(new Error('load'));}
+        finally {tag.remove();delete window.askdoGoogleReady;}
+      };
+      tag.onerror=()=>{tag.remove();delete window.askdoGoogleReady;reject(new Error('load'));};
+      tag.async=true;tag.src=url.href;document.head.append(tag);
+    });
+    return library;
+  }
+  function showDetail(place,requestSerial) {
+    if (!place || requestSerial!==serial) return;
+    const widget=document.createElement('gmp-place-details');
+    const request=document.createElement('gmp-place-details-place-request');
+    request.place=place;
+    widget.append(request);
+    for (const field of ['name','address','rating','reviews','attribution'])
+      widget.append(document.createElement('gmp-place-'+field));
+    el('detail').replaceChildren(widget); el('details-panel').hidden=false;
+    status('Loading this listing from Google…');
+    widget.addEventListener('gmp-load',()=>{if (widget.isConnected) status('Google displays the rating and available reviews for this listing.');});
+    widget.addEventListener('gmp-error',()=>{if (widget.isConnected) status('Google could not load this listing. Try another match or open Google Maps.');});
+  }
+  async function search() {
+    if (unusable) {authFailed();return;}
+    const key=keyInput.value.trim();
+    if (!library && !key) {status('Enter a Google Maps browser key or use Open in Google Maps.');keyInput.focus();return;}
+    clearResults();const requestSerial=serial;
+    const item=firms[firm.selectedIndex]; searchButton.disabled=true;
+    status('Connecting to Google…');keyInput.value='';
+    try {
+      await loadPlaces(key);
+      el('key-row').hidden=true;
+      if (unusable || requestSerial!==serial) return;
+      const widget=document.createElement('gmp-place-search');
+      widget.setAttribute('selectable','');
+      const row=document.createElement('template');
+      row.slot='details-item';
+      row.content.append(document.createElement('gmp-place-name'),document.createElement('gmp-place-address'));
+      const request=document.createElement('gmp-place-text-search-request');
+      request.setAttribute('max-result-count','5'); request.textQuery=[item.name,item.address].filter(Boolean).join(', ');
+      widget.append(row,request,document.createElement('gmp-place-attribution'));
+      widget.addEventListener('gmp-select',event=>showDetail(event.place,requestSerial));
+      widget.addEventListener('gmp-load',()=>{
+        if (requestSerial===serial) status(widget.places?.length ? 'Select the matching listing to see its reviews.' : 'No matching Google listing was returned. You can also open Google Maps.');
+      });
+      widget.addEventListener('gmp-error',()=>{if (requestSerial===serial) status('Google could not complete the search. Check your connection, key restrictions and enabled APIs.');});
+      status('Searching for the selected business…');
+      el('matches').hidden=false;el('results').replaceChildren(widget);
+    } catch {
+      if (!unusable) {
+        library=null;el('key-row').hidden=false;
+        status('Google Places could not load. Check the connection and enabled APIs, then enter your key again.');
+      }
+    } finally {if (requestSerial===serial) searchButton.disabled=false;}
+  }
+  searchButton.addEventListener('click',search);
+  keyInput.addEventListener('keydown',event=>{if (event.key==='Enter') searchButton.click()});
+})();
+</script></body></html>

@@ -10,7 +10,8 @@
 {viewerjumpto "Write a do-file" "askdo##draft"}{...}
 {viewerjumpto "Draft from a file" "askdo##filedraft"}{...}
 {viewerjumpto "Variable and value labels from a questionnaire" "askdo##susolabels"}{...}
-{viewerjumpto "Code or translate text" "askdo##enrich"}{...}
+{viewerjumpto "Work with text variables" "askdo##texttools"}{...}
+{viewerjumpto "Write your own text instruction" "askdo##enrich"}{...}
 {viewerjumpto "Make a dashboard" "askdo##dashboard"}{...}
 {viewerjumpto "Map GPS points in HTML" "askdo##gpsmap"}{...}
 {viewerjumpto "Draw a graph" "askdo##graphs"}{...}
@@ -89,7 +90,7 @@ the Command window, enter the whole command on one line and omit {cmd:///}.{p_en
 {phang}{help askdo##listen:Speak a question} and check the transcript before sending it.{p_end}
 {phang}{help askdo##example:Prepare a Statalist example} with invented observations.{p_end}
 {phang}{help askdo##draft:Write a do-file} to save, revise, and share the code.{p_end}
-{phang}{help askdo##enrich:Code or translate text} to put the results in a new variable.{p_end}
+{phang}{help askdo##texttools:Clean, translate or classify text and look up a business}, or {help askdo##enrich:write your own text instruction}.{p_end}
 {phang}{help askdo##dashboard:Make a dashboard} from a written request,
 or use the built-in dashboard to explore group means and download a CSV.{p_end}
 {phang}{help askdo##graphs:Draw a graph} to compare means or plot two variables.{p_end}
@@ -539,6 +540,105 @@ labels before running it on your data.{p_end}
 {phang}{stata _askdo_help_example live suso_labels:Run the household internet example in Stata}.
 Uses OpenAI API credit. The example creates a one-question PDF and three
 invented observations, then prints the draft for review.{p_end}
+
+{marker texttools}{...}
+{title:Work with text variables}
+
+{pstd}{bf:Clean a string locally.} Use {cmd:askdo clean} {it:stringvar} {ifin}{cmd:,}
+{opt generate(newvar)} [{opt case(style)}]. It normalizes Unicode text in a new {cmd:strL} variable, trims the
+ends and replaces runs of whitespace with one space. The default {cmd:case(preserve)} keeps letter case. Choose
+{cmd:case(lower)}, {cmd:case(upper)} or {cmd:case(proper)} to change it.
+This operation needs no provider key.{p_end}
+{phang}{stata _askdo_help_example live clean_text:Run: Clean spacing and compare four case settings}. Offline. Uses invented business descriptions.{p_end}
+
+{pstd}For spelling corrections, {cmd:askdo enrich} sends the selected text
+to the provider. Compare the two variables before accepting an edit.{p_end}
+{p 8 12 2}{cmd:askdo enrich activity, generate(corrected) ///}{p_end}
+{p 12 12 2}{cmd:instruction("Correct obvious spelling errors. Preserve meaning, numbers and negation.")}{p_end}
+{p 8 12 2}{cmd:list activity corrected, noobs}{p_end}
+
+{pstd}{bf:Translate responses.} Use {cmd:askdo translate} {it:stringvar} {ifin}{cmd:,}
+{opt generate(newvar)} {opt to(language)} [{opt from(language)} {opt reason(newvar)}
+{opt batch(#)} {opt provider(name)} {opt model(name)} {opt keyfile(filename)}
+{opt privacy(level)} {opt allowtext}]. The target language is required. Give the
+source language when known. Translation sends selected nonblank text to your
+provider and retains the original variable. {help askdo##enrich:Text-sharing and batch options} apply.{p_end}
+{phang}{stata _askdo_help_example live translate_text:Run: Translate two Spanish greetings into English}. Sends invented text and uses provider credit.{p_end}
+
+{pstd}{bf:Classify a description.} Use {cmd:askdo classify} {it:stringvar} {ifin}{cmd:,}
+{opt generate(newvar)} {opt scheme(name)} [{opt reason(newvar)} {opt review(newvar)}
+{opt batch(#)} {opt provider(name)} {opt model(name)} {opt keyfile(filename)}
+{opt privacy(level)} {opt allowtext}]. The optional {opt reason()} keeps the
+explanation. {opt review()} creates a byte variable equal to 0 for an accepted
+result, 1 for {cmd:Review} or withheld text, and missing for blank or unselected
+observations. Read the original and the reason together when reviewing a code.{p_end}
+
+{phang}{cmd:scheme(isic4)} assigns a four-digit ISIC Rev. 4 class for the main
+economic activity. Storing the code as text preserves leading zeros. An
+underspecified activity can return {cmd:Review}.
+{browse "https://unstats.un.org/unsd/classifications/Family/Detail/27":UN classification}.{p_end}
+{phang}{stata _askdo_help_example live classify_isic:Run: Code three activity descriptions}. Uses invented text and provider credit.{p_end}
+
+{phang}{cmd:scheme(oslo)} and {cmd:scheme(oslo2005)} apply the 2005 Oslo Manual
+types Product, Process, Marketing and Organizational. {cmd:scheme(oslo2018)}
+uses Product and Business process. One description can contain more than one
+type. {cmd:None} means the response explicitly reports no innovation;
+{cmd:Review} means the available text is inconclusive.
+{browse "https://www.oecd.org/en/publications/oslo-manual_9789264013100-en.html":2005 manual} |
+{browse "https://www.oecd.org/en/publications/2018/10/oslo-manual-2018_g1g9373b/full-report/component-9.html":2018 definitions}.{p_end}
+{phang}{stata _askdo_help_example live classify_oslo:Run: Code an innovation response using the four-type scheme} |
+{stata _askdo_help_example live classify_oslo2018:Run: Use the 2018 scheme}. Each link sends invented text and uses provider credit.{p_end}
+
+{phang}{bf:Look up public business details.} Use {cmd:askdo lookup} {it:firm_name} {ifin}{cmd:,}
+{opt fields(list)} {opt generate(stub)} {opt allowtext} [{opt address(stringvar)}
+{opt provider(name)} {opt model(name)} {opt keyfile(filename)} {opt privacy(level)}].
+Use string variables for the firm name and optional business address; both may
+help distinguish firms with the same name. Choose one or more fields from
+{cmd:website phone email owner reviews google}. {cmd:field()} also works.
+{opt allowtext} explicitly authorizes sending the selected name and address to
+the provider for web search. Model and search charges can apply. Askdo looks
+up each distinct name/address pair for all fields you request.{p_end}
+
+{pstd}{opt generate(stub)} names the outputs. For example, with
+{cmd:generate(web) fields(website phone)}, {cmd:web_match} records whether
+the firm could be matched. {cmd:web_match_source} and {cmd:web_match_evidence}
+record the source and evidence for the match itself. {cmd:web_date} records the
+UTC date for a lookup sent to the provider. For the website, askdo creates {cmd:web_website}, {cmd:web_website_status},
+{cmd:web_website_source} and {cmd:web_website_evidence}. It creates the same
+four columns for phone. A field marked {cmd:found} is reported by the cited source.
+Statuses such as {cmd:not_found}, {cmd:ambiguous} and {cmd:unverified} identify
+unresolved results. Directories can disagree on contact details and review counts. A cited owner is a lead marked {cmd:needs_review}. Confirm ownership against a current company disclosure or official registry before using it. For {cmd:reviews},
+askdo looks for an aggregate from a named non-Google source. {cmd:google} gives
+a cited Google Maps place link when available or a marked search link. A search
+link opens a query, and supplies no Google stars, review counts or review text.{p_end}
+
+{pstd}If the provider stops partway, {cmd:r(status)} is {cmd:partial}. The
+attempted business has {cmd:search_unavailable} and later businesses have
+{cmd:not_run} in the match column. The attempted search may have incurred a
+charge. Use a new output prefix to retry those rows only.{p_end}
+{p 8 12 2}{cmd:askdo lookup firm if inlist(web_match,"not_run","search_unavailable"),} {cmd:///}{break}
+{cmd:address(address) fields(website phone) generate(retry) allowtext}{p_end}
+
+{phang}{stata _askdo_help_example live lookup_text:Run: Look up an invented business name}. Sends the name and address to the provider's web search. Model and search charges can apply. The example may return no match.{p_end}
+
+{phang}{bf:View Google's current ratings and reviews.}
+{cmd:askdo reviews} {it:firm_name} {ifin}{cmd:,} {opt saving(filename)}
+[{opt address(stringvar)} {opt replace}] builds an HTML viewer locally. Use
+string fields for the firm name and optional business address. Each distinct
+name/address pair appears once. The file contains those names and addresses.
+Creating it needs no provider, key or network access.{p_end}
+{p 8 12 2}{cmd:askdo reviews firm, address(address) saving("reviews.html")}{p_end}
+{pstd}Open the HTML and choose a firm to use its key-free Google Maps search
+link. For a live ratings and reviews widget inside the page, serve it from an
+approved HTTPS site or authorized localhost and enter a browser-restricted
+Google Maps key. Use a billing-enabled Google Cloud project with Places UI Kit
+and Maps JavaScript API enabled. Start a search for the selected business,
+compare the names and addresses, then confirm a match. Google displays its
+available rating, review count and reviews. These stay in the widget and
+askdo never saves them in the dataset or the HTML.
+{browse "https://developers.google.com/maps/documentation/javascript/places-ui-kit/get-started":Google setup} |
+{browse "https://developers.google.com/maps/documentation/javascript/places-ui-kit/place-details":Google place details}.{p_end}
+{phang}{stata _askdo_help_example live google_reviews:Run: Build a business review viewer}. Creates a local page for invented businesses. Viewing the live Google widget is a separate choice in the browser.{p_end}
 
 {marker enrich}{...}
 {title:Turn text answers into new variables}
@@ -1532,9 +1632,26 @@ shows it, and {opt saving()} still receives the file.{p_end}
 {cmd:r(dashboard)} contains the path to the checked HTML page.
 {cmd:r(repairs)} counts requests to correct the dashboard display.{p_end}
 
-{phang}{bf:Text coding.} {cmd:r(N)} counts the observations that received a
+{phang}{bf:Text cleaning.} {cmd:r(N)} is the number of selected observations,
+{cmd:r(changed)} is the number whose text changed, and {cmd:r(generated)} gives
+the new variable name. {cmd:r(requests)} is zero.{p_end}
+
+{phang}{bf:Google review viewer.} {cmd:r(filename)} identifies the HTML file.
+{cmd:r(N)} and {cmd:r(distinct)} describe the selected entries and distinct
+name/address pairs. {cmd:r(requests)} is zero when Stata builds the page.{p_end}
+
+{phang}{bf:Business lookup.} {cmd:r(requests)} counts provider requests.
+{cmd:r(N)} counts selected observations, {cmd:r(distinct)} counts distinct
+eligible businesses, and {cmd:r(status)}, {cmd:r(provider)} and {cmd:r(model)}
+describe the lookup and the provider used. See
+{help askdo##texttools:Work with text variables} for the match and field
+evidence stored in the dataset.{p_end}
+
+{phang}{bf:Text coding, classification and translation.} {cmd:r(N)} counts the observations that received a
 result. {cmd:r(distinct)} counts the different texts that were coded and
-{cmd:r(requests)} counts API requests. {cmd:r(withheld)} counts different
+{cmd:r(requests)} counts successful batches in this call and {cmd:r(attempts)}
+counts submitted batches, including output-limit retries. These counts describe
+batches at the command level. {cmd:r(withheld)} counts different
 texts that were not sent and {cmd:r(N_withheld)} their observations.
 {cmd:r(generated)} names the new variable. When a provider was
 used, {cmd:r(provider)} and {cmd:r(model)} identify it. Cancelling setup

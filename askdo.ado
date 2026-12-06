@@ -1,4 +1,4 @@
-*! askdo 0.7.14 06dec2026
+*! askdo 0.7.15 06dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -17,7 +17,7 @@ program define askdo, rclass
         return add
         exit
     }
-    foreach command in dashboard graph map table undo privacy pii compare harmonize example bundle listen {
+    foreach command in dashboard graph map table undo privacy pii compare harmonize example bundle listen clean lookup reviews {
         if `"`macval(subcommand)'"' == "`command'" {
             capture noisily _askdo_`command' `macval(rest)'
             local rc = _rc
@@ -30,8 +30,8 @@ program define askdo, rclass
             exit
         }
     }
-    if `"`macval(subcommand)'"' == "enrich" {
-        _askdo_enrich `macval(rest)'
+    if inlist(`"`macval(subcommand)'"', "enrich", "translate", "classify") {
+        _askdo_text_cells `subcommand' `macval(rest)'
         return add
         exit
     }
@@ -227,11 +227,80 @@ program define _askdo_setup, rclass
     return local openai_store "`setup_openai_store'"
 end
 
-program define _askdo_enrich, rclass
+program define _askdo_clean, rclass
     version 19.0
-    syntax varname(string) [if] [in], GENerate(namelist) ///
-        [INStruction(string) PATtern(string) GROUP(integer 0) NUMeric CHOices(string) REASon(name) ///
-         MODEL(string) PROVider(name) KEYFile(string) BATCH(integer 12) PRIVacy(name) ALLOWText]
+    syntax varname(string) [if] [in], GENerate(name) [CASE(name)]
+    confirm new variable `generate'
+    if "`case'" == "" local case preserve
+    if !inlist("`case'","preserve","lower","upper","proper") {
+        display as error "case() accepts preserve, lower, upper or proper"
+        exit 198
+    }
+    javacall askdo.StataBridge checkpoint, jars(askdo.jar askdo-gson-2.13.2.jar)
+    capture noisily {
+        marksample touse, novarlist
+        tempvar cleaned
+        javacall askdo.TextInput validate, jars(askdo.jar askdo-gson-2.13.2.jar)
+        quietly generate strL `cleaned' = ustrtrim(ustrregexra(ustrnormalize(`varlist',"nfc"), "\s+", " ")) if `touse'
+        if "`case'" == "proper" quietly replace `cleaned' = ustrtitle(`cleaned') if `touse'
+        if inlist("`case'","lower","upper") quietly replace `cleaned' = ustr`case'(`cleaned') if `touse'
+        quietly count if `touse' & `varlist' != `cleaned'
+        local changed = r(N)
+        quietly count if `touse'
+        local selected = r(N)
+        label variable `cleaned' "Cleaned from `varlist'"
+        char `cleaned'[askdo_clean_case] "`case'"
+        drop `touse'
+        rename `cleaned' `generate'
+        javacall askdo.StataBridge commitCheckpoint, jars(askdo.jar askdo-gson-2.13.2.jar)
+    }
+    local rc = _rc
+    if `rc' {
+        javacall askdo.StataBridge discardCheckpoint, jars(askdo.jar askdo-gson-2.13.2.jar)
+        exit `rc'
+    }
+    display as text "Wrote `generate'. Changed `changed' of `selected' selected strings."
+    return local generated "`generate'"
+    return scalar N = `selected'
+    return scalar changed = `changed'
+    return scalar requests = 0
+end
+
+program define _askdo_text_cells, rclass
+    version 19.0
+    gettoken operation 0 : 0
+    if "`operation'" == "enrich" {
+        syntax varname(string) [if] [in], GENerate(namelist) ///
+            [INStruction(string) PATtern(string) GROUP(integer 0) NUMeric CHOices(string) REASon(name) ///
+             MODEL(string) PROVider(name) KEYFile(string) BATCH(integer 12) PRIVacy(name) ALLOWText]
+    }
+    else if "`operation'" == "translate" {
+        syntax varname(string) [if] [in], GENerate(name) TO(string) ///
+            [FROM(string) REASon(name) MODEL(string) PROVider(name) KEYFile(string) BATCH(integer 12) PRIVacy(name) ALLOWText]
+        foreach lang in to from {
+            local `lang' = ustrtrim(`"`macval(`lang')'"')
+            if ("`lang'" == "to" | `: length local `lang'' > 0) & ///
+                !ustrregexm(`"`macval(`lang')'"', "^[\p{L}][\p{L}\p{M}\p{N} ()'.-]{0,79}$") {
+                display as error "Supply a language name or language tag in `lang'()."
+                exit 198
+            }
+        }
+        if `: length local from' == 0 local from "the source language (detect it for each entry)"
+        local instruction "Translate from `macval(from)' into `macval(to)'. Return the full translation only. Preserve meaning, negation, numbers, names and units. If already in the target language, return the original wording."
+        local group 0
+    }
+    else {
+        syntax varname(string) [if] [in], GENerate(name) SCHEME(name) ///
+            [REView(name) REASon(name) MODEL(string) PROVider(name) KEYFile(string) BATCH(integer 12) PRIVacy(name) ALLOWText]
+        local scheme = lower("`scheme'")
+        if !inlist("`scheme'", "isic4", "oslo", "oslo2005", "oslo2018") {
+            display as error "scheme() accepts isic4, oslo2005 (or oslo), or oslo2018."
+            exit 198
+        }
+        if "`scheme'" == "oslo" local scheme oslo2005
+        local instruction "Classify each survey description using `scheme'."
+        local group 0
+    }
     if `: length local pattern' {
         if `: length local instruction' | `: length local choices' | `: length local model' | `: length local keyfile' | ///
             "`reason'`provider'`privacy'`allowtext'" != "" | `batch' != 12 {
@@ -292,6 +361,13 @@ program define _askdo_enrich, rclass
         exit 198
     }
     confirm new variable `generate'
+    if "`review'" != "" {
+        confirm new variable `review'
+        if inlist("`review'", "`generate'", "`reason'") {
+            display as error "generate(), reason() and review() require distinct variable names"
+            exit 198
+        }
+    }
     if "`reason'" != "" {
         confirm new variable `reason'
         if "`generate'" == "`reason'" {
@@ -310,16 +386,24 @@ program define _askdo_enrich, rclass
     capture noisily {
         marksample touse, novarlist
         local source "`varlist'"
+        if "`operation'" != "enrich" {
+            javacall askdo.TextInput validate, jars(askdo.jar askdo-gson-2.13.2.jar)
+        }
         tempvar temp_output
         quietly generate strL `temp_output' = ""
         if "`reason'" != "" {
             tempvar temp_reason
             quietly generate strL `temp_reason' = ""
         }
+        if "`review'" != "" {
+            tempvar temp_review
+            quietly generate byte `temp_review' = .
+        }
         local desktop = ("`c(mode)'" != "batch" & "`c(console)'" != "console")
-        javacall askdo.StataBridge enrich, jars(askdo.jar askdo-gson-2.13.2.jar)
+        if "`operation'" == "enrich" javacall askdo.StataBridge enrich, jars(askdo.jar askdo-gson-2.13.2.jar)
+        else javacall askdo.StataBridge surveyText, jars(askdo.jar askdo-gson-2.13.2.jar)
         if "`setup_cancelled'" != "1" {
-            rename (`temp_output' `temp_reason') (`generate' `reason')
+            rename (`temp_output' `temp_reason' `temp_review') (`generate' `reason' `review')
             drop `touse'
             // Record how the variable was made, so the dataset can answer that question later.
             char `generate'[askdo_enrich_source] "`source'"
@@ -329,6 +413,12 @@ program define _askdo_enrich, rclass
             char `generate'[askdo_enrich_choices] `"`macval(choices)'"'
             char `generate'[askdo_enrich_date] "`c(current_date)' `c(current_time)'"
             label variable `generate' "AI-coded from `source'"
+            if "`operation'" == "translate" label variable `generate' "Translation of `source'"
+            if "`operation'" == "classify" {
+                char `generate'[askdo_classification] "`scheme'"
+                label variable `generate' "`scheme' classification of `source'"
+                if "`review'" != "" label variable `review' "Needs review (1=yes)"
+            }
             if "`reason'" != "" {
                 char `reason'[askdo_enrich_reason_for] "`generate'"
                 label variable `reason' "AI reason for `generate'"
@@ -346,10 +436,11 @@ program define _askdo_enrich, rclass
         return local status "cancelled"
         exit
     }
-    display as text "Wrote `generate' for `nonblank' observations using `calls' API request(s)."
+    display as text "Wrote `generate' for `nonblank' observations. Completed `calls' API batch(es) in `attempts' batch attempt(s)."
     return scalar N = `nonblank'
     return scalar distinct = `distinct'
     return scalar requests = `calls'
+    return scalar attempts = `attempts'
     return scalar withheld = `withheld'
     return scalar N_withheld = `withheld_obs'
     return local generated "`generate'"

@@ -5,6 +5,9 @@ d Draft from documents, images and recordings with Java. Some formats use local 
 d Start with a live question, askdo enrich, or askdo draft. Desktop Stata opens provider setup when a key is needed.
 d Distribution-Date: 20261206
 d Interactive Leaflet GPS maps with embedded regional basemaps, street maps and optional Google Hybrid imagery.
+f _askdo_reviews.ado
+F askdo_reviews.html
+f _askdo_lookup.ado
 f _askdo_map.ado
 F askdo_map.html
 F askdo_gps_example.do

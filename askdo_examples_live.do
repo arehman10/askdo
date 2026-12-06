@@ -108,6 +108,76 @@ if "`recipe'" == "setup_forget" {
     exit
 }
 
+if "`recipe'" == "clean_text" {
+    clear
+    input str50 source
+    "  North   Harbor  Foods  "
+    "VILLAGE   BAKERY"
+    end
+    foreach style in preserve lower upper proper {
+        askdo clean source, generate(text_`style') case(`style')
+    }
+    list source text_*, noobs
+    exit
+}
+if "`recipe'" == "translate_text" {
+    clear
+    input str45 greeting
+    "Buenos días"
+    "Muchas gracias"
+    end
+    askdo translate greeting, generate(english) from(Spanish) to(English) reason(why)
+    list greeting english why, noobs
+    exit
+}
+if "`recipe'" == "classify_isic" {
+    clear
+    input str80 activity
+    "Our main activity is growing wheat."
+    "We manufacture wooden household chairs."
+    "We do various things."
+    end
+    askdo classify activity, scheme(isic4) generate(isic) review(check) reason(why)
+    list activity isic check why, noobs
+    exit
+}
+if inlist("`recipe'", "classify_oslo", "classify_oslo2018") {
+    local scheme = cond("`recipe'"=="classify_oslo", "oslo", "oslo2018")
+    clear
+    input str160 change
+    "We launched ready-to-bake frozen loaves for the first time and replaced weekly depot pickup with daily refrigerated home delivery."
+    "We made no changes to our products or business practices."
+    end
+    askdo classify change, scheme(`scheme') generate(innovation) review(check) reason(why)
+    list change innovation check why, noobs
+    exit
+}
+
+if "`recipe'" == "lookup_text" {
+    clear
+    input str44 firm str60 address
+    "Example Harbor Loom Cooperative" "Example Market Quarter"
+    end
+    * This invented business can legitimately return no match.
+    askdo lookup firm, address(address) fields(website phone email owner reviews google) ///
+        generate(web) allowtext
+    list firm web_match web_date web_website web_website_status web_website_source, noobs
+    exit
+}
+
+if "`recipe'" == "google_reviews" {
+    clear
+    input str50 firm str50 address
+    "Example Harbor Loom Cooperative" "Example Market Quarter"
+    "Invented Acorn Bakery" "Example West Arcade"
+    "Invented Acorn Bakery" "Example West Arcade"
+    end
+    * Build the viewer locally. The example does not open Google or send a search.
+    askdo reviews firm, address(address) saving("reviews.html")
+    display as result `"`r(filename)'"'
+    exit
+}
+
 if "`recipe'" == "three_facts" {
     sysuse auto, clear
     askdo "Give me three facts comparing domestic and foreign cars on mileage, price and weight. Give each group's mean and number of cars, with units.", ///
