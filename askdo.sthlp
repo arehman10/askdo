@@ -186,7 +186,7 @@ chosen transcription service handles the audio under its own settings.{p_end}
 
 {pstd}{bf:Try it in Stata}{p_end}
 {phang}{stata _askdo_help_example live voice:Run: Dictate or edit a question about mileage}. Interactive desktop. Sending the question uses provider credit. OpenAI transcription also sends the recording to OpenAI.{p_end}
-{phang}{stata _askdo_help_example live voice_followup:Run: Dictate a follow-up about a dashboard}. Interactive desktop. Uses provider credit. A custom dashboard also requires configured Python 3 and Chrome or Edge.{p_end}
+{phang}{stata _askdo_help_example live voice_followup:Run: Dictate a follow-up about a dashboard}. Interactive desktop. Uses provider credit. A custom dashboard also uses a local Chrome, Edge or Chromium browser.{p_end}
 {phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
 
 {marker setup}{...}
@@ -423,15 +423,17 @@ the spoken instructions for an audio or video file. Use the Results window
 to check which representation was prepared. The current draft keeps that
 material available to the selected provider for revision or repair.{p_end}
 
-{pstd}{bf:Local readers.} PDF, PNG, JPEG, WebP and ordinary text use Stata's
-Java integration on Windows and macOS. Word, slides and recordings also need
-Python 3 configured in Stata; check it with {cmd:python query}. For Word or
-slides use LibreOffice, or Microsoft Word/PowerPoint on Windows. Exporting
-the document to PDF yourself also works. For video and compressed audio use
-FFmpeg or install {cmd:imageio-ffmpeg} in Stata's Python. Video always needs
-the frame reader. A video can be up to 60 minutes and contributes at most
-16 still frames. The prepared attachment limit is 16 MiB and 120,000 text
-characters.{p_end}
+{pstd}{bf:Local file readers.} Askdo reads PDF, PNG, JPEG, WebP and ordinary
+text using Stata's Java integration. For Word and slide files, install
+LibreOffice, or use Microsoft Word or PowerPoint on Windows. If neither
+is available, export the document to PDF before attaching it.{p_end}
+
+{pstd}For video and most audio formats, install FFmpeg and put it on your
+PATH or set {cmd:ASKDO_FFMPEG} to its executable before starting Stata.
+A mono, 16 kHz, 16-bit PCM WAV file with a supplied transcript uses Java
+alone. Video still needs FFmpeg when you supply a transcript. A video can
+be up to 60 minutes and contributes at most 16 still frames. The prepared
+attachment limit is 16 MiB and 120,000 text characters.{p_end}
 
 {pstd}For speech recognition, Windows can use an installed desktop recognizer.
 On macOS or Linux use an installed {cmd:whisper-cli} with a compatible local
@@ -451,7 +453,7 @@ in the saved do-file before running it.{p_end}
 
 {phang}{stata _askdo_help_example live file_pdf:Run: Turn a one-page assignment into a do-file}. Uses Luna credit. Builds the sample PDF locally.{p_end}
 {phang}{stata _askdo_help_example live file_image:Run: Use a chart as the target for a do-file}. Uses Sonnet credit. The image contains only Stata's automobile example.{p_end}
-{phang}{stata _askdo_help_example live file_transcript:Run: Turn a recorded exercise and its transcript into a do-file}. Downloads a public synthesized voice sample and uses Sonnet credit. Requires Python configured in Stata.{p_end}
+{phang}{stata _askdo_help_example live file_transcript:Run: Turn a recorded exercise and its transcript into a do-file}. Downloads a public synthesized voice sample and uses Sonnet credit. Uses the supplied transcript and a PCM WAV file.{p_end}
 {phang}{view askdo_examples_live.do, adopath asis:Read the do-file}.{p_end}
 
 {marker susolabels}{...}
@@ -584,7 +586,9 @@ record with the data and cite it when you report the variable.{p_end}
 {title:Make a dashboard}
 
 {pstd}Built-in dashboards use the Grid Tool's World Bank colour palette: a navy title band,
-gold rule, white panels and blue charts. The dashboard file works offline.
+gold rule, white panels and blue charts. In tables, group names are left
+aligned and numbers are centered under their headings. Stata value labels
+supply the group names when available. The dashboard file works offline.
 Custom dashboard requests use this theme by default. You can specify another design in the request.{p_end}
 
 {pstd}{bf:Try it in Stata}{p_end}
@@ -616,7 +620,13 @@ if you want to overwrite existing output.{p_end}
 
 {p 8 12 2}{cmd:askdo draft} {cmd:///}{break}
 {cmd:"Make a full dashboard of price and mpg.",} {cmd:///}{break}
-{cmd:vars(price mpg foreign) saving("cars.do") run}{p_end}
+{cmd:vars(price mpg foreign) saving("cars.do") run replace}{p_end}
+
+{pstd}To rebuild the page with updated data, load a dataset with the same
+variables and run {cmd:do cars.do} with askdo installed. The saved code
+recalculates the summaries locally without calling a provider. {browse "https://github.com/arehman10/askdo/tree/main/examples/dashboards":See a worked mileage example and its HTML output}. In that example, the
+statistic, origin and sort controls update the table and chart together. Hover
+over a bar, focus it with the keyboard or tap it to read the value.{p_end}
 
 {pstd}In a live question, use an English instruction such as
 {it:build a dashboard} or {it:make a dashboard}. Choose a provider with
@@ -625,10 +635,16 @@ opens {help askdo##setup:setup} if you need a key. If the provider reports
 that it ran out of room, askdo retries the same request once with a larger
 output allowance.{p_end}
 
-{pstd}Custom dashboards use Python 3 configured in Stata and a local
-installation of Chrome or Microsoft Edge. Type {cmd:python query} to check
-which Python Stata uses. Askdo calculates the summaries locally, opens the
-temporary page in a browser offline and tries its controls. If a chart or
+{pstd}For a custom dashboard, the provider proposes a summary plan and a page
+layout. Askdo reads the plan and uses Java to calculate the summaries from
+the data in Stata. The plan can count rows, nonmissing or missing values,
+and calculate means, medians, sums, minima, maxima and percentages for 0/1 indicators.
+It can group by one variable and weight means, sums or percentages.
+Request the median without a weight. A positive weight contributes to a weighted summary. Missing and zero
+weights are excluded and negative weights stop the calculation.
+The provider designs the HTML, CSS and JavaScript for the
+display. Askdo opens the page offline in a local Chrome, Edge or Chromium
+browser and tries its controls. If a chart or
 control fails a check, askdo can ask the same provider to fix the display.
 The calculated values stay on your computer. By default askdo can request
 two display fixes. Use {cmd:repair(1)} for one or {cmd:repair(0)} to
@@ -711,8 +727,8 @@ attach it before building the dashboard or report. For example:{p_end}
 {p 8 8 2}{cmd:char mpg[askdo_source] "Stata's 1978 auto example"}{p_end}
 
 {pstd}{bf:Try it in Stata}{p_end}
-{phang}{stata _askdo_help_example outputs custom_live:Run: Build a custom dashboard with OpenAI}. Uses your OpenAI API credits, Stata Python and a local browser. Allows one display repair.{p_end}
-{phang}{stata _askdo_help_example outputs custom_draft:Run: Save a Claude dashboard and its do-file}. Uses your Claude API credits, Stata Python and a local browser. Allows two display repairs.{p_end}
+{phang}{stata _askdo_help_example outputs custom_live:Run: Build a custom dashboard with OpenAI}. Uses your OpenAI API credits and a local browser. Allows one display repair.{p_end}
+{phang}{stata _askdo_help_example outputs custom_draft:Run: Save a Claude dashboard and its do-file}. Uses your Claude API credits and a local browser. Allows two display repairs.{p_end}
 {phang}{stata _askdo_help_example outputs custom_preview:Run: Preview a custom dashboard do-file}. Uses your configured provider's API credits. Strict privacy and a zero repair allowance apply.{p_end}
 {phang}{view askdo_examples_outputs.do, adopath asis:Read the do-file}.{p_end}
 

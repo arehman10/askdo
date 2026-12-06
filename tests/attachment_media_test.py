@@ -5,20 +5,19 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import tempfile
 import wave
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "package" if (ROOT / "package").is_dir() else ROOT))
-import askdo_attachment as reader
+PACKAGE = ROOT / "package" if (ROOT / "package").is_dir() else ROOT
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", type=Path, required=True)
-    parser.add_argument("--test-tools", type=Path)
+    parser.add_argument("--test-tools", type=Path, help="Extra fixture-generator dependencies")
     args = parser.parse_args()
     if args.test_tools:
         sys.path.insert(0, str(args.test_tools.resolve()))
@@ -27,22 +26,36 @@ def main():
     from pptx import Presentation
     import pypdf
     results = {}
-    for tool, expected in (("ffmpeg", "/opt/homebrew/bin/ffmpeg"), ("whisper-cli", "/usr/local/bin/whisper-cli"),
-                           ("soffice", "/Applications/LibreOffice.app/Contents/MacOS/soffice")):
-        with mock.patch.object(reader.sys, "platform", "darwin"), mock.patch.object(reader.shutil, "which", return_value=None), \
-             mock.patch.object(Path, "is_file", lambda p: p.as_posix() == expected), mock.patch.object(reader.os, "access", return_value=True):
-            assert Path(reader.local_program(tool)).as_posix() == expected
     folder = args.work.resolve()
     folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="source-", dir=folder) as td:
         work = Path(td)
+        classes = work / "classes"
+        classes.mkdir()
+        classpath = os.pathsep.join([str(PACKAGE/"askdo.jar"),str(PACKAGE/"askdo-gson-2.13.2.jar")])
+        # A developer can test an isolated compiler output before packaging the release.
+        if os.getenv("ASKDO_TEST_MEDIA_CLASSES"):
+            classpath = os.environ["ASKDO_TEST_MEDIA_CLASSES"] + os.pathsep + classpath
+        subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-cp", classpath, "-d", str(classes),
+                        str(ROOT/"tests/AttachmentReaderProbe.java")], check=True)
+        cli = ["java","-cp",str(classes) + os.pathsep + classpath, "askdo.AttachmentReaderProbe"]
+        env = {k:v for k,v in os.environ.items() if k.upper() not in ("OPENAI_API_KEY","ANTHROPIC_API_KEY")}
+        ffmpeg = env.get("ASKDO_FFMPEG") or shutil.which("ffmpeg")
+        if not ffmpeg:
+            import imageio_ffmpeg
+            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+        # CI may use a pre-existing native binary to generate the test fixtures.
+        env["ASKDO_FFMPEG"] = ffmpeg
         def check(name, source, expected, transcript=None):
             manifest = work / (name + ".json")
-            mimes = reader.prepare(source, manifest, transcript)
+            argv = cli + [str(source),str(manifest)]
+            if transcript: argv.append(str(transcript))
+            subprocess.run(argv, env=env, check=True)
             parts = json.loads(manifest.read_text(encoding="utf-8"))["parts"]
-            assert [p["mime"] for p in parts] == mimes
+            mimes = [p["mime"] for p in parts]
             assert set(mimes) == set(expected), (name, mimes)
             assert all(set(p) == {"data","mime"} for p in parts)
+            assert not list(work.glob("askdo-reader-*")), "Converter did not remove its private working directory"
             results[name] = mimes
             return parts
 
@@ -77,6 +90,16 @@ def main():
         exported = work / "slides.pdf"
         exported.write_bytes(base64.b64decode(slide_parts[0]["data"]))
         assert "Draw an income graph" in pypdf.PdfReader(exported).pages[0].extract_text()
+        # A transcription supplied by the user works on an ordinary PCM WAV without a codec or speech engine.
+        standard = work/"standard.wav"
+        with wave.open(str(standard),"wb") as handle:
+            handle.setparams((1, 2, 16000, 0, "NONE", "PCM"))
+            handle.writeframes(bytes(32000))
+        sidecar = work/"supplied transcript.txt"
+        sidecar.write_text("Summarize income by region.",encoding="utf-8")
+        env["ASKDO_FFMPEG"] = str(work/"no-such-codec")
+        assert sidecar.read_text() in check("wav_transcript_java_only",standard,["text/plain"],sidecar)[0]["data"]
+        env["ASKDO_FFMPEG"] = ffmpeg
         if os.name == "nt":
             speech = """
 Add-Type -AssemblyName System.Speech
@@ -88,12 +111,14 @@ try {
 } finally { $speaker.Dispose() }
 """
             spoken = work / "teacher.wav"
-            assert reader.powershell(speech, {"ASKDO_TARGET": str(spoken)}).returncode == 0
+            shell = Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
+            encoded = base64.b64encode(speech.encode("utf-16le")).decode("ascii")
+            subprocess.run([str(shell),"-NoProfile","-NonInteractive","-STA","-EncodedCommand",encoded],
+                           env={**env,"ASKDO_TARGET":str(spoken)}, check=True)
             parts = check("audio_local_speech", spoken, ["text/plain"])
             print("Local recognizer:", parts[0]["data"][:200], flush=True)
             assert "income" in parts[0]["data"].lower(), "Speech not meaningfully recognized"
             audio = work / "teacher.mp3"
-            ffmpeg = reader.ffmpeg_exe()
             subprocess.run([ffmpeg, "-loglevel", "error", "-i", str(spoken), str(audio)], check=True)
             assert "income" in check("compressed_audio", audio, ["text/plain"])[0]["data"].lower()
             movie = work / "lesson.mp4"
@@ -110,7 +135,6 @@ try {
             subprocess.run([ffmpeg, "-loglevel", "error", "-i", str(movie), "-c:v", "copy", "-an", str(silent)], check=True)
             assert "no audio track" in check("silent_video", silent, ["text/plain","image/jpeg"])[0]["data"]
         else:
-            ffmpeg = reader.ffmpeg_exe()
             note = work / "captions.txt"
             note.write_text("Count the observations by region.", encoding="utf-8")
             wav = work / "audio.wav"
@@ -129,11 +153,11 @@ try {
             assert sum(p["mime"] == "image/jpeg" for p in frames) == 2
             assert note.read_text() in check("movie_user_transcript", movie, ["text/plain", "image/jpeg"], note)[0]["data"]
         code.write_text("x" * 120001, encoding="utf-8")
-        try:
-            reader.prepare(code, work/"oversize.json")
-            raise AssertionError("Oversize instructions accepted")
-        except reader.PreparationError:
-            assert not (work/"oversize.json").exists()
+        bad = work/"oversize.json"
+        bad.write_text("prior contents",encoding="utf-8")
+        result = subprocess.run(cli + [str(code),str(bad)], env=env, capture_output=True)
+        assert result.returncode and bad.read_text() == "prior contents"
+        assert not list(work.glob("askdo-reader-*"))
     result = {"passed": sorted(results), "model_calls": 0}
     (folder / "media-checks.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result))

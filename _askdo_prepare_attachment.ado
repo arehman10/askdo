@@ -9,18 +9,6 @@ program define _askdo_prepare_attachment
         display as error `"`macval(askdo_prepare_error)'"'
         exit 198
     }
-    if `: length local askdo_prepared_parts' exit
-    quietly findfile askdo_attachment.py
-    local helper `"`r(fn)'"'
-    capture noisily python script `"`helper'"'
-    if _rc {
-        display as error "Word, slides, audio and video require Python 3 configured in Stata. Check python query."
-        exit 198
-    }
-    if `: length local askdo_prepare_error' {
-        display as error `"`macval(askdo_prepare_error)'"'
-        exit 198
-    }
     if !`: length local askdo_prepared_parts' {
         display as error "The attachment could not be prepared."
         exit 198

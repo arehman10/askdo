@@ -1,7 +1,7 @@
 v 3
 d askdo - Live Stata analysis with OpenAI or Claude and local research reports
 d Requires Stata 19 or later with Java enabled.
-d Draft from a PDF, image or text file with Stata and Java. Office files and recordings also use local Python.
+d Draft from documents, images and recordings with Java. Some formats use local Office or media tools.
 d Start with a live question, askdo enrich, or askdo draft. Desktop Stata opens provider setup when a key is needed.
 d Distribution-Date: 20261205
 d Interactive Leaflet GPS maps with embedded regional basemaps, street maps and optional Google Hybrid imagery.
@@ -16,7 +16,6 @@ f _askdo_bundle.ado
 f _askdo_listen.ado
 f askdo.ado
 f _askdo_prepare_attachment.ado
-F askdo_attachment.py
 f _askdo_dashboard.ado
 f _askdo_graph.ado
 f _askdo_means.ado

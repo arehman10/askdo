@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.7** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.8** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -21,7 +21,9 @@ net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main"
 which askdo
 ```
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.7`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
+
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.8`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
@@ -68,13 +70,13 @@ askdo draft "Answer question 2 only" using "worksheet.docx", vars(mpg foreign) /
 | PDF, including a scanned page | The full PDF, with its pages, figures and instructions | Stata with Java |
 | PNG, JPEG or WebP | The original picture | Stata with Java |
 | Plain text, Markdown, Stata code, logs, CSV, TSV or JSON | File contents as text, including any values written there | Stata with Java |
-| Word, RTF, OpenDocument or a slide deck | A locally rendered PDF, preserving page layout and embedded figures | Configured Python 3 and LibreOffice, or Microsoft Word/PowerPoint on Windows. Exporting to PDF yourself also works. |
-| Saved audio, including WAV, MP3 or M4A | Locally recognized speech or the text you supply with `transcript("narration.txt")` | Configured Python 3. Install FFmpeg for compressed audio or a WAV that needs conversion. |
-| Saved video, including MP4, MOV or WebM | Speech as text, when present, and up to 16 time-labeled still frames spaced through the clip | Configured Python 3 and FFmpeg. A supplied transcript can replace speech recognition. |
+| Word, RTF, OpenDocument or a slide deck | A locally rendered PDF, preserving page layout and embedded figures | LibreOffice, or Microsoft Word/PowerPoint on Windows. Exporting to PDF yourself also works. |
+| Saved audio, including WAV, MP3 or M4A | Locally recognized speech or the text you supply with `transcript("narration.txt")` | A mono, 16 kHz, 16-bit PCM WAV with a supplied transcript uses Java alone. Install FFmpeg for compressed audio or a WAV that needs conversion. |
+| Saved video, including MP4, MOV or WebM | Speech as text, when present, and up to 16 time-labeled still frames spaced through the clip | FFmpeg for frame extraction. A supplied transcript can replace speech recognition. |
 
 Open `help askdo##filedraft` for clickable examples using a generated PDF or a chart. To try recorded instructions, download the repository and run [the audio example](examples/file-input/audio.do) from its root. It uses a short synthesized voice recording and its checked transcript.
 
-**Local setup for recordings.** In Stata, `python query` shows the configured interpreter. Put FFmpeg on your PATH or install `imageio-ffmpeg` in that interpreter. Windows can use an installed desktop speech recognizer. On macOS or Linux, configure `whisper-cli` with a compatible local model, point `ASKDO_WHISPER_MODEL` to that model before launching Stata, or supply your own UTF-8 transcript. Mac installations of LibreOffice in Applications and Homebrew programs in `/opt/homebrew/bin` or `/usr/local/bin` are recognized. Clips can be up to 60 minutes. A brief instruction between sampled frames can be missed. A screenshot helps when a precise moment matters.
+**Local setup for recordings.** Put FFmpeg on your PATH or set `ASKDO_FFMPEG` to its executable before starting Stata. Windows can use an installed desktop speech recognizer. On macOS or Linux, configure `whisper-cli` with a compatible local model, point `ASKDO_WHISPER_MODEL` to that model before launching Stata, or supply your own UTF-8 transcript. Mac installations of LibreOffice in Applications and Homebrew programs in `/opt/homebrew/bin` or `/usr/local/bin` are recognized. Clips can be up to 60 minutes. A brief instruction between sampled frames can be missed. A screenshot helps when a precise moment matters.
 
 **Before sending.** Both providers receive the same kind of material. Selecting a file includes the content visible in it, including names, figures and any embedded data. Under `privacy(strict)`, you must explicitly add `allowfile` to share it. Askdo keeps the prepared material with the current draft for revision and repair. It sends the attachment to the provider you selected. Data files mentioned by the worksheet stay on your computer. Check variable names and paths in the saved code before running it. Choose a smaller file if the prepared material exceeds 16 MiB or 120,000 text characters.
 
@@ -141,7 +143,7 @@ An automatically run draft can check whether it has enough data. After counting 
 
 ## Dashboard gallery
 
-Each dashboard is a single HTML file a coauthor can open offline. Select a group, inspect the calculation behind a plotted mean, or download a summary as a CSV. Version 0.7.1 uses a World Bank–inspired design with a navy header, blue highlights and white chart panels.
+Each dashboard is a single HTML file a coauthor can open offline. Select a group, inspect the calculation behind a plotted mean, or download a summary as a CSV. The gallery uses a World Bank–inspired design with a navy header, blue highlights and white chart panels.
 
 | Power interruptions in six regions | Fuel economy by car origin |
 |---|---|
@@ -149,6 +151,7 @@ Each dashboard is a single HTML file a coauthor can open offline. Select a group
 
 - **Power interruptions.** Compare six regions or switch from monthly hours to the percentage of firms losing at least 12 hours. [HTML file](examples/dashboards/power-interruptions.html) · [Stata do-file](examples/dashboards/power-interruptions.do)
 - **Fuel economy.** See how 22 foreign cars give a mean of 24.77 miles per gallon. [HTML file](examples/dashboards/fuel-economy.html) · [Stata do-file](examples/dashboards/fuel-economy.do) · [Calculation panel](examples/dashboards/previews/fuel-economy-calculation.png)
+- **Mean or median mileage.** Choose a statistic, filter by origin or change the sort order to update the chart and table together. Hover over a bar, focus it with the keyboard or tap it to inspect a value. Rebuild the page from the saved do-file without a provider key. [HTML file](examples/dashboards/mileage-by-origin.html) · [Stata do-file](examples/dashboards/mileage-by-origin.do)
 
 On a GitHub HTML file page, choose **Download raw file** and open the saved file in a browser. To build a dashboard from Stata, use the following command. [Gallery guide](examples/dashboards/README.md)
 
@@ -157,7 +160,9 @@ sysuse auto, clear
 askdo dashboard mpg price, by(foreign) ci saving("cars.html")
 ```
 
-You can also describe a custom dashboard in a live question or draft. That route uses a provider, Python 3 configured in Stata and local Chrome or Edge to check the page and its controls. The built-in gallery command above works offline.
+You can also describe a custom dashboard in a live question or draft. The provider specifies the summaries and designs the interactive view. Askdo calculates the summaries locally in Java and checks the page and its controls in Chrome, Edge or Chromium. The built-in gallery command above works offline. Its tables show group names on the left and center numbers under their headings. If the group has Stata value labels, readers see those names.
+
+The plan supports counts, missing values, means, medians, sums, minima, maxima and percentages for 0/1 indicators. It can compare categories of one variable and use a positive weight for means, sums and percentages. Request the median without a weight. With askdo installed, run a dashboard do-file saved by 0.7.8 on updated data to rebuild the page without another provider request. If an older do-file contains a Python block, draft the dashboard again with this version to get a Java-based replay.
 
 If the custom dashboard stops because the browser could not start, check that Chrome, Edge or Chromium opens locally. Keep the same data and pending dashboard in Stata. After a live question, retry with `askdo, run repair(0)`. After an `askdo draft` request, use `askdo draft, run repair(0)`. Both commands reuse the pending dashboard without another model request. If startup keeps failing, ask IT whether your browser permits headless use and local debugging.
 

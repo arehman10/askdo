@@ -16,6 +16,19 @@ public final class PortableFileTest {
         if (!part.get("mime").getAsString().equals("application/pdf") ||
                 !Arrays.equals(pdf, Base64.getDecoder().decode(part.get("data").getAsString())))
             throw new AssertionError("PDF bytes changed");
+        // Some Windows accounts require elevated rights to create symlinks. Unix test these by name and content.
+        if (!System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).startsWith("windows")) {
+            Path target = Files.write(dir.resolve("original.data"), pdf);
+            Path pdfLink = Files.createSymbolicLink(dir.resolve("selected.pdf"), target);
+            Path imageLink = Files.createSymbolicLink(dir.resolve("wrong.png"), target);
+            Path manifest = dir.resolve("alias-manifest.json");
+            DirectAttachment.prepareFile(pdfLink, manifest, null);
+            if (!Files.readString(manifest).contains("application/pdf")) throw new AssertionError("Selected PDF alias type was lost");
+            try {
+                DirectAttachment.prepareFile(imageLink, manifest, null);
+                throw new AssertionError("Mismatched image alias was accepted");
+            } catch (DirectAttachment.InputError expected) { /* The PNG signature was checked. */ }
+        }
         Path note = Files.write(dir.resolve("instructions.txt"), "Summarize café prices.".getBytes(StandardCharsets.UTF_16));
         var text = DirectAttachment.snapshot(note, "txt").getAsJsonArray("parts").get(0).getAsJsonObject();
         if (!text.get("data").getAsString().equals("Summarize café prices.")) throw new AssertionError("Unicode text changed");

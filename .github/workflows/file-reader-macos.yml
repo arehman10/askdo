@@ -3,7 +3,8 @@ on:
   push:
     paths:
       - askdo.jar
-      - askdo_attachment.py
+      - _askdo_prepare_attachment.ado
+      - tests/AttachmentReaderProbe.java
       - tests/install_macos_office.py
       - tests/PortableFileTest.java
       - tests/attachment_media_test.py
@@ -29,12 +30,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install local document and media readers
+      - name: Prepare the Office and media test fixtures
         run: |
           python tests/install_macos_office.py
           python -m pip install pillow python-docx python-pptx pypdf imageio-ffmpeg
-      - name: Check locally generated teaching materials
-        run: python tests/attachment_media_test.py --work "$RUNNER_TEMP/file-reader"
+      - name: Check the packaged Java reader against real Office, audio and video files
+        run: |
+          export ASKDO_FFMPEG="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+          python tests/attachment_media_test.py --work "$RUNNER_TEMP/file-reader"
       - uses: actions/upload-artifact@v4
         with:
           name: macOS-file-reader-results

@@ -1,8 +1,14 @@
-# Explore two askdo dashboards
+# Explore askdo dashboards
 
-Stata generated both examples with askdo 0.7.1. Their World Bank–inspired theme uses a navy header and blue highlights. The screenshots come from the saved HTML files linked below.
+These HTML dashboards open in a browser and work offline. On a GitHub file page, choose **Download raw file**, then open the downloaded HTML. Select a filter or statistic and check how the chart and table change. Each example includes a Stata do-file you can inspect and run.
 
-Each dashboard is a single HTML file. On its GitHub file page, choose **Download raw file** and open the saved file in a browser. The charts, filters and calculation panels work offline. To change the analysis, open the matching Stata do-file.
+## Mean or median mileage by car origin
+
+Which cars get better mileage? Open the dashboard and compare domestic and foreign cars in Stata’s 1978 automobile data. Foreign cars have a mean of **24.77** and a median of **24.5** miles per gallon. Domestic cars have a mean of **19.83** and a median of **19**. Choose mean or median, filter by origin or change the sort order. The chart and table update together. Hover over a bar, focus it with the keyboard, or tap it to read its value. You can rebuild this saved dashboard with askdo installed and no provider key.
+
+[HTML file](mileage-by-origin.html) · [Stata do-file](mileage-by-origin.do)
+
+![Dashboard comparing domestic and foreign car mileage.](previews/mileage-by-origin.png)
 
 ## Power interruptions in six regions
 
@@ -22,13 +28,12 @@ Select mileage and click the point for **Foreign**. The calculation panel shows 
 
 ## Rebuild the examples
 
-From the repository root, run either command in Stata 19 or later with askdo installed.
+From the repository root, run one of these commands in Stata 19 or later with askdo 0.7.8 installed.
 
 ```stata
+do examples/dashboards/mileage-by-origin.do
 do examples/dashboards/power-interruptions.do
 do examples/dashboards/fuel-economy.do
 ```
 
-Each do-file writes its HTML to Stata’s current working directory, replaces that example’s output on reruns, and restores the data you had in memory. The survey do-file creates its own synthetic observations. The car example uses `sysuse auto`. The distributed pages contain aggregate results. Generation and viewing use no provider key.
-
-The included HTML files were generated with askdo 0.6.8.
+The survey example creates simulated firms. Both mileage examples use Stata’s built-in automobile data. The published HTML files contain the aggregate results.

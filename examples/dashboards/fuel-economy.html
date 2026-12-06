@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Statistical profile</title><style>
 :root{--navy:#002347;--blue:#009fda;--gold:#f5a623;--ink:#172a3a;--muted:#5d7083;--line:#dfe7ef;--bg:#eef3f8;--card:#fff}
 *{box-sizing:border-box}html{color:var(--ink);background:var(--bg);font:16px/1.5 Inter,"Segoe UI",Arial,sans-serif}
@@ -46,7 +46,29 @@ button:disabled{opacity:.52;cursor:default}.emptyState{padding:15px 0;color:var(
 @media(max-width:440px){.filters>.control{flex:1 1 100%;max-width:100%}.chartControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .chartControls .control:first-child{grid-column:1/-1}.chartControls:has(#refControl[hidden]) .control:last-child{grid-column:1/-1}}
 @media print{.groupFilter,.chartControls{display:none}}
-</style><header><div class="hero-in"><h1 id="title"></h1><p id="meta" class="meta"></p></div></header>
+</style><style id="askdo-table-style">
+.askdo-table-scroll{overflow:auto;max-width:100%;border:1px solid #c7d5de;border-radius:6px;background:#fff}
+table:not([role=presentation]):not([role=none]){border-spacing:0;width:100%;font-family:"Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;line-height:1.35}
+table:not([role=presentation]):not([role=none]) :is(th,td){padding:.65rem .8rem;vertical-align:middle;border-bottom:1px solid #dbe4e9}
+table:not([role=presentation]):not([role=none]) tr>:is(th,td){text-align:center}
+table:not([role=presentation]):not([role=none]) tr>:is(:first-child,.askdo-text,[scope=row]){text-align:left}
+table:not([role=presentation]):not([role=none]) thead th{background:#e9f2f7;color:#163c55;font-size:.87rem;
+  font-weight:650;line-height:1.3;border-bottom:2px solid #99b7c9}
+table:not([role=presentation]):not([role=none]) tbody th[scope=row]{font-weight:600;color:#17384c}
+table:not([role=presentation]):not([role=none]) [aria-current=true]{background:#eaf5fa;color:#004d73}
+table:not([role=presentation]):not([role=none]) tbody tr:hover>*{background-color:#f0f6fa}
+[data-askdo-tip]:focus-visible,.askdo-table-scroll:focus-visible{outline:2px solid #00689a;outline-offset:2px}
+#askdo-detail-tip{position:fixed;z-index:2147483646;box-sizing:border-box;max-width:min(20rem,calc(100vw - 16px));
+  padding:8px 12px;background:#12384f;color:white;border:1px solid #37566b;border-radius:5px;
+  box-shadow:0 3px 12px #102a402b;font:500 13px/1.45 "Segoe UI",Arial,sans-serif;text-align:left;
+  overflow-wrap:anywhere;pointer-events:none}
+#askdo-detail-tip[hidden]{display:none!important}
+@media(max-width:600px){table:not([role=presentation]):not([role=none]) :is(th,td){padding:.55rem .38rem}
+  table:not([role=presentation]):not([role=none]) thead th{font-size:.79rem}}
+@media print{#askdo-detail-tip{display:none!important}.askdo-table-scroll{overflow:visible}}
+</style>
+</head><body><header><div class="hero-in"><h1 id="title"></h1><p id="meta" class="meta"></p></div></header>
 <main><div class="tools"><div class="filters"><label class="control">Measure<select id="measure"></select></label>
 <details id="groupFilter" class="groupFilter" hidden><summary id="groupsToggle">Groups</summary>
 <div class="picker"><label class="control">Find groups<input id="groupSearch" type="search" autocomplete="off"></label>
@@ -59,7 +81,7 @@ button:disabled{opacity:.52;cursor:default}.emptyState{padding:15px 0;color:var(
 <label class="control" id="refControl" hidden>Compare with<select id="reference"></select></label><label id="orderControl" class="control">Order<select id="order"><option value="value">Highest first</option><option value="label">Label A–Z</option><option value="size">Largest sample first</option></select></label></div></div>
 <p class="legend" id="legend"></p><p class="small" id="selectionSummary" aria-live="polite"></p><div class="axis" aria-hidden="true"><span></span><div class="bounds"><span id="minimum"></span><span id="maximum"></span></div><span></span></div>
 <div id="plot"></div><button id="more" type="button" hidden></button></section>
-<details id="exactValues"><summary>Exact summary values</summary><div class="tablewrap" role="region" aria-label="Exact summary values" tabindex="0"><table aria-label="Exact summary values"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></details>
+<details id="exactValues" open><summary>Summary table</summary><div class="tablewrap askdo-table-scroll" role="region" aria-label="Summary table" tabindex="0"><table aria-label="Summary table"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></details>
 <footer id="method"></footer></main>
 <dialog id="trace" aria-labelledby="trace-title"><form method="dialog"><button>Close</button></form><h2 id="trace-title">Calculation</h2><p id="trace-name"></p><dl id="trace-fields"></dl><h3>Recreate in Stata</h3><code id="trace-command"></code></dialog>
 <script type="application/json" id="snapshot">{"title":"Fuel economy and price by car origin","source":"Stata 1978 automobile data, 74 cars","weight":"Unweighted","by":"Car origin","mincell":2,"omitted":0,"total":74,"selected":74,"selection":"","replay":"askdo dashboard mpg price  , by(foreign) mincell(2) ci level(95) saving(\"recreated-dashboard.html\")","level":95.0,"measures":[{"name":"mpg","label":"Mileage (mpg)","definition":"Mean miles per gallon among cars with recorded mileage in the selected group.","source":"Stata 1978 automobile example data."},{"name":"price","label":"Price","definition":"","source":""}],"overall":{"label":"","observations":74,"valid":[74,74],"means":[21.2972972972973,6165.256756756757],"lower":[19.95690491373974,5481.91398155508],"upper":[22.637689680854855,6848.5995319584335]},"groups":[{"label":"Domestic","observations":52,"valid":[52,52],"means":[19.826923076923077,6072.423076923077],"lower":[18.506380690423686,5210.1837394906215],"upper":[21.147465463422467,6934.662414355533]},{"label":"Foreign","observations":22,"valid":[22,22],"means":[24.772727272727273,6384.681818181818],"lower":[21.84149121427154,5222.189794892802],"upper":[27.703963331183008,7547.173841470834]}],"overallRule":"all"}</script>
@@ -67,8 +89,13 @@ button:disabled{opacity:.52;cursor:default}.emptyState{padding:15px 0;color:var(
 'use strict';
 const data=JSON.parse(document.getElementById('snapshot').textContent), by=Boolean(data.by);
 const el=id=>document.getElementById(id), fmt=x=>x==null?'—':Number(x).toLocaleString('en-US',{maximumSignificantDigits:5});
-// fmt is the short form for charts and headline tiles. exact is for the record: the exact-values table and the calculation panel.
+// Full precision is available in the calculation panel and the CSV download.
 const exact=x=>x==null?'—':Number(x).toLocaleString('en-US',{maximumSignificantDigits:15});
+function tableNumber(value,places){
+ if(value==null)return '—';
+ if(value!==0&&Math.abs(value)<0.5*Math.pow(10,-places))return value.toExponential(2);
+ return value.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places});
+}
 const count=x=>x.toLocaleString('en-US'), pct=(x,n)=>n?100*x/n:0;
 function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function describe(g,i,metric='mean',reference=null){
@@ -108,7 +135,12 @@ function describe(g,i,metric='mean',reference=null){
 function traceButton(value,g,i,metric='mean',reference=null){
  const button=node('button',value,'trace');button.type='button';button.setAttribute('aria-haspopup','dialog');
  button.setAttribute('aria-label',value+' — show calculation for '+data.measures[i].label+', '+(groupName(g)));
+ button.dataset.askdoTip=hoverDetail(value,g,i,metric);
  button.onclick=()=>describe(g,i,metric,reference);return button;
+}
+function hoverDetail(value,g,i,metric){
+ const label=({mean:'Mean',gap:'Difference from reference',coverage:'Coverage',missing:'Missing'})[metric]||metric;
+ return groupName(g)+' · '+label+' · '+data.measures[i].label+': '+value+' · '+count(g.valid[i])+' with data';
 }
 document.title=el('title').textContent=data.title;
 el('meta').textContent=[data.source,count(data.overall.observations)+' eligible observations',data.weight].filter(Boolean).join(' · ');
@@ -205,7 +237,7 @@ function render(){
   const line=node('div',null,'plotrow'),track=node('button',null,'track');track.type='button';
   const val=r.value==null?'—':fmt(r.value)+(by?'':'%');
   track.setAttribute('aria-label','Show '+(isGap?'difference':metric)+' calculation for '+r.label+', '+val);track.setAttribute('aria-haspopup','dialog');
-  track.title=track.getAttribute('aria-label');track.onclick=()=>{
+  track.dataset.askdoTip=hoverDetail(val,r.g,r.i,metric);track.onclick=()=>{
    if(!by){el('measure').value=r.i;headline(r.i);updateReset()}
    describe(r.g,r.i,metric,reference);
   };
@@ -221,7 +253,7 @@ function render(){
  el('more').hidden=rows.length<=12;el('more').textContent=expanded?'Show first 12':'Show all '+count(rows.length);
  const header=[by?data.by:'Measure','Mean','With data','Missing','Coverage (%)'];
  if(compare)header.push('Reference','Difference');if(missingView)header.push('Missing (%)');
- const head=node('tr');header.forEach((h,i)=>{const cell=node('th',h,i&&h!=='Reference'?'num':'');cell.scope='col';head.append(cell)});
+ const head=node('tr');header.forEach((h,i)=>{const cell=node('th',h,i&&h!=='Reference'?'num':'askdo-text');cell.scope='col';head.append(cell)});
  el('thead').replaceChildren(head);const body=el('tbody');body.replaceChildren();
  function fields(label,mean,n,valid){
   const values=[label,mean,valid,n-valid,pct(valid,n)];
@@ -231,8 +263,8 @@ function render(){
  for(const r of rows){
   const values=fields(r.label,r.mean,r.n,r.valid);csvRows.push(values);
   const tr=node('tr'),label=node('th',r.label);label.scope='row';tr.append(label);
-  const estimate=node('td',null,'num');estimate.append(traceButton(exact(r.mean),r.g,r.i));tr.append(estimate);
-  for(let k=2;k<values.length;k++){const v=values[k],numeric=header[k]!=='Reference';const cell=node('td',numeric?exact(v):v,numeric?'num':null);
+  const estimate=node('td',null,'num');estimate.append(traceButton(tableNumber(r.mean,1),r.g,r.i));tr.append(estimate);
+  for(let k=2;k<values.length;k++){const v=values[k],numeric=header[k]!=='Reference';const cell=node('td',numeric?tableNumber(v,1):v,numeric?'num':'askdo-text');
    if(k===2||k===3)cell.textContent=count(v);tr.append(cell)}
   body.append(tr);
  }
@@ -263,4 +295,80 @@ el('csv').onclick=()=>{const escapeCell=v=>{if(v==null)return '';if(typeof v==='
  const blob=new Blob(['\ufeff'+output.map(r=>r.map(escapeCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob), a=node('a');
  a.href=url;a.download=by?'summary-'+data.measures[j].name+'.csv':'summary.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 render();
-</script></html>
+</script><script id="askdo-detail-behavior">
+(() => {
+  function install() {
+    const tip = document.createElement('div');
+    tip.id = 'askdo-detail-tip'; tip.setAttribute('role','tooltip'); tip.hidden = true;
+    document.body.append(tip);
+    let owner = null, timer;
+    function text(node) { return node ? node.textContent.trim().replace(/\s+/g,' ') : ''; }
+    function detail(element) {
+      const mark = element.closest('[data-askdo-tip]');
+      if (mark && mark.dataset.askdoTip) return [mark,mark.dataset.askdoTip];
+      const cell = element.closest('td');
+      if (!cell || !cell.closest('tbody') || cell.colSpan !== 1) return null;
+      const table = cell.closest('table');
+      if (!table || table.matches('[role=presentation],[role=none]')) return null;
+      const labels = table.tHead?.rows;
+      const row = cell.parentElement, header = labels?.[labels.length-1]?.cells[cell.cellIndex];
+      if (!header || header.colSpan !== 1 || cell.cellIndex === 0) return null;
+      const group = text(row.querySelector('th[scope=row]') || row.cells[0]);
+      const value = text(cell); if (!value) return null;
+      return [cell, [group,text(header),value].filter(Boolean).join(' · ')];
+    }
+    function hide() {
+      clearTimeout(timer);
+      if (owner) {
+        const ids = (owner.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id && id!==tip.id);
+        if (ids.length) owner.setAttribute('aria-describedby',ids.join(' ')); else owner.removeAttribute('aria-describedby');
+      }
+      owner = null; tip.hidden = true;
+    }
+    function show(event) {
+      const target = event.target; if (!(target instanceof Element) || tip.contains(target)) return;
+      const item = detail(target); if (!item) { hide(); return; }
+      clearTimeout(timer);
+      if (owner !== item[0]) {
+        hide(); owner=item[0];
+        owner.setAttribute('aria-describedby',[owner.getAttribute('aria-describedby'),tip.id].filter(Boolean).join(' '));
+      }
+      tip.textContent=item[1]; tip.hidden=false;
+      const box=owner.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+      const x=box.left+(box.width-w)/2, below=box.bottom+4;
+      tip.style.left=Math.max(8,Math.min(x,document.documentElement.clientWidth-w-8))+'px';
+      tip.style.top=Math.max(6,below+h+8<=window.innerHeight?below:box.top-h-4)+'px';
+    }
+    function leave(event) {
+      const next = event.relatedTarget;
+      if (next instanceof Node && (tip.contains(next) || owner?.contains(next))) return;
+      clearTimeout(timer); timer=setTimeout(hide,140);
+    }
+    document.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')show(e)});
+    document.addEventListener('pointerout',leave);
+    document.addEventListener('focusin',show);
+    document.addEventListener('focusout',leave);
+    document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')show(e)});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+    document.addEventListener('keydown',e=>{
+      if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      const target=e.target;
+      if (!(target instanceof Element) || !target.matches('.askdo-table-scroll,td[data-askdo-focus]')) return;
+      const table=target.matches('td')?target.closest('table'):target.querySelector('table');
+      const rows=table?.tBodies[0]?.rows; if (!rows?.length) return;
+      const cell=target.closest('td');
+      let i=cell?cell.parentNode.sectionRowIndex:0, j=cell?cell.cellIndex:1;
+      if (cell) {
+        if(e.key==='ArrowUp')i--; if(e.key==='ArrowDown')i++;
+        if(e.key==='ArrowLeft')j--; if(e.key==='ArrowRight')j++;
+      }
+      const next=rows[i]?.cells[j]; if (!next || !detail(next)) return;
+      e.preventDefault(); next.tabIndex=-1; next.dataset.askdoFocus=''; next.focus();
+    });
+    document.addEventListener('change',hide);
+    document.addEventListener('scroll',hide,true); window.addEventListener('resize',hide);
+  }
+  if (document.body) install(); else document.addEventListener('DOMContentLoaded',install,{once:true});
+})();
+</script>
+</body></html>

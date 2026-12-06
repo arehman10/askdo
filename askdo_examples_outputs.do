@@ -45,7 +45,7 @@ if "`example'" == "custom_draft" {
         vars(mpg foreign) provider(claude) run repair(2) ///
         saving("make-dashboard.do") replace
     display as text "Checked dashboard: " as result `"`r(dashboard)'"'
-    display as text "Read make-dashboard.do to see how the saved file was made."
+    display as text "With the same variables loaded, run do make-dashboard.do to rebuild the page locally."
     exit
 }
 if "`example'" == "custom_preview" {
