@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.10** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
+Version **0.7.11** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -23,7 +23,7 @@ which askdo
 
 Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.10`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.11`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
@@ -181,6 +181,15 @@ askdo dashboard mpg price, by(foreign) ci saving("cars.html")
 ```
 
 You can also describe a custom dashboard in a live question or draft. The provider specifies the summaries and designs the interactive view. Askdo calculates the summaries locally in Java and checks the page and its controls in Chrome, Edge or Chromium. The built-in gallery command above works offline. Its tables show group names on the left and center numbers under their headings. If the group has Stata value labels, readers see those names.
+
+**Explore every variable in a dashboard.** Load Stata’s example car data and type
+
+```stata
+sysuse auto, clear
+askdo "Build a dashboard of this dataset.", vars(_all) run
+```
+
+The AI chooses the charts. A separate variable explorer includes every field allowed by your privacy settings, even if none of the charts uses it. For example, you can see how many cars have a recorded make or repair record and inspect the average mileage. Askdo calculates the explorer locally using all observations and no weights. It shows available and missing counts for text and numeric fields, and a mean for numeric fields when available. Individual text values stay out of the explorer. Small cells are suppressed. To give the AI a narrower choice of fields, use a list such as `vars(mpg foreign)`.
 
 The plan supports counts, missing values, means, medians, sums, minima, maxima and percentages for 0/1 indicators. It can compare categories of one variable and use a positive weight for means, sums and percentages. Request the median without a weight. With askdo installed, run a dashboard do-file saved by 0.7.8 on updated data to rebuild the page without another provider request. If an older do-file contains a Python block, draft the dashboard again with this version to get a Java-based replay.
 

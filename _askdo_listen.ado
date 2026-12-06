@@ -1,6 +1,7 @@
 program define _askdo_listen, rclass
     version 19
-    syntax [, VARS(varlist) MODEL(string) PROVider(name) PRIVacy(name) FOLLOWUP RUN REPLACE]
+    syntax [, VARS(string) MODEL(string) PROVider(name) PRIVacy(name) FOLLOWUP RUN REPLACE]
+    if `: length local vars' _askdo_expand_vars `macval(vars)'
     local desktop = ("`c(mode)'" != "batch" & "`c(console)'" != "console")
     if !`desktop' {
         display as error "askdo listen needs desktop Stata. Enter a typed askdo question in batch mode."
@@ -20,7 +21,9 @@ program define _askdo_listen, rclass
         exit
     }
     // Java puts the approved transcript in the request local. Never parse it as Stata source.
-    javacall askdo.StataBridge live, jars(askdo.jar askdo-gson-2.13.2.jar)
+    local bridge_method live
+    if "`dashboard_all'" == "1" local bridge_method liveWithAllVariables
+    javacall askdo.StataBridge `bridge_method', jars(askdo.jar askdo-gson-2.13.2.jar)
     return add
     return local status "`live_status'"
     if `: length local dashboard_path' > 0 return local dashboard `"`macval(dashboard_path)'"'

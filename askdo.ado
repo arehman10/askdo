@@ -1,4 +1,4 @@
-*! askdo 0.7.10 05dec2026
+*! askdo 0.7.11 06dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -40,7 +40,7 @@ program define askdo, rclass
         return add
         exit
     }
-    capture noisily syntax [anything(name=request id="question")] [, VARS(varlist) MODEL(string) PROVider(name) KEYFile(string) PRIVacy(name) REPair(string) RUN FOLLOWUP RESET HISTORY REPLACE]
+    capture noisily syntax [anything(name=request id="question")] [, VARS(string) MODEL(string) PROVider(name) KEYFile(string) PRIVacy(name) REPair(string) RUN FOLLOWUP RESET HISTORY REPLACE]
     if _rc {
         // syntax reads if, in, using, = and a comma as Stata grammar. A question needs quotation marks.
         local rc = _rc
@@ -50,6 +50,7 @@ program define askdo, rclass
         }
         exit `rc'
     }
+    if `: length local vars' _askdo_expand_vars `macval(vars)'
     if "`reset'`history'" != "" & (`: length local request' > 0 | "`run'`followup'`vars'`model'`provider'`privacy'`repair'" != "" | ("`reset'" != "" & "`history'" != "")) {
         display as error "use reset or history on its own"
         exit 198
@@ -79,7 +80,9 @@ program define askdo, rclass
     local dashboard_cwd `"`c(pwd)'"'
     local stata_version "`c(stata_version)'"
     local desktop = ("`c(mode)'" != "batch" & "`c(console)'" != "console")
-    javacall askdo.StataBridge live, jars(askdo.jar askdo-gson-2.13.2.jar)
+    local bridge_method live
+    if "`dashboard_all'" == "1" local bridge_method liveWithAllVariables
+    javacall askdo.StataBridge `bridge_method', jars(askdo.jar askdo-gson-2.13.2.jar)
     return add
     return local status "`live_status'"
     if `: length local dashboard_path' > 0 return local dashboard `"`macval(dashboard_path)'"'
@@ -90,6 +93,15 @@ program define askdo, rclass
     }
     return local answer `"`macval(live_answer)'"'
     if "`history'" != "" return local commands `"`macval(live_commands)'"'
+end
+
+// Preserve an explicit _all before Stata expands it into individual variable names.
+program define _askdo_expand_vars
+    version 19.0
+    local all = strtrim(`"`macval(0)'"') == "_all"
+    syntax varlist
+    c_local dashboard_all `all'
+    c_local vars `varlist'
 end
 
 // After an error from a subcommand: if the line reads like a question, say how to ask it.
@@ -347,9 +359,10 @@ end
 
 program define _askdo_draft, rclass
     version 19.0
-    syntax [anything(name=request id="request")] [using/] [, VARS(varlist) MODEL(string) PROVider(name) ///
+    syntax [anything(name=request id="request")] [using/] [, VARS(string) MODEL(string) PROVider(name) ///
         REVISE RUN SAVing(string) REPLACE PRIVacy(name) REPair(string) ALLOWFile TRANSCRIPT(string) KEYFile(string)]
 
+    if `: length local vars' _askdo_expand_vars `macval(vars)'
     if `: length local using' == 0 & ("`allowfile'" != "" | `: length local transcript' > 0) {
         display as error "allowfile and transcript() apply to a file specified with using."
         exit 198
@@ -429,6 +442,7 @@ program define _askdo_draft, rclass
     local stata_version "`c(stata_version)'"
     local desktop = ("`c(mode)'" != "batch" & "`c(console)'" != "console")
     local bridge_method prepare
+    if "`dashboard_all'" == "1" local bridge_method prepareWithAllVariables
     if `: length local using' > 0 local bridge_method prepareAttachment
     capture noisily javacall askdo.StataBridge `bridge_method', jars(askdo.jar askdo-gson-2.13.2.jar)
     local rc = _rc

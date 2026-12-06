@@ -118,6 +118,7 @@ the AI which variables to look at. For example, with the auto data loaded:{p_end
 {phang}{opt vars(varlist)} limits which variables the AI can look up or
 summarize. By default it can look up variables in the current dataset. It
 starts with up to 100 variable descriptions and can search for more.
+In a {help askdo##customdashboard:custom dashboard}, typing {cmd:vars(_all)} also adds a local explorer for all eligible variables.
 Commands you approve still run with Stata's usual access to the data.{p_end}
 
 {phang}{opt followup} continues the conversation. A question without this
@@ -648,6 +649,22 @@ another name, include it in your request, for example {it:save as cars.html}.
 To see the actual path immediately after the command, type:{p_end}
 
 {p 8 8 2}{cmd:display "`r(dashboard)'"}{p_end}
+
+{pstd}{bf:Explore every variable.} With the car data loaded, type{p_end}
+
+{p 8 12 2}{cmd:askdo "Build a dashboard of this dataset.",} {cmd:///}{break}
+{cmd:vars(_all) run}{p_end}
+
+{pstd}The AI chooses which variables to chart. Askdo also adds a local
+variable explorer with every field allowed by your privacy settings. In the
+car data, look up {cmd:make} for text coverage, {cmd:rep78} for missing repair
+records, or {cmd:mpg} for mean mileage. The explorer uses all observations
+and no weights. It reports available and missing counts for text and numeric
+fields, and means for numeric fields when available. It suppresses small cells
+and does not display individual text values. Use a list such as
+{cmd:vars(mpg foreign)} to limit the fields the AI can use.{p_end}
+
+{phang}{stata _askdo_help_example outputs custom_all:Run: Explore all variables in the car data}. Uses your configured provider's API credits and a local browser.{p_end}
 
 {pstd}You can also use {cmd:askdo draft} and save the do-file. For
 example, enter the following command with the car data loaded in a fresh

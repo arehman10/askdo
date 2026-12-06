@@ -40,6 +40,12 @@ if "`example'" == "custom_live" {
     display as text "Checked dashboard: " as result `"`r(dashboard)'"'
     exit
 }
+if "`example'" == "custom_all" {
+    askdo "Build a dashboard of this dataset.", vars(_all) run
+    display as text "Open the variable explorer to inspect make, mpg, and rep78."
+    display as result `"`r(dashboard)'"'
+    exit
+}
 if "`example'" == "custom_draft" {
     askdo draft "Make a dashboard comparing mileage by car origin.", ///
         vars(mpg foreign) provider(claude) run repair(2) ///
