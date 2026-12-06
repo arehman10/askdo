@@ -657,14 +657,26 @@ To see the actual path immediately after the command, type:{p_end}
 
 {pstd}The AI chooses which variables to chart. Askdo also adds a local
 variable explorer with every field allowed by your privacy settings. In the
-car data, look up {cmd:make} for text coverage, {cmd:rep78} for missing repair
-records, or {cmd:mpg} for mean mileage. The explorer uses all observations
-and no weights. It reports available and missing counts for text and numeric
-fields, and means for numeric fields when available. It suppresses small cells
-and does not display individual text values. Use a list such as
-{cmd:vars(mpg foreign)} to limit the fields the AI can use.{p_end}
+car data, select {cmd:mpg} to see how many cars fall in each mileage range,
+then choose {cmd:price} to see the distribution in dollars. The chart changes
+offline. The explorer uses all observations and no weights. Neighboring ranges
+are combined when a positive count is too small to show. A numeric field with
+no data or too few observations has no chart. Askdo also withholds the chart
+when its bars could reveal a suppressed count, for example if only one value
+is missing and the minimum cell size is two.{p_end}
 
-{phang}{stata _askdo_help_example outputs custom_all:Run: Explore all variables in the car data}. Uses your configured provider's API credits and a local browser.{p_end}
+{pstd}Choose {cmd:make} for text coverage or {cmd:rep78} for missing repair
+records. The explorer reports available and missing counts for text and numeric
+fields and means for numeric fields when available. It suppresses small cells
+and keeps individual text values out of the display. A narrower list, such as
+{cmd:vars(mpg foreign)}, limits the fields the AI can use.{p_end}
+
+{pstd}To update an existing HTML page, install the new askdo package and run
+the saved all-variable dashboard do-file again. The replay recalculates the
+charts locally. If you only kept the HTML, repeat the original dashboard
+request. {browse "https://github.com/arehman10/askdo/blob/main/examples/dashboards/auto-variable-chart.do":Get the runnable car example}.{p_end}
+
+{phang}{stata _askdo_help_example outputs custom_all:Run: Chart mileage and price in the variable explorer}. Uses your configured provider's API credits and a local browser.{p_end}
 
 {pstd}You can also use {cmd:askdo draft} and save the do-file. For
 example, enter the following command with the car data loaded in a fresh

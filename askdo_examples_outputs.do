@@ -42,7 +42,8 @@ if "`example'" == "custom_live" {
 }
 if "`example'" == "custom_all" {
     askdo "Build a dashboard of this dataset.", vars(_all) run
-    display as text "Open the variable explorer to inspect make, mpg, and rep78."
+    display as text "Select mpg in the variable explorer to chart mileage, then select price to chart dollars."
+    display as text "Select make to see coverage for a text field."
     display as result `"`r(dashboard)'"'
     exit
 }
