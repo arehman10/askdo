@@ -1,4 +1,4 @@
-*! askdo 0.7.4 05dec2026
+*! askdo 0.7.5 05dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -152,7 +152,7 @@ end
 
 program define _askdo_setup, rclass
     version 19.0
-    syntax [name(name=provider)] [, STATUS TEST FORGET KEYFile(string)]
+    syntax [name(name=provider)] [, STATUS TEST FORGET KEYFile(string) TRUST(name)]
     local action "configure"
     local options "`status' `test' `forget'"
     local noptions : word count `options'
@@ -161,6 +161,18 @@ program define _askdo_setup, rclass
         exit 198
     }
     if `noptions' == 1 local action "`status'`test'`forget'"
+    if "`trust'" != "" {
+        if "`provider'" != "" | `noptions' | `: length local keyfile' {
+            display as error "Use trust() by itself, for example: askdo setup, trust(windows)"
+            exit 198
+        }
+        local trust = lower("`trust'")
+        if !inlist("`trust'", "java", "windows") {
+            display as error "Choose trust(java) or trust(windows)."
+            exit 198
+        }
+        local action "trust"
+    }
     if `: length local keyfile' {
         if "`provider'" == "" | !inlist("`action'", "configure", "test") {
             display as error "With keyfile(), name a provider and choose setup or test."
@@ -179,6 +191,7 @@ program define _askdo_setup, rclass
     return local default_provider "`setup_default'"
     return local openai "`setup_openai'"
     return local claude "`setup_claude'"
+    return local trust "`setup_trust'"
 end
 
 program define _askdo_enrich, rclass

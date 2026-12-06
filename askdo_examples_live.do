@@ -10,6 +10,22 @@ if "`recipe'" == "setup_status" {
     return list
     exit
 }
+if "`recipe'" == "setup_trust" {
+    * Read the current setting before trying either mode.
+    askdo setup, status
+    local previous "`r(trust)'"
+    if c(os) != "Windows" {
+        display as text "This operating system uses Java's certificate settings."
+        exit
+    }
+    * An explicitly configured Java trust store stops the example here.
+    askdo setup, trust(windows)
+    display as text "Active certificate setting: " as result "`r(trust)'"
+    askdo setup, trust(java)
+    if "`previous'" == "windows" askdo setup, trust(windows)
+    askdo setup, status
+    exit
+}
 if "`recipe'" == "setup_keyfile" {
     if c(mode) == "batch" | c(console) == "console" {
         display as text "Use desktop Stata to choose a private OpenAI key file."

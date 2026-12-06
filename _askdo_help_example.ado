@@ -8,6 +8,11 @@ program define _askdo_help_example
     }
     quietly findfile askdo_examples_`group'.do
     local source `"`r(fn)'"'
+    if "`group'" == "live" & "`example'" == "setup_trust" {
+        * This offline recipe only changes the session's trust choice, then restores it.
+        do `"`source'"' `example'
+        exit
+    }
     local prior_frame "`c(frame)'"
     local prior_directory `"`c(pwd)'"'
     tempfile stem

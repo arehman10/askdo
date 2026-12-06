@@ -226,11 +226,21 @@ this Stata session. On Windows you can also save an entered key for future sessi
 The provider bills API use to the account that owns the key.{p_end}
 
 {phang}{cmd:askdo setup} [{it:provider}]{cmd:, status} shows where each key
-comes from and which provider Stata will use. This check works offline.{p_end}
+comes from, which provider Stata will use, and the active certificate trust
+setting in {cmd:r(trust)}. This check works offline.{p_end}
 
 {phang}{cmd:askdo setup} [{it:provider}]{cmd:, test} asks for the provider's
 model list to check that the key works. The request contains no question
 or observations.{p_end}
+
+{marker certificates}{...}
+{phang}{bf:Choose which certificates askdo trusts.} Askdo starts each Stata
+session with Java's certificate settings. On Windows, {cmd:askdo setup, trust(windows)}
+uses the certificates in the current user's Windows Trusted Root Certification
+Authorities store for askdo's connections to OpenAI and Claude. Enter the
+command on its own. Choosing the setting is local. To switch back during
+the same session, type {cmd:askdo setup, trust(java)}. See
+{help askdo##certcheck:Check a certificate error on Windows}.{p_end}
 
 {phang}{cmd:askdo setup} {it:provider}{cmd:, forget} removes the key that
 askdo holds for that provider in memory or in its saved key store. To revoke
@@ -245,6 +255,7 @@ for batch jobs and default model settings.{p_end}
 
 {pstd}{bf:Try it in Stata}{p_end}
 {phang}{stata _askdo_help_example live setup_status:Run: Check where Stata finds your provider keys}. Offline. Shows key sources.{p_end}
+{phang}{stata _askdo_help_example live setup_trust:Run: Try the certificate trust settings}. Offline. On Windows, shows both settings and restores your starting choice.{p_end}
 {phang}{stata _askdo_help_example live setup_keyfile:Run: Choose a private OpenAI key file}. Interactive desktop. Imports it for this session and checks its source offline.{p_end}
 {phang}{stata _askdo_help_example live setup_dialog:Run: Open masked Claude setup}. Interactive desktop. Apply to change setup or cancel to leave it.{p_end}
 {phang}{stata _askdo_help_example live setup_test:Run: Test OpenAI account access}. Contacts the provider for its model list. Requires an OpenAI key.{p_end}
@@ -1284,6 +1295,20 @@ and the numeric return code of the reproduced error in {cmd:r(error)}.{p_end}
 or later. If Stata already loaded askdo's Java code before you updated the
 package, reopen Stata to use the new code.{p_end}
 
+{marker certcheck}{...}
+{phang}{bf:Check a certificate error on Windows.} If Java cannot verify
+the provider's HTTPS connection and your organization uses certificates
+trusted by Windows, try these commands after restarting Stata.{p_end}
+
+{p 8 8 2}{cmd:askdo setup, trust(windows)}{p_end}
+{p 8 8 2}{cmd:askdo setup openai, test}{p_end}
+{p 8 8 2}{cmd:askdo setup, status}{p_end}
+
+{pstd}Use {cmd:askdo setup claude, test} for a Claude key. The test contacts
+the provider for its model list. If your organization explicitly configures
+a Java trust store, askdo declines the switch. Keep {cmd:trust(java)} and
+ask your IT team to check the certificate chain for the provider.{p_end}
+
 {phang}{bf:A batch job needs a key.} Set {cmd:OPENAI_API_KEY} or
 {cmd:ANTHROPIC_API_KEY} in the environment used to start Stata, or use a
 previously saved Windows key. Askdo looks first for a key entered in the
@@ -1375,10 +1400,11 @@ Use {cmd:matrix list r(table)} to inspect it.{p_end}
 report. {cmd:askdo report save} also returns the output path in {cmd:r(file)}.{p_end}
 
 {phang}{bf:Setup.} {cmd:r(status)} can be {cmd:configured}, {cmd:cancelled},
-{cmd:status}, {cmd:tested}, or {cmd:forgotten}. {cmd:r(provider)} names the
+{cmd:status}, {cmd:tested}, {cmd:trust}, or {cmd:forgotten}. {cmd:r(provider)} names the
 selected provider and {cmd:r(default_provider)} the current default when
 available. {cmd:r(openai)} and {cmd:r(claude)} give each key source as
-{cmd:session}, {cmd:environment}, {cmd:saved}, or {cmd:missing}.{p_end}
+{cmd:session}, {cmd:environment}, {cmd:saved}, or {cmd:missing}.
+{cmd:r(trust)} is {cmd:java} or {cmd:windows}.{p_end}
 
 {phang}{bf:Privacy and undo.} {cmd:r(privacy)} is the selected privacy level.
 After {cmd:askdo pii}, {cmd:r(marked)} lists manual marks and {cmd:r(detected)}
