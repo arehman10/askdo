@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.15** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
+Version **0.8.2** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -23,11 +23,55 @@ which askdo
 
 Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.15`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.8.2`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
 In desktop Stata, open `help askdo`, choose a topic, and click a worked example to try its commands. The examples say which ones run locally and which use a provider.
+
+## Plan and verify a Stata run
+
+Use these offline commands for reviewed do-files, without a provider key.
+
+
+1. Draft with `askdo draft "…", saving("analysis.do")` if wanted, or use any existing Stata do-file. Review the specific code yourself. Include any nested do-files as declared inputs and list dynamically used ado dependencies in `requires()`; automatic discovery is not exhaustive.
+2. Put the do-file and the approved inputs in the project folder. Predeclare independent expected numbers and absolute tolerances in `expected.csv` with header `metric,expected,abs_tol`. Your script should write a CSV with header `metric,actual`.
+3. In that folder:
+
+       askdo bundle plan using analysis.do, saving(plan.json) kind(synthetic) ///
+           inputs(input.dta) outputs(audit.csv table.csv) checks(expected.csv) audit(audit.csv) ///
+           goal("Table 1") design("Eligible sample and declared weight") settings("Seed 42")
+
+       * Only after reviewing and approving the code and relevant inputs:
+       do analysis.do
+       askdo bundle record using plan.json, saving(receipt.json)
+       askdo bundle verify using receipt.json, plan(plan.json)
+
+Use `inputs()` and `outputs()` as lists, quoting each filename only if it contains spaces. Select new filenames for the plan, receipt and outputs. Plans and receipts live together. This feature never runs your code itself. A receipt reporting `checks_passed` says the declared audit matched and fingerprints were recorded. It is not proof a particular process ran, that a design is valid, that all outputs were inspected, or that the code had no unlisted side effects. Keep files and fingerprints within the approved project. A failed check or absent output is returned as a status, so do-files should assert that `r(status)` is what they need. Use the existing `askdo bundle` and approved replay process for its separate purpose.
+
+### What the receipt establishes
+
+A plan binds the do-file, selected inputs and check file by exact bytes, plus the Stata release and detected/declared ado versions. A receipt stores the declared results, observed audit and output fingerprints. Verification is read-only and reports stale when the current evidence no longer matches. It does not rewrite past receipts. Input kind (synthetic, approved, unavailable) is separate from check status. An approved label is the operator’s declaration, not approval conferred by the tool. See `help askdo##run_receipt` for syntax.
+
+### Verify the exact sample and final report
+
+In addition to the numeric audit, prepare independent references before the run and
+add the outputs and options below to the plan:
+
+    outputs(audit.csv sample.csv report.html observed_args.txt) ///
+    benchmarks(sample.csv expected_sample.csv report.html expected_report.html) ///
+    invocation(observed_args.txt expected_args.txt)
+
+Have the reviewed do-file write sorted stable sample IDs to sample.csv, write the
+final report to report.html, and log its received positional arguments to
+observed_args.txt in a stable format. Do not record secrets in those arguments.
+Exact comparisons match the entire deterministic file byte for byte; they don't
+interpret arbitrary report formats or ignore timestamps. The arguments reflect
+what the script reports, not independent proof of execution. Anything listed
+only in outputs() and not checked through these options or audit() is labeled
+fingerprint_only. It can become stale, but the receipt makes no claim about
+its content. Generate a new plan and receipt rather than reusing private
+0.8.1-dev JSON.
 
 ### Use a local key file
 
@@ -351,4 +395,3 @@ Type `askdo pii` to check which identifiers are protected. `askdo privacy, last`
 Attique Ur Rehman, Economist, Enterprise Analysis Unit, Development Economics, World Bank. [Author’s website](https://sites.google.com/view/attique-ur-rehman)
 
 Gson 2.13.2 is bundled under the terms in [askdo-gson-license.txt](askdo-gson-license.txt).
-

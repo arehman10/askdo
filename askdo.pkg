@@ -18,6 +18,9 @@ f _askdo_example.ado
 f _askdo_bundle.ado
 f _askdo_listen.ado
 f askdo.ado
+f _askdo_doctor.ado
+f _askdo_profile.ado
+f _askdo_local.ado
 f _askdo_prepare_attachment.ado
 f _askdo_dashboard.ado
 f _askdo_graph.ado

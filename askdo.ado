@@ -1,7 +1,12 @@
-*! askdo 0.7.15 06dec2026
+*! askdo 0.8.2 06dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
+    if inlist(`"`macval(subcommand)'"', "doctor", "profile", "local") {
+        _askdo_`subcommand' `macval(rest)'
+        return add
+        exit
+    }
     if `"`macval(subcommand)'"' == "setup" {
         _askdo_setup `macval(rest)'
         return add

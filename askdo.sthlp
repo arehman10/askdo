@@ -1,6 +1,7 @@
 {smcl}
 {vieweralsosee "suso" "help suso"}{...}
 {vieweralsosee "survEye" "help survEye"}{...}
+{viewerjumpto "Start offline" "askdo##offline_start"}{...}
 {viewerjumpto "Quick start" "askdo##quick"}{...}
 {viewerjumpto "Run the examples" "askdo##runexamples"}{...}
 {viewerjumpto "Choose a command" "askdo##syntax"}{...}
@@ -20,6 +21,7 @@
 {viewerjumpto "Build a full report" "askdo##book"}{...}
 {viewerjumpto "Why did my coefficient change?" "askdo##compare"}{...}
 {viewerjumpto "Compare wave definitions" "askdo##harmonize"}{...}
+{viewerjumpto "Plan, record, and verify a run" "askdo##run_receipt"}{...}
 {viewerjumpto "Share and replay an analysis" "askdo##bundle"}{...}
 {viewerjumpto "What the AI can see" "askdo##privacy"}{...}
 {viewerjumpto "Undo changes and fix errors" "askdo##undo"}{...}
@@ -38,6 +40,34 @@ directly from the data in memory. Those commands work without an API key.{p_end}
 {pstd}{help askdo##quick:Quick start} | {help askdo##runexamples:Run examples} | {help askdo##syntax:Choose a command} |
 {help askdo##privacy:What the AI can see} | {help askdo##results:Stored results}.
 Use the Viewer's {bf:Jump to} menu to reach any section on this page.{p_end}
+
+{marker offline_start}{...}
+{title:Inspect your data offline}
+
+{pstd}These commands do not contact an AI provider, require an API key, or run
+generated code. They do not write a do-file automatically.{p_end}
+
+{p 8 8 2}{cmd:askdo doctor}{p_end}
+{p 8 8 2}{cmd:sysuse auto}{p_end}
+{p 8 8 2}{cmd:askdo profile price mpg make if foreign == 1}{p_end}
+{p 8 8 2}{cmd:askdo local "average mpg"}{p_end}
+{p 8 8 2}{cmd:askdo local "profile price mpg"}{p_end}
+
+{phang}{cmd:askdo doctor} checks the local package, without testing access to an
+AI provider. Finding a JAR does not prove Java can load it.{p_end}
+{phang}{cmd:askdo profile} [{it:varlist}] {ifin} reports missing and nonmissing
+counts, and means for numeric variables. Without a varlist it profiles all
+variables in the active frame. Counts refer to the selected observations;
+the numeric means exclude missing values. A mean of category or date codes is usually not meaningful. String values are not printed. Local output can still be sensitive if you share your Stata log.{p_end}
+{phang}{cmd:askdo local} accepts the quoted patterns {cmd:"average varname"},
+{cmd:"mean varname"}, and {cmd:"profile"} with optional variable names. Use full
+variable names (ASCII in this route). This is not a general natural-language model. Unknown patterns
+stop with return code 198 and never fall back to a provider. A missing variable gives code 111, and asking for the mean of a string gives code 109.
+For conditions, use the explicit {cmd:askdo profile} syntax.{p_end}
+{phang}{cmd:askdo local} returns {cmd:r(route)} and {cmd:r(sent_remote)} (zero).
+A mean also returns {cmd:r(N)} and {cmd:r(mean)}. Existing AI question and
+draft syntax is unchanged for quoted prompts. The exact unquoted first words {cmd:doctor}, {cmd:profile}, and {cmd:local} are now reserved for offline subcommands. See {help askdo##privacy:What the AI can see}
+before using it.{p_end}
 
 {marker quick}{...}
 {title:Quick start}
@@ -582,8 +612,16 @@ underspecified activity can return {cmd:Review}.
 {phang}{cmd:scheme(oslo)} and {cmd:scheme(oslo2005)} apply the 2005 Oslo Manual
 types Product, Process, Marketing and Organizational. {cmd:scheme(oslo2018)}
 uses Product and Business process. One description can contain more than one
-type. {cmd:None} means the response explicitly reports no innovation;
-{cmd:Review} means the available text is inconclusive.
+type. For the 2005 scheme askdo checks all four types separately and asks for
+the respondent's words supporting each selected type. For example, a new
+customer service and a significantly different method of delivering it may
+qualify as {cmd:Product + Process}. {opt reason()} retains the passage
+covering the supporting words. If an assigned type lacks a verifiable
+quotation, the row receives {cmd:Review}. {cmd:None} means the description
+clearly reports no qualifying innovation. {cmd:Review} means the available
+text is inconclusive. When text includes a labeled answer and staff notes on
+separate lines, askdo checks evidence against the answer. A quote found only
+in an interviewer's or coder's note sends the row to {cmd:Review}.
 {browse "https://www.oecd.org/en/publications/oslo-manual_9789264013100-en.html":2005 manual} |
 {browse "https://www.oecd.org/en/publications/2018/10/oslo-manual-2018_g1g9373b/full-report/component-9.html":2018 definitions}.{p_end}
 {phang}{stata _askdo_help_example live classify_oslo:Run: Code an innovation response using the four-type scheme} |
@@ -1337,6 +1375,68 @@ mark so that Excel opens it correctly.{p_end}
 {phang}{stata _askdo_help_example research codebooks:Run: Compare a CSV codebook with a Stata dataset}. Local. Read the generated decision sheet.{p_end}
 {phang}{stata _askdo_help_example research office_codebooks:Run: Compare an Excel sheet with a Word questionnaire table}. Local. Run with no Word document open in Stata's putdocx.{p_end}
 {phang}{view askdo_examples_research.do, adopath asis:Read the do-file}.{p_end}
+
+{marker run_receipt}{...}
+{title:Plan, record, and verify a run}
+
+{pstd}Use these local commands with a reviewed do-file, whether it came
+from {cmd:askdo draft} or you wrote it yourself. The commands do not run
+the do-file, install packages, or contact a provider.{p_end}
+
+{p 8 12 2}{cmd:askdo bundle plan using analysis.do, saving(plan.json)}
+{cmd:kind(synthetic) inputs(input.dta) outputs(audit.csv table.csv)}
+{cmd:checks(expected.csv) audit(audit.csv)}{p_end}
+{p 8 12 2}{cmd:do analysis.do}{p_end}
+{p 8 12 2}{cmd:askdo bundle record using plan.json, saving(receipt.json)}{p_end}
+{p 8 12 2}{cmd:askdo bundle verify using receipt.json, plan(plan.json)}{p_end}
+
+{phang}{cmd:plan} saves fingerprints for the selected do-file, inputs, and
+discoverable or explicitly declared dependencies. Set {cmd:kind(synthetic)},
+{cmd:kind(approved)}, or {cmd:kind(unavailable)}. Use {cmd:requires()} for
+dependencies hidden behind macros or called scripts. Optional {cmd:goal()},
+{cmd:design()} and {cmd:settings()} record your purpose, sample and methods,
+and relevant execution settings.{p_end}
+{phang}Name files relative to the plan folder in {cmd:inputs()},
+{cmd:outputs()}, {cmd:checks()} and {cmd:audit()}. Quote each individual
+filename containing spaces. The plan and receipt must be new files and
+kept together. Use new output paths. These commands verify declared files,
+not unknown side effects. Keep receipts and logs private when they contain
+sensitive information.{p_end}
+{phang}Use {cmd:checks()} and {cmd:audit()} together or omit both. The
+expected CSV header is {cmd:metric,expected,abs_tol}. The generated audit
+CSV header is {cmd:metric,actual}; name it in {cmd:outputs()}. Use unique,
+simple metric names and finite decimal values. Declare tolerances and
+results independently before running the do-file.{p_end}
+{phang}For exact checks use {cmd:benchmarks(sample.csv expected_sample.csv report.html expected_report.html)}.
+Give each output followed by its independently prepared reference. Both
+the sample manifest and the final report must be in {cmd:outputs()}.
+Use stable IDs and sort the sample manifest. Exact comparison checks the
+whole file byte for byte, including formatting. Prefer deterministic files;
+for output with timestamps or other changing metadata, validate the
+published values separately and do not call the unexamined file checked.{p_end}
+{phang}Optional {cmd:invocation(observed_args.txt expected_args.txt)} compares
+the arguments written by the reviewed do-file with a predeclared argument
+file. Include the observed file in {cmd:outputs()}. Write arguments in a
+stable format, one per line, and never include credentials. This checks the
+reported arguments; it does not prove what was executed. A reviewed
+entry-point do-file with fixed arguments and sealed helper do-files is
+another way to make the intended invocation explicit.{p_end}
+{phang}The receipt labels outputs as {cmd:numeric_audit}, {cmd:exact_reference},
+{cmd:reported_arguments}, or {cmd:fingerprint_only}. A fingerprint-only
+file is tracked for later changes, not checked for correctness. Only
+declared comparisons contribute to {cmd:checks_passed}.{p_end}
+{phang}{cmd:record} does not attest execution. It compares the audit with
+the declared checks and records fingerprints for available outputs.
+{cmd:verify} compares current evidence with an existing receipt, without
+rewriting it. A changed input, output, do-file, dependency, or Stata
+environment can make a previous receipt stale.{p_end}
+{phang}Check {cmd:r(status)} in a do-file. Common values are
+{cmd:checks_passed}, {cmd:checks_failed}, {cmd:invalid_audit},
+{cmd:missing_outputs}, {cmd:outputs_unchecked}, {cmd:blocked}, and
+{cmd:stale}. {cmd:r(kind)} is the input kind; {cmd:r(evidence)} is the file.
+Matching the declared checks does not validate the research design or
+prove other side effects did not occur.{p_end}
+
 
 {marker bundle}{...}
 {title:Share and replay an analysis}
