@@ -1,4 +1,4 @@
-*! askdo 0.7.8 05dec2026
+*! askdo 0.7.9 05dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -152,10 +152,17 @@ end
 
 program define _askdo_setup, rclass
     version 19.0
-    syntax [name(name=provider)] [, STATUS TEST FORGET KEYFile(string) TRUST(name) STORE(name)]
+    syntax [name(name=provider)] [, STATUS TEST FORGET KEYFile(string) PERM TRUST(name) STORE(name)]
     local action "configure"
     local options "`status' `test' `forget'"
     local noptions : word count `options'
+    if "`perm'" != "" {
+        if "`provider'" == "" | `: length local keyfile' == 0 | `noptions' | "`trust'`store'" != "" {
+            display as error "Use perm with a named provider and keyfile() only, for example: askdo setup openai, keyfile(openai.key) perm"
+            exit 198
+        }
+        local action "savekey"
+    }
     if `noptions' > 1 {
         display as error "Choose one setup action: status, test, or forget."
         exit 198
@@ -186,7 +193,7 @@ program define _askdo_setup, rclass
         local action "trust"
     }
     if `: length local keyfile' {
-        if "`provider'" == "" | !inlist("`action'", "configure", "test") {
+        if "`provider'" == "" | !inlist("`action'", "configure", "test", "savekey") {
             display as error "With keyfile(), name a provider and choose setup or test."
             exit 198
         }

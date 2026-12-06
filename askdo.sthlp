@@ -213,6 +213,26 @@ file intact. Status shows where Stata found the key.{p_end}
 {p 8 8 2}{cmd:askdo setup claude, keyfile("~/private/claude.key")}{p_end}
 {p 8 8 2}{cmd:askdo setup claude, status}{p_end}
 
+{pstd}{bf:Remember a key file on Windows.} To use the key in future Stata
+sessions, add {opt perm} to setup for the named provider. Here
+{cmd:openai.key} is in Stata's current folder. A full path also works.{p_end}
+
+{p 8 8 2}{cmd:askdo setup openai, keyfile("openai.key") perm}{p_end}
+{p 8 8 2}{cmd:askdo setup openai, status}{p_end}
+
+{pstd}For Claude, use {cmd:askdo setup claude, keyfile("claude.key") perm}.
+The import runs locally. Windows encrypts the saved key for the current user
+account using its Data Protection API (DPAPI). Subsequent sessions can use
+the saved copy if you move the original file. Without {opt perm}, the import
+lasts for this session.{p_end}
+
+{pstd}Status reports {cmd:session} immediately after importing. After
+restarting Stata, run status again. It reports {cmd:saved}, or
+{cmd:environment} if the provider's environment key takes precedence.
+Use {cmd:askdo setup openai, forget} or {cmd:askdo setup claude, forget}
+to remove askdo's session and saved copies for that provider.
+To test a connection, use {opt test} in a separate command.{p_end}
+
 {pstd}You can also use {opt keyfile(filename)} with a new draft, a typed
 question, or AI text enrichment. Add {opt provider(name)} to choose the account.
 An explicit file takes precedence over the session, saved and environment keys.
@@ -279,6 +299,7 @@ for batch jobs and default model settings.{p_end}
 {phang}{stata _askdo_help_example live setup_store:Run: Change OpenAI response storage}. Offline. Tries both settings and restores the one you started with.{p_end}
 {phang}{stata _askdo_help_example live setup_trust:Run: Inspect automatic certificate selection}. Offline. Shows the available settings and restores your starting preference.{p_end}
 {phang}{stata _askdo_help_example live setup_keyfile:Run: Choose a private OpenAI key file}. Interactive desktop. Imports it for this session and checks its source offline.{p_end}
+{phang}{stata _askdo_help_example live setup_keyfile_perm:Run: Choose an OpenAI key to remember on Windows}. Interactive desktop. Asks for confirmation before saving or replacing the encrypted copy. Works offline.{p_end}
 {phang}{stata _askdo_help_example live setup_dialog:Run: Open masked Claude setup}. Interactive desktop. Apply to change setup or cancel to leave it.{p_end}
 {phang}{stata _askdo_help_example live setup_test:Run: Test OpenAI account access}. Contacts the provider for its model list. Requires an OpenAI key.{p_end}
 {phang}{stata _askdo_help_example live setup_forget:Run: Review and optionally forget a stored Claude key}. Interactive desktop. A separate confirmation is required before askdo removes its stored key.{p_end}

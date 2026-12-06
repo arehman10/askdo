@@ -45,7 +45,12 @@ if "`recipe'" == "setup_trust" {
     askdo setup, status
     exit
 }
-if "`recipe'" == "setup_keyfile" {
+if inlist("`recipe'", "setup_keyfile", "setup_keyfile_perm") {
+    local remember = "`recipe'" == "setup_keyfile_perm"
+    if `remember' & c(os) != "Windows" {
+        display as text "Saving an encrypted key from a file requires Windows."
+        exit
+    }
     if c(mode) == "batch" | c(console) == "console" {
         display as text "Use desktop Stata to choose a private OpenAI key file."
         exit
@@ -55,7 +60,14 @@ if "`recipe'" == "setup_keyfile" {
     local selection : copy global `picker'
     capture macro drop `picker'
     if `"`macval(selection)'"' == "" exit
-    askdo setup openai, keyfile(`"`macval(selection)'"')
+    if `remember' {
+        capture window stopbox rusure "Save this OpenAI key for future Stata sessions under your Windows account? This replaces any OpenAI key previously saved by askdo."
+        if _rc exit
+        askdo setup openai, keyfile(`"`macval(selection)'"') perm
+    }
+    else {
+        askdo setup openai, keyfile(`"`macval(selection)'"')
+    }
     askdo setup openai, status
     exit
 }

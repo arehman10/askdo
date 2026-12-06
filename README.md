@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.8** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
+Version **0.7.9** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -23,7 +23,7 @@ which askdo
 
 Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.8`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.9`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
@@ -39,6 +39,17 @@ askdo setup openai, status
 ```
 
 On a Mac, for example, use `askdo setup claude, keyfile("~/private/claude.key")`. Importing the key selects that provider for this Stata session and makes no network request. You can also put `provider(claude) keyfile("...")` on a new draft, a typed question or AI text enrichment. An explicit file takes precedence over a session, saved or environment key. An unreadable or invalid file stops the request. Store the file outside shared folders and source control. A managed laptop still needs approved Stata packages, provider access and permission to share the selected material.
+
+**Use the key again after restarting Stata on Windows.** If `openai.key` is in Stata's current folder, run
+
+```stata
+askdo setup openai, keyfile("openai.key") perm
+askdo setup openai, status
+```
+
+For Claude, use `askdo setup claude, keyfile("claude.key") perm`. A full path also works. The import makes no API call. Windows encrypts the saved copy for your current user account with its Data Protection API (DPAPI). After a successful import, later sessions can use that copy even if you move the source file. Without `perm`, the import lasts for the current session.
+
+Status reports `session` immediately after importing. Restart Stata and run the same status command to see `saved`, or `environment` when the provider's environment variable takes precedence. To remove askdo's session and saved copies for one provider, run `askdo setup openai, forget` or `askdo setup claude, forget`. Your original file and environment variable stay under your control.
 
 ### Check a provider connection
 
