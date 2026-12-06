@@ -11,18 +11,23 @@ if "`recipe'" == "setup_status" {
     exit
 }
 if "`recipe'" == "setup_trust" {
-    * Read the current setting before trying either mode.
+    * Remember the preference, which may be auto even when Windows is in use.
     askdo setup, status
-    local previous "`r(trust)'"
-    if c(os) != "Windows" {
-        display as text "This operating system uses Java's certificate settings."
-        exit
+    local previous "`r(trust_mode)'"
+    askdo setup, trust(auto)
+    local automatic "`r(trust)'"
+    display as text "Automatic selection chose " as result "`automatic'"
+    local rc = 0
+    if "`automatic'" == "windows" {
+        capture noisily askdo setup, trust(windows)
+        local rc = _rc
     }
-    * An explicitly configured Java trust store stops the example here.
-    askdo setup, trust(windows)
-    display as text "Active certificate setting: " as result "`r(trust)'"
-    askdo setup, trust(java)
-    if "`previous'" == "windows" askdo setup, trust(windows)
+    if !`rc' {
+        capture noisily askdo setup, trust(java)
+        local rc = _rc
+    }
+    askdo setup, trust(`previous')
+    if `rc' exit `rc'
     askdo setup, status
     exit
 }

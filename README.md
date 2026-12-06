@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.5** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.6** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -21,7 +21,7 @@ net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main"
 which askdo
 ```
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.5`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.6`. After updating, use your usual askdo question. Certificate selection is automatic. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 In desktop Stata, open `help askdo`, choose a topic, and click a worked example to try its commands. The examples say which ones run locally and which use a provider.
 
@@ -36,20 +36,18 @@ askdo setup openai, status
 
 On a Mac, for example, use `askdo setup claude, keyfile("~/private/claude.key")`. Importing the key selects that provider for this Stata session and makes no network request. You can also put `provider(claude) keyfile("...")` on a new draft, a typed question or AI text enrichment. An explicit file takes precedence over a session, saved or environment key. An unreadable or invalid file stops the request. Store the file outside shared folders and source control. A managed laptop still needs approved Stata packages, provider access and permission to share the selected material.
 
-### Check a certificate error on Windows
+### Check a provider connection
 
-Askdo starts with Java’s certificate settings. If Java reports a certificate-chain error and your organization uses certificates trusted by Windows, restart Stata after updating askdo. Then run these commands in the same session.
+Askdo automatically uses Windows’ trusted root certificates when available. An explicit Java trust-store configuration, including a `lib/security/jssecacerts` file in the Java installation, takes precedence. Askdo uses Java’s settings on other operating systems and if it cannot initialize the Windows store. This applies to its connections to OpenAI and Claude.
 
 ```stata
-askdo setup, trust(windows)
-askdo setup openai, test
 askdo setup, status
-display "`r(trust)'"
+display "`r(trust_mode)' / `r(trust)'"
 ```
 
-The first command selects Windows’ trusted root certificates for askdo’s connections to both OpenAI and Claude. Selecting the mode is local. The second command uses your existing OpenAI key to request the model list. For Claude, use `askdo setup claude, test`. A successful test confirms access to that model list.
+Status works offline. For example, `auto / windows` means that automatic selection chose Windows certificates. To test access to the model list with your configured key, run `askdo setup openai, test` or `askdo setup claude, test`. If the certificate check fails, askdo reports the error without retrying the request with a different store.
 
-Status reports `windows` or `java`. Use `askdo setup, trust(java)` to switch back, or restart Stata to begin a new session with Java’s defaults. If an explicit Java trust store is configured, askdo declines the switch to Windows. Ask your IT team to check that configuration.
+If your IT team asks you to select a specific store for this session, run `askdo setup, trust(java)` or, on Windows, `askdo setup, trust(windows)`. An explicit Java trust-store setting prevents a switch to Windows. Use `askdo setup, trust(auto)` to return to automatic selection. Each new Stata session starts in `auto`.
 
 ## Turn a file of instructions into a do-file
 

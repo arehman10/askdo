@@ -1,4 +1,4 @@
-*! askdo 0.7.5 05dec2026
+*! askdo 0.7.6 05dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -163,12 +163,12 @@ program define _askdo_setup, rclass
     if `noptions' == 1 local action "`status'`test'`forget'"
     if "`trust'" != "" {
         if "`provider'" != "" | `noptions' | `: length local keyfile' {
-            display as error "Use trust() by itself, for example: askdo setup, trust(windows)"
+            display as error "Use trust() by itself, for example: askdo setup, trust(auto)"
             exit 198
         }
         local trust = lower("`trust'")
-        if !inlist("`trust'", "java", "windows") {
-            display as error "Choose trust(java) or trust(windows)."
+        if !inlist("`trust'", "auto", "java", "windows") {
+            display as error "Choose trust(auto), trust(java), or trust(windows)."
             exit 198
         }
         local action "trust"
@@ -192,6 +192,7 @@ program define _askdo_setup, rclass
     return local openai "`setup_openai'"
     return local claude "`setup_claude'"
     return local trust "`setup_trust'"
+    return local trust_mode "`setup_trust_mode'"
 end
 
 program define _askdo_enrich, rclass
