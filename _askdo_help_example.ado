@@ -8,8 +8,9 @@ program define _askdo_help_example
     }
     quietly findfile askdo_examples_`group'.do
     local source `"`r(fn)'"'
-    if "`group'" == "live" & inlist("`example'", "setup_trust", "setup_store") {
-        * These offline recipes change one session setting, then restore it.
+    if "`group'" == "live" & inlist("`example'", "setup_trust", "setup_store", ///
+            "setup_keyfile", "setup_keyfile_perm", "setup_claude_keyfile_perm") {
+        * These setup examples need neither a sample dataset nor an output directory.
         do `"`source'"' `example'
         exit
     }

@@ -40,16 +40,27 @@ askdo setup openai, status
 
 On a Mac, for example, use `askdo setup claude, keyfile("~/private/claude.key")`. Importing the key selects that provider for this Stata session and makes no network request. You can also put `provider(claude) keyfile("...")` on a new draft, a typed question or AI text enrichment. An explicit file takes precedence over a session, saved or environment key. An unreadable or invalid file stops the request. Store the file outside shared folders and source control. A managed laptop still needs approved Stata packages, provider access and permission to share the selected material.
 
-**Use the key again after restarting Stata on Windows.** If `openai.key` is in Stata's current folder, run
+**Keep a key across Windows Stata sessions.** The `perm` option requires askdo 0.7.9 or later. Run `which askdo` to check the installed version. Run the example for the provider you use, or run each once to save both keys. Stata looks in its current folder for these filenames. You can also give the full path to a private key file.
+
+**OpenAI**
 
 ```stata
 askdo setup openai, keyfile("openai.key") perm
-askdo setup openai, status
 ```
 
-For Claude, use `askdo setup claude, keyfile("claude.key") perm`. A full path also works. The import makes no API call. Windows encrypts the saved copy for your current user account with its Data Protection API (DPAPI). After a successful import, later sessions can use that copy even if you move the source file. Without `perm`, the import lasts for the current session.
+**Claude (Anthropic)**
 
-Status reports `session` immediately after importing. Restart Stata and run the same status command to see `saved`, or `environment` when the provider's environment variable takes precedence. To remove askdo's session and saved copies for one provider, run `askdo setup openai, forget` or `askdo setup claude, forget`. Your original file and environment variable stay under your control.
+```stata
+askdo setup claude, keyfile("claude.key") perm
+```
+
+Windows encrypts each key for your user account. You can move the original file after setup. Both imports work offline. Omitting `perm` loads the key for the current session.
+
+After restarting Stata, run `askdo setup, status` to check both providers. A stored key shows as `saved`. If OpenAI’s `OPENAI_API_KEY` or Claude’s `ANTHROPIC_API_KEY` is set, that provider shows `environment` and askdo uses the environment key. Immediately after import, the source shows as `session`.
+
+To remove one provider’s saved key, run `askdo setup openai, forget` or `askdo setup claude, forget`.
+
+If saving the encrypted copy returns `r(603)` on a managed Windows laptop, Stata can read your existing key file at startup. Add the appropriate `askdo setup` line to your personal `profile.do`, using the full file path and omitting `perm`. Keep the key file in that location. The startup file contains only the command and the path. After a restart, `askdo setup, status` should show `session` for that provider. [Stata startup files](https://www.stata.com/support/faqs/programming/profile-do-file/)
 
 ### Check a provider connection
 

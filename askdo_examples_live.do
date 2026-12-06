@@ -45,30 +45,37 @@ if "`recipe'" == "setup_trust" {
     askdo setup, status
     exit
 }
-if inlist("`recipe'", "setup_keyfile", "setup_keyfile_perm") {
-    local remember = "`recipe'" == "setup_keyfile_perm"
+if inlist("`recipe'", "setup_keyfile", "setup_keyfile_perm", "setup_claude_keyfile_perm") {
+    local provider openai
+    local service OpenAI
+    if "`recipe'" == "setup_claude_keyfile_perm" {
+        local provider claude
+        local service Claude
+    }
+    local remember = "`recipe'" != "setup_keyfile"
     if `remember' & c(os) != "Windows" {
         display as text "Saving an encrypted key from a file requires Windows."
         exit
     }
     if c(mode) == "batch" | c(console) == "console" {
-        display as text "Use desktop Stata to choose a private OpenAI key file."
+        display as text "Use desktop Stata to choose a private `service' key file."
         exit
     }
-    tempname picker
-    capture window fopen `picker' "Choose your OpenAI API key file" "Key files|*.key|All files|*.*"
+    tempname chooser
+    local picker askdo`chooser'
+    capture window fopen `picker' "Choose your `service' API key file" "Key files|*.key|All files|*.*"
     local selection : copy global `picker'
     capture macro drop `picker'
     if `"`macval(selection)'"' == "" exit
     if `remember' {
-        capture window stopbox rusure "Save this OpenAI key for future Stata sessions under your Windows account? This replaces any OpenAI key previously saved by askdo."
+        capture window stopbox rusure "Save this `service' key for future Stata sessions under your Windows account? This replaces any `service' key previously saved by askdo."
         if _rc exit
-        askdo setup openai, keyfile(`"`macval(selection)'"') perm
+        askdo setup `provider', keyfile(`"`macval(selection)'"') perm
     }
     else {
-        askdo setup openai, keyfile(`"`macval(selection)'"')
+        askdo setup `provider', keyfile(`"`macval(selection)'"')
     }
-    askdo setup openai, status
+    askdo setup `provider', status
     exit
 }
 if "`recipe'" == "setup_dialog" {
