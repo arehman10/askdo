@@ -49,7 +49,9 @@ per gallon and {cmd:foreign} identifies domestic and foreign cars.{p_end}
 
 {p 4 8 2}{bf:2. Ask a question.} If this is your first AI request and you
 need a key, Stata opens setup. Choose OpenAI or Claude, enter your API key,
-and click {bf:Apply}. Your original question continues automatically.{p_end}
+and click {bf:Apply}. Your original question continues automatically.
+With OpenAI, askdo requests response storage by default. You can
+{help askdo##openai_store:turn it off before your first question}.{p_end}
 
 {p 8 8 2}{cmd:askdo "What is the average mileage?", vars(mpg)}{p_end}
 
@@ -226,12 +228,25 @@ this Stata session. On Windows you can also save an entered key for future sessi
 The provider bills API use to the account that owns the key.{p_end}
 
 {phang}{cmd:askdo setup} [{it:provider}]{cmd:, status} shows where each key
-comes from, which provider Stata will use, and the certificate trust
-preference and store in use. This check works offline.{p_end}
+comes from, which provider Stata will use, the OpenAI response storage
+setting, and the certificate trust preference and store in use. This check works offline.{p_end}
 
 {phang}{cmd:askdo setup} [{it:provider}]{cmd:, test} asks for the provider's
 model list to check that the key works. The request contains no question
 or observations.{p_end}
+
+{marker openai_store}{...}
+{phang}{bf:Choose whether OpenAI stores responses.} Each new Stata session
+starts with storage on. Before sending a question or document, type the first
+command below to request {cmd:store=false} on subsequent OpenAI Responses
+API calls. The second command restores the default, {cmd:store=true}.
+Each command works offline, requires no key and keeps your provider selection.{p_end}
+
+{p 8 8 2}{cmd:askdo setup openai, store(off)}{p_end}
+{p 8 8 2}{cmd:askdo setup openai, store(on)}{p_end}
+
+{phang}To check the setting, type {cmd:askdo setup, status}, then
+{cmd:display "`r(openai_store)'"}. See {help askdo##providerstorage:What OpenAI can retain}.{p_end}
 
 {marker certificates}{...}
 {phang}{bf:How askdo checks provider certificates.} Each session starts
@@ -261,6 +276,7 @@ for batch jobs and default model settings.{p_end}
 
 {pstd}{bf:Try it in Stata}{p_end}
 {phang}{stata _askdo_help_example live setup_status:Run: Check where Stata finds your provider keys}. Offline. Shows key sources.{p_end}
+{phang}{stata _askdo_help_example live setup_store:Run: Change OpenAI response storage}. Offline. Tries both settings and restores the one you started with.{p_end}
 {phang}{stata _askdo_help_example live setup_trust:Run: Inspect automatic certificate selection}. Offline. Shows the available settings and restores your starting preference.{p_end}
 {phang}{stata _askdo_help_example live setup_keyfile:Run: Choose a private OpenAI key file}. Interactive desktop. Imports it for this session and checks its source offline.{p_end}
 {phang}{stata _askdo_help_example live setup_dialog:Run: Open masked Claude setup}. Interactive desktop. Apply to change setup or cancel to leave it.{p_end}
@@ -620,6 +636,14 @@ check the page without requesting a fix. With {cmd:privacy(strict)}, the
 browser still checks the page and skips requests for display fixes.
 If the checks still fail, Stata
 reports the problem and leaves the final HTML file unwritten.{p_end}
+
+{pstd}If the local browser cannot start, check that Chrome, Edge or Chromium
+opens on this computer. Keep the same data and pending dashboard in Stata.
+After a live question, retry with {cmd:askdo, run repair(0)}. After an
+{cmd:askdo draft} request, use {cmd:askdo draft, run repair(0)}. Both
+commands reuse the pending dashboard without a new model request. If startup
+keeps failing, ask IT whether the browser permits headless use and local
+debugging.{p_end}
 
 {pstd}{bf:Use the built-in dashboard.}{p_end}
 {pstd}Write one HTML file that readers can open in a browser. With Stata's
@@ -1212,9 +1236,18 @@ file paths with a marker and sends the rest of the sentence unchanged; a web
 address is not a local path and is sent as written. A survey answer that
 holds one of these is not sent at all (see
 {help askdo##enrich:Turn text answers into new variables}). With {opt allowtext}, identifiers
-inside selected answers can reach the provider. Read the text before sharing it.
-OpenAI requests use
-{cmd:store=false}.{p_end}
+inside selected answers can reach the provider. Read the text before sharing it.{p_end}
+
+{marker providerstorage}{...}
+{phang}{bf:What OpenAI can retain.} The privacy level controls what askdo
+sends. At every privacy level, including strict, askdo requests storage
+for OpenAI Responses API calls by default. This includes questions, drafts,
+follow-ups and any review or repair requests. To opt out for future calls in
+this session, use {help askdo##openai_store:askdo setup openai, store(off)}.
+OpenAI says it normally keeps stored responses for at least 30 days. For
+organizations with Zero Data Retention enabled, OpenAI treats the storage
+flag as false. Separate rules cover abuse-monitoring logs. See
+{browse "https://developers.openai.com/api/docs/guides/your-data":OpenAI's data controls}.{p_end}
 
 {pstd}{bf:Try it in Stata}{p_end}
 {phang}{stata _askdo_help_example live private_request:Run: Inspect a drafting request under strict privacy}. Uses provider credit. Prints the latest outbound request for the public example data.{p_end}
@@ -1408,13 +1441,14 @@ Use {cmd:matrix list r(table)} to inspect it.{p_end}
 report. {cmd:askdo report save} also returns the output path in {cmd:r(file)}.{p_end}
 
 {phang}{bf:Setup.} {cmd:r(status)} can be {cmd:configured}, {cmd:cancelled},
-{cmd:status}, {cmd:tested}, {cmd:trust}, or {cmd:forgotten}. {cmd:r(provider)} names the
+{cmd:status}, {cmd:tested}, {cmd:trust}, {cmd:store}, or {cmd:forgotten}. {cmd:r(provider)} names the
 selected provider and {cmd:r(default_provider)} the current default when
 available. {cmd:r(openai)} and {cmd:r(claude)} give each key source as
 {cmd:session}, {cmd:environment}, {cmd:saved}, or {cmd:missing}.
 {cmd:r(trust_mode)} gives the session preference ({cmd:auto}, {cmd:windows},
 or {cmd:java}). {cmd:r(trust)} gives the store in use ({cmd:windows} or
-{cmd:java}).{p_end}
+{cmd:java}). After {cmd:askdo setup, status}, {cmd:r(openai_store)} gives
+the OpenAI response storage preference ({cmd:on} or {cmd:off}).{p_end}
 
 {phang}{bf:Privacy and undo.} {cmd:r(privacy)} is the selected privacy level.
 After {cmd:askdo pii}, {cmd:r(marked)} lists manual marks and {cmd:r(detected)}

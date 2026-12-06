@@ -10,6 +10,20 @@ if "`recipe'" == "setup_status" {
     return list
     exit
 }
+if "`recipe'" == "setup_store" {
+    askdo setup, status
+    local previous "`r(openai_store)'"
+    capture noisily askdo setup openai, store(off)
+    local rc = _rc
+    if !`rc' {
+        capture noisily askdo setup openai, store(on)
+        local rc = _rc
+    }
+    askdo setup openai, store(`previous')
+    if `rc' exit `rc'
+    askdo setup, status
+    exit
+}
 if "`recipe'" == "setup_trust" {
     * Remember the preference, which may be auto even when Windows is in use.
     askdo setup, status

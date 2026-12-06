@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.6** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
+Version **0.7.7** requires Stata 19 or later with Java 17 or later. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -21,7 +21,9 @@ net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main"
 which askdo
 ```
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.6`. After updating, use your usual askdo question. Certificate selection is automatic. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.7`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+
+**Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
 In desktop Stata, open `help askdo`, choose a topic, and click a worked example to try its commands. The examples say which ones run locally and which use a provider.
 
@@ -157,6 +159,8 @@ askdo dashboard mpg price, by(foreign) ci saving("cars.html")
 
 You can also describe a custom dashboard in a live question or draft. That route uses a provider, Python 3 configured in Stata and local Chrome or Edge to check the page and its controls. The built-in gallery command above works offline.
 
+If the custom dashboard stops because the browser could not start, check that Chrome, Edge or Chromium opens locally. Keep the same data and pending dashboard in Stata. After a live question, retry with `askdo, run repair(0)`. After an `askdo draft` request, use `askdo draft, run repair(0)`. Both commands reuse the pending dashboard without another model request. If startup keeps failing, ask IT whether your browser permits headless use and local debugging.
+
 ## Map GPS locations
 
 When a survey dataset has a latitude and a longitude, you can inspect its locations before analysis. With the relevant data in memory, name the latitude first, followed by the longitude. Supply decimal degrees.
@@ -229,6 +233,8 @@ askdo enrich note, pattern("T([0-9]+)") group(1) generate(ticket1 ticket2) numer
 ```
 
 ## Choose what the provider sees
+
+**OpenAI response storage.** At every privacy level, including strict, askdo defaults to `store=true` for OpenAI Responses API calls. This covers questions, drafts, follow-ups and any automatic review or repair requests. `askdo setup, status` returns the preference in `r(openai_store)` (`on` or `off`). OpenAI says it normally keeps stored responses for at least 30 days. For organizations with Zero Data Retention enabled, it treats the flag as false. Separate rules cover abuse-monitoring logs. [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data)
 
 A draft uses your question, Stata version and the permitted metadata for variables named in `vars()`. Its observation rows stay in Stata. For live questions, standard privacy can share rounded summaries for variables with at least five nonmissing observations. `askdo privacy strict` keeps numeric summaries and command results local and skips automatic provider repair. `askdo privacy open` permits eligible exact numeric results. Text sent for AI coding and audio sent for transcription are separate transfers.
 

@@ -1,4 +1,4 @@
-*! askdo 0.7.6 05dec2026
+*! askdo 0.7.7 05dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes
@@ -152,7 +152,7 @@ end
 
 program define _askdo_setup, rclass
     version 19.0
-    syntax [name(name=provider)] [, STATUS TEST FORGET KEYFile(string) TRUST(name)]
+    syntax [name(name=provider)] [, STATUS TEST FORGET KEYFile(string) TRUST(name) STORE(name)]
     local action "configure"
     local options "`status' `test' `forget'"
     local noptions : word count `options'
@@ -161,6 +161,18 @@ program define _askdo_setup, rclass
         exit 198
     }
     if `noptions' == 1 local action "`status'`test'`forget'"
+    if "`store'" != "" {
+        if "`provider'" != "openai" | `noptions' | "`trust'" != "" | `: length local keyfile' {
+            display as error "Use store() by itself with askdo setup openai."
+            exit 198
+        }
+        local store = lower("`store'")
+        if !inlist("`store'", "on", "off") {
+            display as error "Choose store(on) or store(off)."
+            exit 198
+        }
+        local action "store"
+    }
     if "`trust'" != "" {
         if "`provider'" != "" | `noptions' | `: length local keyfile' {
             display as error "Use trust() by itself, for example: askdo setup, trust(auto)"
@@ -193,6 +205,7 @@ program define _askdo_setup, rclass
     return local claude "`setup_claude'"
     return local trust "`setup_trust'"
     return local trust_mode "`setup_trust_mode'"
+    return local openai_store "`setup_openai_store'"
 end
 
 program define _askdo_enrich, rclass
