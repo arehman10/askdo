@@ -108,6 +108,14 @@ if "`recipe'" == "setup_forget" {
     exit
 }
 
+if "`recipe'" == "three_facts" {
+    sysuse auto, clear
+    askdo "Give me three facts comparing domestic and foreign cars on mileage, price and weight. Give each group's mean and number of cars, with units.", ///
+        vars(foreign mpg price weight) privacy(standard)
+    tabstat mpg price weight, by(foreign) statistics(n mean) columns(statistics)
+    exit
+}
+
 if "`recipe'" == "conversation" {
     sysuse auto, clear
     askdo "Describe the mileage variable.", vars(mpg) provider(openai) model(gpt-6-luna)

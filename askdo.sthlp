@@ -151,7 +151,29 @@ results produced by approved commands are available in Stata. Use
 For {opt privacy()} and {opt repair()}, see {help askdo##privacy:What the AI can see}
 and {help askdo##undo:Undo changes and fix errors}.{p_end}
 
+{pstd}{bf:Ask for three findings from real data.} Load {cmd:sysuse auto},
+then ask a live question comparing groups. In the example below, askdo can
+use the Stata value labels Domestic and Foreign and calculate mean mileage,
+price and weight alongside each group's nonmissing count.{p_end}
+
+{p 8 12 2}{cmd:askdo "Give me three facts comparing domestic and foreign cars on mileage, price and weight. Give each group's mean and number of cars, with units.",} {cmd:///}{break}
+{cmd:vars(foreign mpg price weight) privacy(standard)}{p_end}
+
+{pstd}The 52 domestic cars averaged about 19.8 mpg. The 22 foreign cars
+averaged about 24.8 mpg. Check the figures for all three measures with
+{cmd:tabstat mpg price weight, by(foreign) statistics(n mean)}.{p_end}
+
+{pstd}The live comparison uses one numeric grouping field with 2 to 20
+observed categories that have distinct text labels defined in Stata. The
+measures must be numeric. Under standard privacy, askdo can send category
+labels, nonmissing counts and unweighted means. Numbers are rounded to three
+significant digits. Askdo withholds comparisons that could reveal a count below
+five, including by subtraction. With strict privacy the numbers stay local.
+For weighted or survey estimates, ask for a separate analysis using the
+appropriate weights and design.{p_end}
+
 {pstd}{bf:Try it in Stata}{p_end}
+{phang}{stata _askdo_help_example live three_facts:Run: Compare three facts about domestic and foreign cars}. Uses your chosen provider's API credits, then shows Stata's local table for comparison.{p_end}
 {phang}{stata _askdo_help_example live conversation:Run: Ask about mileage and continue the conversation}. Uses provider credit. Shows followup, history and reset in a fresh session.{p_end}
 {phang}{stata _askdo_help_example live approval:Run: Read proposed code before approving it}. Uses provider credit. Interactive confirmation runs the proposed command on the example data.{p_end}
 {phang}{stata _askdo_help_example live run_command:Run: Run a mileage summary with one correction allowed}. Uses provider credit. Askdo may pause if a command needs your decision.{p_end}

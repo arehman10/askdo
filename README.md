@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.13** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
+Version **0.7.14** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -23,7 +23,7 @@ which askdo
 
 Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.13`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.14`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
@@ -128,6 +128,24 @@ tabulate grp_id
 ```
 
 North/Retail/Small occurs 14 times and receives ID 1. Open `answer.do` to see where the observations are counted and the ties broken. The saved file specifies StataNow 19.5 and runs without a provider account.
+
+## Ask for three findings from real data
+
+With Stata's example automobile data, ask a live question about the 74 cars.
+
+```stata
+sysuse auto, clear
+askdo "Give me three facts comparing domestic and foreign cars on mileage, price and weight. Give each group's mean and number of cars, with units.", ///
+    vars(foreign mpg price weight) privacy(standard)
+```
+
+Askdo can read the category labels and calculate an unweighted mean and a nonmissing count for each group. In this sample the 52 domestic cars averaged about **19.8 mpg** and the 22 foreign cars about **24.8 mpg**. To check the original figures for all three measures in Stata, run
+
+```stata
+tabstat mpg price weight, by(foreign) statistics(n mean) columns(statistics)
+```
+
+The live comparison uses a numeric grouping field with 2–20 observed categories that have distinct text labels defined in Stata. The remaining fields must be numeric. Under standard privacy, askdo can send the category labels and eligible counts and means to your chosen provider. It rounds numerical results to three significant digits and withholds comparisons that could reveal cells below five, including by subtraction. Strict privacy keeps the numbers local. For a weighted estimate or a complex survey, request an analysis that uses the appropriate weights and design.
 
 ## Draft and revise a do-file
 
