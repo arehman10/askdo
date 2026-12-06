@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.12** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
+Version **0.7.13** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -23,7 +23,7 @@ which askdo
 
 Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.12`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.13`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
@@ -190,6 +190,10 @@ askdo "Build a dashboard of this dataset.", vars(_all) run
 ```
 
 The AI chooses the charts. A separate variable explorer includes every field allowed by your privacy settings, even if none of the charts uses it. Select `mpg` to see how many cars fall in each mileage range, then select `price` to switch the chart to dollars. Switching variables works offline. Askdo combines small groups of cars with neighboring ranges when needed to protect counts. For a text field such as `make`, the explorer shows coverage. A numeric field with no data or too few observations has no chart. Askdo also withholds the chart when its bars could reveal a suppressed count, for example when only one value is missing and the minimum cell size is two. Askdo calculates the explorer locally using all observations and no weights. It shows available and missing counts for text and numeric fields, and a mean for numeric fields when available. Individual text values stay out of the explorer. Small cells are suppressed. To give the AI a narrower choice of fields, use a list such as `vars(mpg foreign)`.
+
+**Compare groups in the explorer.** With `mpg` selected, choose `foreign` under **Group by**. Domestic cars average **19.83 mpg** (52 cars) and foreign cars average **24.77 mpg** (22 cars). The bars now show unweighted means. Each category also shows its number of nonmissing mileage values. Choose **None** to return to the frequency distribution. You can change either selector offline.
+
+The grouping menu lists eligible numeric fields with 2–20 distinct nonmissing codes that have Stata value labels or are integers. It displays value labels when available and can display a missing grouping category when disclosure rules permit. For a meaningful text category such as a region, run `encode region, generate(region_group)` before building the page. Its category labels will appear in the HTML. Individual text records stay out of the explorer. If any cell or its complement would disclose a small count, askdo withholds the whole comparison.
 
 An existing HTML file keeps the display it was built with. After updating askdo, run the saved all-variable dashboard do-file again to rebuild the HTML locally. If you only kept the HTML, repeat the original dashboard request. [Download the car dashboard](examples/dashboards/auto-variable-chart.html) · [Rebuild the example in Stata](examples/dashboards/auto-variable-chart.do)
 

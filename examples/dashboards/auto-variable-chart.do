@@ -1,7 +1,8 @@
 * Explore the variables in Stata's public 1978 automobile data.
-* Requires askdo 0.7.12 or later. Run in a writable folder.
+* Requires askdo 0.7.13 or later. Run in a writable folder.
 * Rerunning replaces auto-variable-chart.html. No provider key is needed.
-* Choose mpg or price to chart a numeric variable. Choose make for text coverage.
+* Choose mpg, then Group by foreign to compare mean mileage and counts by car origin.
+* Choose None for the mileage distribution or choose make for text coverage.
 version 19
 preserve
 sysuse auto, clear

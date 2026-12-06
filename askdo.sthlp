@@ -665,6 +665,24 @@ no data or too few observations has no chart. Askdo also withholds the chart
 when its bars could reveal a suppressed count, for example if only one value
 is missing and the minimum cell size is two.{p_end}
 
+{pstd}{bf:Compare means by category.} Select {cmd:mpg}, then choose
+{cmd:foreign} under {bf:Group by}. Domestic cars average 19.83 mpg (52 cars)
+and foreign cars average 24.77 mpg (22 cars). Each bar shows an unweighted
+mean with the count of nonmissing mileage values. Choose {bf:None}, the
+default, to return to the frequency distribution. You can switch either
+selector offline.{p_end}
+
+{pstd}The grouping menu lists eligible numeric fields with 2 to 20 distinct
+nonmissing codes that have value labels or are integers. Stata value labels
+supply category names when available. A missing grouping category can appear
+when its count can be shown. If any cell or its complement would disclose a
+small count, askdo withholds the entire comparison.{p_end}
+
+{pstd}For a meaningful text category such as region, run
+{cmd:encode region, generate(region_group)} before building the page. Its
+category labels will appear in the HTML. The explorer keeps individual text
+records out of the page.{p_end}
+
 {pstd}Choose {cmd:make} for text coverage or {cmd:rep78} for missing repair
 records. The explorer reports available and missing counts for text and numeric
 fields and means for numeric fields when available. It suppresses small cells
@@ -676,7 +694,7 @@ the saved all-variable dashboard do-file again. The replay recalculates the
 charts locally. If you only kept the HTML, repeat the original dashboard
 request. {browse "https://github.com/arehman10/askdo/blob/main/examples/dashboards/auto-variable-chart.do":Get the runnable car example}.{p_end}
 
-{phang}{stata _askdo_help_example outputs custom_all:Run: Chart mileage and price in the variable explorer}. Uses your configured provider's API credits and a local browser.{p_end}
+{phang}{stata _askdo_help_example outputs custom_all:Run: Chart mileage and compare means by origin}. Uses your configured provider's API credits and a local browser.{p_end}
 
 {pstd}You can also use {cmd:askdo draft} and save the do-file. For
 example, enter the following command with the car data loaded in a fresh

@@ -1,4 +1,4 @@
-*! askdo 0.7.12 06dec2026
+*! askdo 0.7.13 06dec2026
 program define askdo, rclass
     version 19.0
     gettoken subcommand rest : 0, parse(" ,") quotes

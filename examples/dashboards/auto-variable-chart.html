@@ -79,7 +79,7 @@ function draw(){
 }
 for(const key of ['measure','origin','sort'])byId(key).addEventListener('change',draw);
 draw();
-</script><section id="askdo-variable-explorer" aria-label="Variable explorer"><header><h2>Variable explorer</h2><p>12 eligible variables in dataset order. Counts and numeric means use the full active dataset without weights. When the sample or either positive count is below 5, both counts are withheld. A mean requires at least 5 nonmissing values.</p></header><details open><summary>All variable summaries</summary><div class="table-scroll"><table id="askdo-variable-table"><thead><tr><th>Variable</th><th>Label</th><th>Stata type</th><th>Nonmissing</th><th>Missing</th><th>Numeric mean</th></tr></thead><tbody><tr data-variable="make" data-kind="string"><th scope="row">make</th><td>Make and model</td><td>str18</td><td>74</td><td>0</td><td>—</td></tr><tr data-variable="price" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 4000&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;4000 to &lt; 6000&quot;,&quot;count&quot;:40},{&quot;label&quot;:&quot;6000 to &lt; 8000&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;8000 to &lt; 12000&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;≥ 12000&quot;,&quot;count&quot;:5}]"><th scope="row">price</th><td>Price</td><td>int</td><td>74</td><td>0</td><td>6165.2568</td></tr><tr data-variable="mpg" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 15&quot;,&quot;count&quot;:8},{&quot;label&quot;:&quot;15 to &lt; 20&quot;,&quot;count&quot;:27},{&quot;label&quot;:&quot;20 to &lt; 25&quot;,&quot;count&quot;:20},{&quot;label&quot;:&quot;25 to &lt; 30&quot;,&quot;count&quot;:12},{&quot;label&quot;:&quot;≥ 30&quot;,&quot;count&quot;:7}]"><th scope="row">mpg</th><td>Mileage (mpg)</td><td>int</td><td>74</td><td>0</td><td>21.297297</td></tr><tr data-variable="rep78" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2.5&quot;,&quot;count&quot;:10},{&quot;label&quot;:&quot;3&quot;,&quot;count&quot;:30},{&quot;label&quot;:&quot;4&quot;,&quot;count&quot;:18},{&quot;label&quot;:&quot;5&quot;,&quot;count&quot;:11}]"><th scope="row">rep78</th><td>Repair record 1978</td><td>int</td><td>69</td><td>5</td><td>3.4057971</td></tr><tr data-variable="headroom" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2.5&quot;,&quot;count&quot;:17},{&quot;label&quot;:&quot;2.5&quot;,&quot;count&quot;:14},{&quot;label&quot;:&quot;3&quot;,&quot;count&quot;:13},{&quot;label&quot;:&quot;3.5&quot;,&quot;count&quot;:15},{&quot;label&quot;:&quot;4&quot;,&quot;count&quot;:10},{&quot;label&quot;:&quot;≥ 4.5&quot;,&quot;count&quot;:5}]"><th scope="row">headroom</th><td>Headroom (in.)</td><td>float</td><td>74</td><td>0</td><td>2.9932432</td></tr><tr data-variable="trunk" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 8&quot;,&quot;count&quot;:5},{&quot;label&quot;:&quot;8 to &lt; 10&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;10 to &lt; 12&quot;,&quot;count&quot;:13},{&quot;label&quot;:&quot;12 to &lt; 14&quot;,&quot;count&quot;:7},{&quot;label&quot;:&quot;14 to &lt; 16&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;16 to &lt; 18&quot;,&quot;count&quot;:20},{&quot;label&quot;:&quot;≥ 18&quot;,&quot;count&quot;:11}]"><th scope="row">trunk</th><td>Trunk space (cu. ft.)</td><td>int</td><td>74</td><td>0</td><td>13.756757</td></tr><tr data-variable="weight" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2000&quot;,&quot;count&quot;:7},{&quot;label&quot;:&quot;2000 to &lt; 2500&quot;,&quot;count&quot;:15},{&quot;label&quot;:&quot;2500 to &lt; 3000&quot;,&quot;count&quot;:13},{&quot;label&quot;:&quot;3000 to &lt; 3500&quot;,&quot;count&quot;:19},{&quot;label&quot;:&quot;3500 to &lt; 4000&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;≥ 4000&quot;,&quot;count&quot;:9}]"><th scope="row">weight</th><td>Weight (lbs.)</td><td>int</td><td>74</td><td>0</td><td>3019.4595</td></tr><tr data-variable="length" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 160&quot;,&quot;count&quot;:8},{&quot;label&quot;:&quot;160 to &lt; 180&quot;,&quot;count&quot;:23},{&quot;label&quot;:&quot;180 to &lt; 200&quot;,&quot;count&quot;:16},{&quot;label&quot;:&quot;200 to &lt; 220&quot;,&quot;count&quot;:20},{&quot;label&quot;:&quot;≥ 220&quot;,&quot;count&quot;:7}]"><th scope="row">length</th><td>Length (in.)</td><td>int</td><td>74</td><td>0</td><td>187.93243</td></tr><tr data-variable="turn" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 35&quot;,&quot;count&quot;:10},{&quot;label&quot;:&quot;35 to &lt; 40&quot;,&quot;count&quot;:23},{&quot;label&quot;:&quot;40 to &lt; 45&quot;,&quot;count&quot;:32},{&quot;label&quot;:&quot;≥ 45&quot;,&quot;count&quot;:9}]"><th scope="row">turn</th><td>Turn circle (ft.)</td><td>int</td><td>74</td><td>0</td><td>39.648649</td></tr><tr data-variable="displacement" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 100&quot;,&quot;count&quot;:14},{&quot;label&quot;:&quot;100 to &lt; 150&quot;,&quot;count&quot;:16},{&quot;label&quot;:&quot;150 to &lt; 200&quot;,&quot;count&quot;:8},{&quot;label&quot;:&quot;200 to &lt; 250&quot;,&quot;count&quot;:17},{&quot;label&quot;:&quot;250 to &lt; 350&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;≥ 350&quot;,&quot;count&quot;:8}]"><th scope="row">displacement</th><td>Displacement (cu. in.)</td><td>int</td><td>74</td><td>0</td><td>197.2973</td></tr><tr data-variable="gear_ratio" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2.6&quot;,&quot;count&quot;:16},{&quot;label&quot;:&quot;2.6 to &lt; 2.8&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;2.8 to &lt; 3&quot;,&quot;count&quot;:12},{&quot;label&quot;:&quot;3 to &lt; 3.2&quot;,&quot;count&quot;:12},{&quot;label&quot;:&quot;3.2 to &lt; 3.4&quot;,&quot;count&quot;:6},{&quot;label&quot;:&quot;3.4 to &lt; 3.6&quot;,&quot;count&quot;:6},{&quot;label&quot;:&quot;≥ 3.6&quot;,&quot;count&quot;:11}]"><th scope="row">gear_ratio</th><td>Gear ratio</td><td>float</td><td>74</td><td>0</td><td>3.0148649</td></tr><tr data-variable="foreign" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;0&quot;,&quot;count&quot;:52},{&quot;label&quot;:&quot;1&quot;,&quot;count&quot;:22}]"><th scope="row">foreign</th><td>Car origin</td><td>byte</td><td>74</td><td>0</td><td>0.2972973</td></tr></tbody></table></div></details><template><style>
+</script><section id="askdo-variable-explorer" aria-label="Variable explorer"><header><h2>Variable explorer</h2><p>12 eligible variables in dataset order. Counts and numeric means use the full active dataset without weights. When the sample or either positive count is below 5, both counts are withheld. A mean requires at least 5 nonmissing values.</p></header><details open><summary>All variable summaries</summary><div class="table-scroll"><table id="askdo-variable-table"><thead><tr><th>Variable</th><th>Label</th><th>Stata type</th><th>Nonmissing</th><th>Missing</th><th>Numeric mean</th></tr></thead><tbody><tr data-variable="make" data-kind="string"><th scope="row">make</th><td>Make and model</td><td>str18</td><td>74</td><td>0</td><td>—</td></tr><tr data-variable="price" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 4000&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;4000 to &lt; 6000&quot;,&quot;count&quot;:40},{&quot;label&quot;:&quot;6000 to &lt; 8000&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;8000 to &lt; 12000&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;≥ 12000&quot;,&quot;count&quot;:5}]"><th scope="row">price</th><td>Price</td><td>int</td><td>74</td><td>0</td><td>6165.2568</td></tr><tr data-variable="mpg" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 15&quot;,&quot;count&quot;:8},{&quot;label&quot;:&quot;15 to &lt; 20&quot;,&quot;count&quot;:27},{&quot;label&quot;:&quot;20 to &lt; 25&quot;,&quot;count&quot;:20},{&quot;label&quot;:&quot;25 to &lt; 30&quot;,&quot;count&quot;:12},{&quot;label&quot;:&quot;≥ 30&quot;,&quot;count&quot;:7}]"><th scope="row">mpg</th><td>Mileage (mpg)</td><td>int</td><td>74</td><td>0</td><td>21.297297</td></tr><tr data-variable="rep78" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2.5&quot;,&quot;count&quot;:10},{&quot;label&quot;:&quot;3&quot;,&quot;count&quot;:30},{&quot;label&quot;:&quot;4&quot;,&quot;count&quot;:18},{&quot;label&quot;:&quot;5&quot;,&quot;count&quot;:11}]"><th scope="row">rep78</th><td>Repair record 1978</td><td>int</td><td>69</td><td>5</td><td>3.4057971</td></tr><tr data-variable="headroom" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2.5&quot;,&quot;count&quot;:17},{&quot;label&quot;:&quot;2.5&quot;,&quot;count&quot;:14},{&quot;label&quot;:&quot;3&quot;,&quot;count&quot;:13},{&quot;label&quot;:&quot;3.5&quot;,&quot;count&quot;:15},{&quot;label&quot;:&quot;4&quot;,&quot;count&quot;:10},{&quot;label&quot;:&quot;≥ 4.5&quot;,&quot;count&quot;:5}]"><th scope="row">headroom</th><td>Headroom (in.)</td><td>float</td><td>74</td><td>0</td><td>2.9932432</td></tr><tr data-variable="trunk" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 8&quot;,&quot;count&quot;:5},{&quot;label&quot;:&quot;8 to &lt; 10&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;10 to &lt; 12&quot;,&quot;count&quot;:13},{&quot;label&quot;:&quot;12 to &lt; 14&quot;,&quot;count&quot;:7},{&quot;label&quot;:&quot;14 to &lt; 16&quot;,&quot;count&quot;:9},{&quot;label&quot;:&quot;16 to &lt; 18&quot;,&quot;count&quot;:20},{&quot;label&quot;:&quot;≥ 18&quot;,&quot;count&quot;:11}]"><th scope="row">trunk</th><td>Trunk space (cu. ft.)</td><td>int</td><td>74</td><td>0</td><td>13.756757</td></tr><tr data-variable="weight" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2000&quot;,&quot;count&quot;:7},{&quot;label&quot;:&quot;2000 to &lt; 2500&quot;,&quot;count&quot;:15},{&quot;label&quot;:&quot;2500 to &lt; 3000&quot;,&quot;count&quot;:13},{&quot;label&quot;:&quot;3000 to &lt; 3500&quot;,&quot;count&quot;:19},{&quot;label&quot;:&quot;3500 to &lt; 4000&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;≥ 4000&quot;,&quot;count&quot;:9}]"><th scope="row">weight</th><td>Weight (lbs.)</td><td>int</td><td>74</td><td>0</td><td>3019.4595</td></tr><tr data-variable="length" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 160&quot;,&quot;count&quot;:8},{&quot;label&quot;:&quot;160 to &lt; 180&quot;,&quot;count&quot;:23},{&quot;label&quot;:&quot;180 to &lt; 200&quot;,&quot;count&quot;:16},{&quot;label&quot;:&quot;200 to &lt; 220&quot;,&quot;count&quot;:20},{&quot;label&quot;:&quot;≥ 220&quot;,&quot;count&quot;:7}]"><th scope="row">length</th><td>Length (in.)</td><td>int</td><td>74</td><td>0</td><td>187.93243</td></tr><tr data-variable="turn" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 35&quot;,&quot;count&quot;:10},{&quot;label&quot;:&quot;35 to &lt; 40&quot;,&quot;count&quot;:23},{&quot;label&quot;:&quot;40 to &lt; 45&quot;,&quot;count&quot;:32},{&quot;label&quot;:&quot;≥ 45&quot;,&quot;count&quot;:9}]"><th scope="row">turn</th><td>Turn circle (ft.)</td><td>int</td><td>74</td><td>0</td><td>39.648649</td></tr><tr data-variable="displacement" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 100&quot;,&quot;count&quot;:14},{&quot;label&quot;:&quot;100 to &lt; 150&quot;,&quot;count&quot;:16},{&quot;label&quot;:&quot;150 to &lt; 200&quot;,&quot;count&quot;:8},{&quot;label&quot;:&quot;200 to &lt; 250&quot;,&quot;count&quot;:17},{&quot;label&quot;:&quot;250 to &lt; 350&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;≥ 350&quot;,&quot;count&quot;:8}]"><th scope="row">displacement</th><td>Displacement (cu. in.)</td><td>int</td><td>74</td><td>0</td><td>197.2973</td></tr><tr data-variable="gear_ratio" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;&lt; 2.6&quot;,&quot;count&quot;:16},{&quot;label&quot;:&quot;2.6 to &lt; 2.8&quot;,&quot;count&quot;:11},{&quot;label&quot;:&quot;2.8 to &lt; 3&quot;,&quot;count&quot;:12},{&quot;label&quot;:&quot;3 to &lt; 3.2&quot;,&quot;count&quot;:12},{&quot;label&quot;:&quot;3.2 to &lt; 3.4&quot;,&quot;count&quot;:6},{&quot;label&quot;:&quot;3.4 to &lt; 3.6&quot;,&quot;count&quot;:6},{&quot;label&quot;:&quot;≥ 3.6&quot;,&quot;count&quot;:11}]"><th scope="row">gear_ratio</th><td>Gear ratio</td><td>float</td><td>74</td><td>0</td><td>3.0148649</td></tr><tr data-variable="foreign" data-kind="numeric" data-distribution="[{&quot;label&quot;:&quot;0&quot;,&quot;count&quot;:52},{&quot;label&quot;:&quot;1&quot;,&quot;count&quot;:22}]"><th scope="row">foreign</th><td>Car origin</td><td>byte</td><td>74</td><td>0</td><td>0.2972973</td></tr></tbody></table></div></details><script type="application/json" data-askdo-groups>[{"name":"foreign","label":"Car origin","levels":["Domestic","Foreign"],"measures":{"price":[{"n":52,"mean":6072.423076923077},{"n":22,"mean":6384.681818181818}],"mpg":[{"n":52,"mean":19.826923076923077},{"n":22,"mean":24.772727272727273}],"headroom":[{"n":52,"mean":3.1538461538461537},{"n":22,"mean":2.6136363636363638}],"trunk":[{"n":52,"mean":14.75},{"n":22,"mean":11.409090909090908}],"weight":[{"n":52,"mean":3317.1153846153848},{"n":22,"mean":2315.909090909091}],"length":[{"n":52,"mean":196.1346153846154},{"n":22,"mean":168.54545454545453}],"turn":[{"n":52,"mean":41.44230769230769},{"n":22,"mean":35.40909090909091}],"displacement":[{"n":52,"mean":233.71153846153845},{"n":22,"mean":111.22727272727273}],"gear_ratio":[{"n":52,"mean":2.806538467223828},{"n":22,"mean":3.507272720336914}],"foreign":[{"n":52,"mean":0.0},{"n":22,"mean":1.0}]}}]</script><template><style>
 :host{all:initial;display:block;box-sizing:border-box;max-width:75rem;margin:1.1rem auto;padding:0 clamp(.7rem,3vw,2.5rem);color:#112e44;font:normal 16px/1.5 system-ui,sans-serif;direction:ltr}
 *,*::before,*::after{box-sizing:border-box}header{border-top:4px solid #008cbb;padding:1rem 1.2rem .7rem;background:#eef6fa}h2{font:700 clamp(1.25rem,2vw,1.6rem) Georgia,serif;margin:0;color:#073b61}header p{max-width:82ch;margin:.35rem 0;color:#364d5a;font-size:.875rem}
 .controls{padding:1rem 1.2rem;border:1px solid #cfdee6;background:#fff}.controls label{display:block;font-weight:650;font-size:.875rem}select{display:block;font:inherit;max-width:100%;width:34rem;margin:.3rem 0 .8rem;padding:.45rem;color:#113e5d;background:white;border:1px solid #6d8795;border-radius:3px}select:focus-visible,summary:focus-visible{outline:3px solid #bd7400;outline-offset:2px}
@@ -107,7 +107,23 @@ draw();
 .dist-detail{border-left:3px solid #72b3c4;padding:.35rem .6rem;background:#f1f7fa;min-height:1.9rem}
 @media(max-width:620px){.dist-layout{--rail:clamp(5rem,30%,10rem);--amount:3.2rem;--gap:.4rem}.dist-bin{min-height:2.15rem}.distribution{padding:1rem .8rem}.dist-scale span{font-size:.66rem}}
 @media print{.distribution{border:0;padding:.5rem 0;break-inside:avoid}.distribution h3{font-size:12pt}.dist-bin{min-height:0;padding:.12rem 0}.dist-detail{display:none}.bin-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact;background:#00799b!important}}
-</style><div class="controls"><label for="askdo-variable-select">Choose a variable</label><select id="askdo-variable-select"></select>
+.pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem;max-width:56rem}.pickers select{width:100%}.overall-note{font-size:.8rem;font-weight:650;color:#38576a;margin:0 0 .2rem}
+.group-comparison{margin:0;padding:1rem 1.2rem .85rem;border:1px solid #cfdee6;border-top:0;background:#fff;color:#112e44}
+.group-comparison h3{margin:0 0 .5rem;font:700 clamp(1.12rem,2.2vw,1.48rem)/1.23 Georgia,serif;color:#073b61;overflow-wrap:anywhere}
+.group-comparison p{color:#385262;font-size:.85rem;line-height:1.4;margin:.6rem 0 0}.group-comparison .group-detail{padding:.35rem .6rem;border-left:3px solid #72b3c4;background:#f1f7fa}
+.group-comparison table{width:100%;table-layout:fixed;border-collapse:collapse;margin:0}.group-col{width:25%}.n-col{width:14%}.group-comparison th,.group-comparison td{padding:.3rem .4rem;overflow-wrap:anywhere}
+.group-comparison thead th{background:#f1f6f8;color:#38576a;font-size:.8rem}.group-comparison tbody th{font:500 .87rem/1.3 system-ui,sans-serif}.group-comparison tbody td:last-child,.group-comparison thead th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.group-comparison tbody tr.active{background:#eef7fa}.mean-pair{display:grid;grid-template-columns:minmax(0,1fr) clamp(3.3rem,10vw,6.6rem);gap:.55rem;align-items:center}.mean-number{font-variant-numeric:tabular-nums;font-size:.88rem;text-align:right}.no-mean{color:#596e7a;font-size:.82rem}
+.mean-track{position:relative;display:block;width:100%;min-width:0;height:1.85rem;background:transparent;border:0;margin:0;padding:0;cursor:pointer}.mean-track:before{content:"";position:absolute;top:.1rem;bottom:.1rem;left:var(--zero);border-left:1px solid #536e80}.mean-track:focus-visible{outline:3px solid #ad6a00;outline-offset:1px}
+.mean-fill{position:absolute;top:50%;height:.85rem;transform:translateY(-50%);background:#00799b;border-radius:1px}.mean-fill.negative{background:#a34f14}.mean-fill.zero{height:.54rem;width:.54rem;border-radius:50%;transform:translate(-50%,-50%);background:#164b68}
+.group-scale{position:relative;min-height:1.35rem;border-top:1px solid #9bb1bd}.group-scale span{position:absolute;top:.18rem;font-size:.7rem;line-height:1.2;transform:translateX(-50%);white-space:nowrap}.group-scale span:first-child{transform:none}.group-scale span:last-child:not(:first-child){transform:translateX(-100%)}
+.group-comparison tfoot td{padding-top:.2rem;border:0}.group-comparison tfoot td:last-child{padding:0}
+@media(max-width:620px){.pickers{grid-template-columns:1fr;gap:0}.group-comparison{padding:1rem .8rem}.group-col{width:22%}.n-col{width:5.35rem}.mean-pair{grid-template-columns:minmax(0,1fr) minmax(2.6rem,28%);gap:.3rem}.group-comparison th,.group-comparison td{padding:.24rem}.group-comparison thead th:last-child{white-space:nowrap}.mean-track{min-height:2.5rem}.group-scale span{font-size:.62rem}}
+@media print{.group-comparison{padding:.5rem 0;border:0}.group-comparison h3{font-size:12pt}.group-detail{display:none}.mean-fill,.mean-track:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.group-comparison tr{break-inside:avoid}}
+</style><div class="controls"><div class="pickers">
+<div><label for="askdo-variable-select">Choose a variable</label><select id="askdo-variable-select"></select></div>
+<div><label for="askdo-group-select">Group by</label><select id="askdo-group-select"><option value="">None</option></select></div>
+</div><p class="overall-note" hidden>Overall summary</p>
 <div id="askdo-variable-summary" role="status" aria-live="polite" aria-atomic="true"><dl>
 <div><dt>Stata type</dt><dd></dd></div><div><dt>Nonmissing</dt><dd></dd></div><div><dt>Missing</dt><dd></dd></div><div><dt>Numeric mean</dt><dd></dd></div>
 </dl></div></div>
@@ -120,6 +136,16 @@ draw();
   </div>
   <p id="askdo-variable-chart-detail" class="dist-detail" role="status" aria-live="polite" aria-atomic="true"></p>
   <p class="dist-message"></p>
+</figure>
+<figure class="group-comparison" id="askdo-group-chart" aria-labelledby="askdo-group-heading" hidden>
+  <figcaption><h3 id="askdo-group-heading"></h3></figcaption>
+  <p class="group-message"></p>
+  <table id="askdo-group-table" aria-labelledby="askdo-group-heading">
+    <colgroup><col class="group-col"><col><col class="n-col"></colgroup>
+    <thead><tr><th scope="col">Group</th><th scope="col">Unweighted mean</th><th scope="col">Nonmissing</th></tr></thead>
+    <tbody></tbody><tfoot aria-hidden="true"><tr><td></td><td><div class="mean-pair"><div class="group-scale"></div></div></td><td></td></tr></tfoot>
+  </table>
+  <p class="group-detail" id="askdo-group-detail" role="status" aria-live="polite" aria-atomic="true"></p>
 </figure>
 </template>
 </section><script>(()=>{
@@ -174,6 +200,63 @@ draw();
       }
     };
   }
+  function attachGroupChart(figure){
+    const heading=figure.querySelector('h3'),table=figure.querySelector('table'),footer=table.tFoot;
+    const body=table.tBodies[0],scale=figure.querySelector('.group-scale');
+    const message=figure.querySelector('.group-message'),detail=figure.querySelector('.group-detail');
+    const numbers=new Intl.NumberFormat('en-US',{maximumSignificantDigits:8}),counts=new Intl.NumberFormat('en-US');
+    function format(value,digits=8){
+      const n=value===0?0:value;
+      return Math.abs(n)>=1e9||(n!==0&&Math.abs(n)<.0001)?n.toExponential(digits-1).replace(/\.?0+e/,'e'):numbers.format(n);
+    }
+    return function renderGroup(row,group){
+      const variable=row.dataset.variable,label=row.cells[1].textContent||variable,text=row.dataset.kind==='string';
+      figure.hidden=!group;figure.dataset.variable=variable;figure.dataset.group=group?.name||'';
+      body.replaceChildren();scale.replaceChildren();detail.textContent='';message.textContent='';
+      if(!group){figure.dataset.state='none';return;}
+      const values=Object.hasOwn(group.measures,variable)?group.measures[variable]:null;
+      const observed=entry=>entry && entry.n>0 && Number.isFinite(entry.mean);
+      const means=values?values.filter(observed).map(entry=>entry.mean):[];
+      const state=text?'string':!values?'withheld':means.length?'ready':'empty';
+      figure.dataset.state=state;heading.textContent=(text?label:'Mean '+label)+' by '+(group.label||group.name);
+      table.hidden=text||!values;detail.hidden=state!=='ready';footer.hidden=state!=='ready';message.hidden=state==='ready';
+      if(state==='string'){message.textContent='Choose a numeric variable to compare group means.';return;}
+      if(state==='withheld'){message.textContent='Group means are withheld for this comparison.';return;}
+      if(state==='empty') message.textContent='No group mean is available for this variable.';
+      else detail.textContent='Select a bar for details.';
+      const extent=means.reduce((largest,value)=>Math.max(largest,Math.abs(value)),0);
+      const left=means.some(v=>v<0)?-1:0, right=means.some(v=>v>0)||left===0?1:0;
+      const position=value=>100*((extent?value/extent:0)-left)/(right-left), zero=position(0);
+      figure.style.setProperty('--zero',zero+'%');
+      const tickValues=extent?[...(left<0?[-extent]:[]),0,...(right>0?[extent]:[])]:[0];
+      for(const value of tickValues){
+        const mark=document.createElement('span');mark.textContent=format(Number(value.toPrecision(3)),3);
+        mark.style.left=position(value)+'%';scale.append(mark);
+      }
+      let previous=null;
+      group.levels.forEach((level,index)=>{
+        const entry=values[index],n=entry?.n||0,tr=body.insertRow();tr.dataset.groupLevel=String(index);
+        const groupName=document.createElement('th');groupName.scope='row';groupName.textContent=level;tr.append(groupName);
+        const cell=tr.insertCell(),nCell=tr.insertCell();nCell.textContent=counts.format(n);
+        if(!observed(entry)){cell.className='no-mean';cell.textContent=n?'Mean unavailable':'No data';return;}
+        const mean=entry.mean,formatted=format(mean),end=position(mean),pair=document.createElement('div');pair.className='mean-pair';
+        const btn=document.createElement('button'),bar=document.createElement('span'),number=document.createElement('span');
+        btn.type='button';btn.className='mean-track';btn.dataset.groupIndex=String(index);btn.dataset.groupLabel=level;btn.dataset.mean=String(mean);btn.dataset.n=String(n);
+        const description=level+' · mean '+formatted+' · '+counts.format(n)+' nonmissing '+(n===1?'observation':'observations');
+        btn.setAttribute('aria-label',description);btn.setAttribute('aria-pressed','false');
+        bar.className='mean-fill'+(mean<0?' negative':mean===0?' zero':'');bar.style.left=Math.min(end,zero)+'%';
+        if(mean!==0)bar.style.width=Math.abs(end-zero)+'%';bar.setAttribute('aria-hidden','true');btn.append(bar);
+        number.className='mean-number';number.textContent=formatted;pair.append(btn,number);cell.append(pair);
+        function inspect(){
+          if(previous===btn)return;
+          if(previous){previous.setAttribute('aria-pressed','false');previous.closest('tr').classList.remove('active');}
+          previous=btn;btn.setAttribute('aria-pressed','true');tr.classList.add('active');detail.textContent=description;
+        }
+        btn.addEventListener('focus',inspect);btn.addEventListener('click',inspect);
+        btn.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')inspect()});
+      });
+    };
+  }
   function start(){
     if(!host || host.shadowRoot || !host.attachShadow) return;
     const header=host.querySelector('header'), details=host.querySelector('details'), template=host.querySelector('template');
@@ -183,10 +266,19 @@ draw();
     const shadow=host.attachShadow({mode:'open'}), controls=template.content.querySelector('.controls');
     shadow.append(template.content.querySelector('style'),header);
     if(!details) return;
-    const chart=template.content.querySelector('#askdo-variable-chart');
-    shadow.append(controls,chart,details); details.open=false;
-    const updateChart=attachDistributionChart(chart);
-    const select=shadow.querySelector('select'), summary=shadow.querySelector('#askdo-variable-summary');
+    const chart=template.content.querySelector('#askdo-variable-chart'),groupChart=template.content.querySelector('#askdo-group-chart');
+    shadow.append(controls,chart,groupChart,details); details.open=false;
+    const updateChart=attachDistributionChart(chart),updateGroup=attachGroupChart(groupChart);
+    const select=shadow.querySelector('#askdo-variable-select'),summary=shadow.querySelector('#askdo-variable-summary');
+    const groupSelect=shadow.querySelector('#askdo-group-select'),note=shadow.querySelector('.overall-note');
+    const payload=host.querySelector('script[type="application/json"][data-askdo-groups]');
+    const groups=new Map();
+    for(const group of JSON.parse(payload?.textContent||'[]')){
+      groups.set(group.name,group);
+      const option=document.createElement('option');option.value=group.name;
+      option.textContent=group.label&&group.label!==group.name?group.name+' — '+group.label:group.name;groupSelect.append(option);
+    }
+    if(!groups.size){groupSelect.disabled=true;groupSelect.options[0].textContent='None available';}
     const fields=summary.querySelectorAll('dd'),rows=details.querySelectorAll('tbody tr');
     for(const row of rows){
       const option=document.createElement('option'), label=row.cells[1].textContent;
@@ -200,9 +292,10 @@ draw();
       summary.setAttribute('aria-label','Summary for '+row.dataset.variable);
       fields.forEach((field,i)=>{field.textContent=row.cells[i+2].textContent});
       fields[3].parentElement.hidden=row.dataset.kind==='string';
-      updateChart(row);
+      const group=groups.get(groupSelect.value);note.hidden=!group;chart.hidden=Boolean(group);
+      updateChart(row);updateGroup(row,group);
     }
-    select.addEventListener('change',change);change();
+    select.addEventListener('change',change);groupSelect.addEventListener('change',change);change();
     let openBeforePrint=false;
     addEventListener('beforeprint',()=>{openBeforePrint=details.open;details.open=true});
     addEventListener('afterprint',()=>{details.open=openBeforePrint});

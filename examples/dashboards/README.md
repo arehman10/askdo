@@ -2,9 +2,9 @@
 
 These HTML dashboards open in a browser and work offline. On a GitHub file page, choose **Download raw file**, then open the downloaded HTML. Select a filter or statistic and check how the chart and table change. Each example includes a Stata do-file you can inspect and run.
 
-## Choose a variable to chart
+## Chart a variable or compare group means
 
-Open the dashboard and select `mpg` in the variable explorer. Each bar counts cars in one mileage range. Switch to `price` to plot prices or `make` to see text coverage. The explorer covers all 12 variables in Stata's 74-car dataset. The mileage-by-origin panels below it use the same saved layout as the next example. Stata built this page with the installed askdo package. No provider call is needed to rebuild it.
+Open the dashboard and select `mpg` in the variable explorer. Each bar counts cars in one mileage range. Switch to `price` to plot prices or `make` to see text coverage. With `mpg` selected, set **Group by** to `foreign`. The mean is **19.83 mpg** among the 52 domestic cars and **24.77 mpg** among the 22 foreign cars. Choose **None** to return to counts by mileage range. Both selectors work offline. The explorer covers all 12 variables in Stata's 74-car dataset. The mileage-by-origin panels below it use the same saved layout as the next example. Stata built this page with the installed askdo package. No provider call is needed to rebuild it.
 
 [HTML file](auto-variable-chart.html) · [Stata do-file](auto-variable-chart.do)
 
@@ -34,7 +34,7 @@ Select mileage and click the point for **Foreign**. The calculation panel shows 
 
 ## Rebuild the examples
 
-From the repository root, run one of these commands in Stata 19 or later with askdo 0.7.12 or later installed.
+From the repository root, run one of these commands in Stata 19 or later with askdo 0.7.13 or later installed.
 
 ```stata
 do examples/dashboards/auto-variable-chart.do

@@ -42,7 +42,9 @@ if "`example'" == "custom_live" {
 }
 if "`example'" == "custom_all" {
     askdo "Build a dashboard of this dataset.", vars(_all) run
-    display as text "Select mpg in the variable explorer to chart mileage, then select price to chart dollars."
+    display as text "Select mpg for its distribution. Set Group by to foreign to compare mean mileage."
+    display as text "Domestic cars average 19.83 mpg (52 cars), and foreign cars average 24.77 mpg (22 cars)."
+    display as text "Choose None to return to mileage ranges."
     display as text "Select make to see coverage for a text field."
     display as result `"`r(dashboard)'"'
     exit
