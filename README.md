@@ -6,7 +6,7 @@ Askdo turns a question typed in Stata into a do-file you can read, change and ru
 
 ## Install
 
-Version **0.7.9** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
+Version **0.7.10** requires Stata 19 or later with Java 17 or later. File preparation and dashboard calculations run without a Python installation. In the Stata Command window, run
 
 ```stata
 net install askdo, from("https://raw.githubusercontent.com/arehman10/askdo/main")
@@ -23,7 +23,7 @@ which askdo
 
 Upgrading from 0.7.7 with `replace` can leave the old `askdo_attachment.py` file on disk. Askdo 0.7.8 no longer uses it. To remove it during the upgrade, restart Stata, run `ado uninstall askdo`, then run the installation command above.
 
-`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.9`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
+`which askdo` shows the file Stata will use. For this release, its version line starts with `*! askdo 0.7.10`. For an offline install, download and unzip the repository and use the path to the folder containing `askdo.pkg` in `from()`.
 
 **Before your first OpenAI request.** Starting in 0.7.7, each new Stata session asks OpenAI to store responses by default. To turn that off for the session, run `askdo setup openai, store(off)` before sending your question or file. Use `askdo setup openai, store(on)` to turn it back on. Both commands work offline and keep your current provider and credentials. [Privacy and retention](#choose-what-the-provider-sees)
 
@@ -38,9 +38,9 @@ askdo setup openai, keyfile("C:/private/openai.key")
 askdo setup openai, status
 ```
 
-On a Mac, for example, use `askdo setup claude, keyfile("~/private/claude.key")`. Importing the key selects that provider for this Stata session and makes no network request. You can also put `provider(claude) keyfile("...")` on a new draft, a typed question or AI text enrichment. An explicit file takes precedence over a session, saved or environment key. An unreadable or invalid file stops the request. Store the file outside shared folders and source control. A managed laptop still needs approved Stata packages, provider access and permission to share the selected material.
+On a Mac, for example, use `askdo setup claude, keyfile("~/private/claude.key")`. Importing the key selects that provider for this Stata session and makes no network request. You can also put `provider(claude) keyfile("...")` on a new draft, a typed question or AI text enrichment. For that request, an explicit file takes precedence over other credential sources. An unreadable or invalid file stops the request. Store the file outside shared folders and source control. A managed laptop still needs approved Stata packages, provider access and permission to share the selected material.
 
-**Keep a key across Windows Stata sessions.** The `perm` option requires askdo 0.7.9 or later. Run `which askdo` to check the installed version. Run the example for the provider you use, or run each once to save both keys. Stata looks in its current folder for these filenames. You can also give the full path to a private key file.
+**Remember a private key file on Windows.** In askdo 0.7.10, `perm` remembers the full path to a key file. Keep the file in a private, stable folder. Run the command for the provider you use, or run each once if you use both. These examples assume the files are in Stata's current folder. You can also give a full path.
 
 **OpenAI**
 
@@ -54,13 +54,11 @@ askdo setup openai, keyfile("openai.key") perm
 askdo setup claude, keyfile("claude.key") perm
 ```
 
-Windows encrypts each key for your user account. You can move the original file after setup. Both imports work offline. Omitting `perm` loads the key for the current session.
+Setup runs locally. The saved setting contains the absolute path only. You can start Stata in a different folder and askdo will read the original file when it needs the key. You do not need PowerShell or a `profile.do` entry for this setup. Without `perm`, an import lasts for the current Stata session. If a previous setup line in your personal `profile.do` imports a key at startup, it supplies a session key. Remove that line when switching to the remembered file.
 
-After restarting Stata, run `askdo setup, status` to check both providers. A stored key shows as `saved`. If OpenAI’s `OPENAI_API_KEY` or Claude’s `ANTHROPIC_API_KEY` is set, that provider shows `environment` and askdo uses the environment key. Immediately after import, the source shows as `session`.
+After restarting Stata, run `askdo setup, status`. A provider with a remembered file shows `keyfile`. Askdo first uses a key imported or entered for the current session, then the remembered file, then the provider's environment variable, and finally a previously saved encrypted key. **If the remembered file is missing or unreadable, askdo stops.** Restore it or run the setup command again with its new path.
 
-To remove one provider’s saved key, run `askdo setup openai, forget` or `askdo setup claude, forget`.
-
-If saving the encrypted copy returns `r(603)` on a managed Windows laptop, Stata can read your existing key file at startup. Add the appropriate `askdo setup` line to your personal `profile.do`, using the full file path and omitting `perm`. Keep the key file in that location. The startup file contains only the command and the path. After a restart, `askdo setup, status` should show `session` for that provider. [Stata startup files](https://www.stata.com/support/faqs/programming/profile-do-file/)
+To forget one provider's setting and clear keys managed by askdo for that provider, run `askdo setup openai, forget` or `askdo setup claude, forget`. The original key file stays on disk. The Windows setup dialog still lets you save an encrypted copy of a key you enter there. That option shows as `saved` when it supplies the key.
 
 ### Check a provider connection
 

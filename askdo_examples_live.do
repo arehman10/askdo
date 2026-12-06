@@ -5,7 +5,7 @@ version 19
 args recipe
 
 if "`recipe'" == "setup_status" {
-    * Sources are reported as session, saved, environment or missing.
+    * Sources are reported as session, keyfile, environment, saved or missing.
     askdo setup, status
     return list
     exit
@@ -54,7 +54,7 @@ if inlist("`recipe'", "setup_keyfile", "setup_keyfile_perm", "setup_claude_keyfi
     }
     local remember = "`recipe'" != "setup_keyfile"
     if `remember' & c(os) != "Windows" {
-        display as text "Saving an encrypted key from a file requires Windows."
+        display as text "Remembering a private key file across sessions requires Windows."
         exit
     }
     if c(mode) == "batch" | c(console) == "console" {
@@ -68,7 +68,7 @@ if inlist("`recipe'", "setup_keyfile", "setup_keyfile_perm", "setup_claude_keyfi
     capture macro drop `picker'
     if `"`macval(selection)'"' == "" exit
     if `remember' {
-        capture window stopbox rusure "Save this `service' key for future Stata sessions under your Windows account? This replaces any `service' key previously saved by askdo."
+        capture window stopbox rusure "Remember this file location for `service' in future Stata sessions? Keep the private key file at that location."
         if _rc exit
         askdo setup `provider', keyfile(`"`macval(selection)'"') perm
     }
@@ -94,8 +94,8 @@ if "`recipe'" == "setup_test" {
     exit
 }
 if "`recipe'" == "setup_forget" {
-    * Forgetting removes a session or saved Claude key. Environment keys and the
-    * provider's own key stay under your control. This action is optional.
+    * Forgetting clears the remembered path and any askdo-managed Claude key.
+    * The original file, environment key and provider account stay under your control.
     askdo setup claude, status
     if c(mode) == "batch" | c(console) == "console" {
         display as text "An interactive desktop confirmation is required to forget a key."

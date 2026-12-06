@@ -226,28 +226,28 @@ full path.{p_end}
 {p 8 8 2}{cmd:askdo setup claude, keyfile("claude.key") perm}{p_end}
 {p 8 8 2}{cmd:askdo setup claude, status}{p_end}
 
-{pstd}The import runs locally and selects that provider for this session.
-Windows encrypts the saved key for the current user
-account using its Data Protection API (DPAPI). Subsequent sessions can use
-the saved copy if you move the original file. Without {opt perm}, the import
-lasts for this session.{p_end}
+{pstd}The setup runs locally and remembers the absolute path for that
+provider. Keep the key file in a private, stable location. When you start
+Stata again, askdo reads that file when it needs the key, even if Stata
+has a different working folder. This setup requires neither PowerShell
+nor a {cmd:profile.do} entry. Without {opt perm}, an import lasts for the
+current session.{p_end}
 
-{pstd}If Windows cannot save the encrypted copy ({cmd:r(603)}), you can
-import the key each time Stata starts. In your own {help profilew:profile.do},
-put the setup command for your provider without {cmd:perm}. Give the full
-path to the key file and keep the file at that location. The profile needs
-only its path. After restarting Stata, status reports {cmd:session}.{p_end}
+{pstd}After restarting Stata, run {cmd:askdo setup, status}.
+A remembered file shows as {cmd:keyfile}. Askdo checks for a current
+session key first. It then tries the remembered file, the provider's
+environment variable and finally an encrypted key saved by askdo.
+If the remembered file is missing, unreadable or invalid, the request stops.
+Restore the file or run the setup command again with the new path.{p_end}
 
-{pstd}Status reports {cmd:session} immediately after importing. After
-restarting Stata, run status again. It reports {cmd:saved}, or
-{cmd:environment} if the provider's environment key takes precedence.
-Use {cmd:askdo setup openai, forget} or {cmd:askdo setup claude, forget}
-to remove askdo's session and saved copies for that provider.
-To test a connection, use {opt test} in a separate command.{p_end}
+{pstd}Use {cmd:askdo setup openai, forget} or {cmd:askdo setup claude, forget}
+to remove the remembered path and clear askdo-managed keys for that provider.
+The original key file stays on disk. To test a connection, use {opt test}
+in a separate command.{p_end}
 
 {pstd}You can also use {opt keyfile(filename)} with a new draft, a typed
 question, or AI text enrichment. Add {opt provider(name)} to choose the account.
-An explicit file takes precedence over the session, saved and environment keys.
+For that request, an explicit file takes precedence over other key sources.
 An invalid file stops the request. Keep your key file in a private location.
 Provider access and permission to share the selected material still apply on
 a managed laptop.{p_end}
@@ -256,7 +256,8 @@ a managed laptop.{p_end}
 setup window for {browse "https://platform.openai.com/api-keys":OpenAI} or
 {browse "https://platform.claude.com/settings/keys":Claude}. If a key is
 already available, leave the field blank. Setup remembers the provider for
-this Stata session. On Windows you can also save an entered key for future sessions.
+this Stata session. The Windows dialog can still save an encrypted copy of
+a key entered there. Status reports {cmd:saved} when that copy supplies the key.
 The provider bills API use to the account that owns the key.{p_end}
 
 {phang}{cmd:askdo setup} [{it:provider}]{cmd:, status} shows where each key
@@ -296,7 +297,8 @@ trust-store configuration prevents a switch to Windows. Use
 the preference is local. See {help askdo##certcheck:Check a certificate error}.{p_end}
 
 {phang}{cmd:askdo setup} {it:provider}{cmd:, forget} removes the key that
-askdo holds for that provider in memory or in its saved key store. To revoke
+askdo holds for that provider in memory, removes its remembered file path
+and clears its encrypted saved key. The source file stays on disk. To revoke
 the key itself, use the provider's key page. Manage any environment key in
 your operating system.{p_end}
 
@@ -311,8 +313,8 @@ for batch jobs and default model settings.{p_end}
 {phang}{stata _askdo_help_example live setup_store:Run: Change OpenAI response storage}. Offline. Tries both settings and restores the one you started with.{p_end}
 {phang}{stata _askdo_help_example live setup_trust:Run: Inspect automatic certificate selection}. Offline. Shows the available settings and restores your starting preference.{p_end}
 {phang}{stata _askdo_help_example live setup_keyfile:Run: Choose a private OpenAI key file}. Interactive desktop. Imports it for this session and checks its source offline.{p_end}
-{phang}{stata _askdo_help_example live setup_keyfile_perm:Run: Choose an OpenAI key to remember on Windows}. Interactive desktop. Asks for confirmation before saving or replacing the encrypted copy. Works offline.{p_end}
-{phang}{stata _askdo_help_example live setup_claude_keyfile_perm:Run: Choose a Claude key to remember on Windows}. Interactive desktop. Asks for confirmation before saving or replacing the encrypted copy. Works offline.{p_end}
+{phang}{stata _askdo_help_example live setup_keyfile_perm:Run: Choose an OpenAI key to remember on Windows}. Interactive desktop. Asks before remembering the file's location. Works offline.{p_end}
+{phang}{stata _askdo_help_example live setup_claude_keyfile_perm:Run: Choose a Claude key to remember on Windows}. Interactive desktop. Asks before remembering the file's location. Works offline.{p_end}
 {phang}{stata _askdo_help_example live setup_dialog:Run: Open masked Claude setup}. Interactive desktop. Apply to change setup or cancel to leave it.{p_end}
 {phang}{stata _askdo_help_example live setup_test:Run: Test OpenAI account access}. Contacts the provider for its model list. Requires an OpenAI key.{p_end}
 {phang}{stata _askdo_help_example live setup_forget:Run: Review and optionally forget a stored Claude key}. Interactive desktop. A separate confirmation is required before askdo removes its stored key.{p_end}
@@ -1402,8 +1404,9 @@ certificate chain.{p_end}
 
 {phang}{bf:A batch job needs a key.} Set {cmd:OPENAI_API_KEY} or
 {cmd:ANTHROPIC_API_KEY} in the environment used to start Stata, or use a
-previously saved Windows key. Askdo looks first for a key entered in the
-current session, then an environment key, then a saved key. A batch job
+remembered Windows key file or a saved encrypted key. Askdo checks the
+current session, a remembered file, the environment, then the encrypted
+store. A batch job
 cannot open the desktop setup window. Use {cmd:askdo setup, status} to
 check the key source.{p_end}
 
